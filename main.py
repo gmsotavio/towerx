@@ -1,0 +1,473 @@
+#!/usr/bin/python
+
+# Towerx Main
+# Author: <julianibus Software> Julian Wienand
+# Licence: GPL
+
+
+import pygame as pg
+import os 
+import message
+from collisiondetection import CollDetec
+from namecreator import rname
+import random
+import sys
+import ConfigParser
+import time
+import imp
+
+
+#VARIABLEN
+black = (0,0,0)
+pg.init()	
+sw = 1000
+sh = 780
+screen = pg.display.set_mode((sw, sh))
+
+
+#variables for aircraft data
+fnumbers = list()
+fheadings = list()
+fxs = list()
+fys = list()
+fstates = list()
+fnearest = list()
+ftags = list()
+fan = list()
+fselected = list()
+sel = int()
+
+level = sys.argv[1]
+
+#MISSION VARIABLES
+
+planes_lost = 0
+planes_dead = 0
+planes_landed = 0
+
+mission = ""
+
+#READ FROM LEVEL CONFIG
+
+cfg = ConfigParser.ConfigParser()
+cfg.read("levels/" + level + ".cfg")
+
+textl1 = cfg.get("level", "name")
+textl2 = "lost: " + str(planes_lost) + " // dead: " + str(planes_dead) + " // completed: " +  str(planes_landed)
+textl3 = cfg.get("level", "description")
+textl4 = ""
+
+speed = float(cfg.get("game", "speed"))
+nplanes = int(cfg.get("game", "nplanes"))
+warndis = int(cfg.get("game", "warndis"))
+tact = int(cfg.get("game", "tact"))
+
+#SPECIAL POINTS
+pointsx = list()
+pointsy = list()
+pointsdir = list()
+pointstag = list()
+pointsdis = list()
+pointsx = cfg.get("map", "pxco").split(",")
+pointsy = cfg.get("map", "pyco").split(",")
+pointstag = cfg.get("map", "ptag").split(",")
+pointsdir = cfg.get("map", "pdir").split(",")
+pointsdis = cfg.get("map", "pdis").split(",")
+
+passedimgy = 0
+
+def main():
+	global sel
+	pg.init()
+
+	screen = pg.display.set_mode((sw, sh))
+	clock = pg.time.Clock()
+	pg.display.set_caption('Tower') 
+	
+	#pg.display.set_mode((1000, 780), pg.FULLSCREEN) #fullscreen
+	
+	createplanes(nplanes)
+	
+	#playmusic("music/ambience.mp3")
+	
+	pg.display.flip()
+	
+	
+	
+	running = True
+	counter = 0
+	while running:
+		
+		#mission passed or failed?
+		if (mission == "passed"):
+			if (passedimgy >= 100): killallplanes()
+		elif (mission == "failed"):
+			if (passedimgy >= 100): killallplanes()
+			
+		
+		#-------------------
+		
+		counter = counter + 1
+		#os.system("clear")
+		
+		event = pg.event.poll()
+		
+		keyinput = pg.key.get_pressed()
+		
+		if (ftags[sel] != "dummy"):
+			if keyinput[pg.K_ESCAPE]:
+				raise SystemExit
+			elif keyinput[pg.K_UP]:
+				fheadings[sel] = 1
+			elif keyinput[pg.K_RIGHT]:
+				fheadings[sel] = 2
+			elif keyinput[pg.K_DOWN]:
+				fheadings[sel] = 3
+			elif keyinput[pg.K_LEFT]:
+				fheadings[sel] = 4
+			elif keyinput[pg.K_w]:
+				fheadings[sel] = 5
+			elif keyinput[pg.K_d]:
+				fheadings[sel] = 6
+			elif keyinput[pg.K_s]:
+				fheadings[sel] = 7
+			elif keyinput[pg.K_a]:
+				fheadings[sel] = 8
+				
+		if keyinput[pg.K_r]:
+			restart_program()
+		elif event.type == pg.QUIT:
+			running = False
+		elif event.type == pg.MOUSEMOTION:
+			i1 = 0
+			for i1 in range(len(fselected)):
+				fselected[i1] = "f" #alle zuruecksetzen
+				
+			nearest = int()
+			tmpn = 1000
+			for i in range(nplanes): #naehestes flugzeug suchen
+				cd = CollDetec()
+				mx, my = pg.mouse.get_pos()
+				
+				dist = cd.getdistance(mx,my,fxs[i],fys[i])
+				if (dist < tmpn):
+					if (fstates[i] != "dead"):
+						tmpn = dist
+						nearest = i
+						fan[i] = i
+						
+			fselected[nearest] = "t"
+			sel = nearest
+
+		screen.fill(black)
+		
+		#zeit = float(counter) * speed
+		#print zeit
+		drawmap()
+		#screen.blit(background, backgroundRect)
+		checkcollision()
+		checklost()
+		checkpoints()
+		checkmission()
+		updateplanes()
+		#pg.display.flip()
+		
+		drawfixies()
+		
+		
+		pg.display.update()
+		clock.tick(int(tact))
+	
+		
+
+	
+def playmusic(soundfile):
+	
+    clock = pg.time.Clock()
+    pg.mixer.music.load(soundfile)
+    pg.mixer.music.play()
+    #while pg.mixer.music.get_busy():
+    #    clock.tick(30)
+    
+def drawcontrols():
+	print "not implemented yet"
+	
+def drawfixies():
+	
+	#line 1
+	myfont1 = pg.font.SysFont("Arial", 20) # draw aircrafts
+	myfont2 = pg.font.SysFont("Arial", 16) # draw aircrafts
+	myfont = pg.font.SysFont("Courier New", 14) # draw aircrafts
+	
+	infolabel = myfont1.render(textl1, 1, (255, 255, 255))
+	screen.blit(infolabel, (10, 5))
+	
+	#line 2
+	textl2 = "lost: " + str(planes_lost) + " // dead: " + str(planes_dead) + " // completed: " +  str(planes_landed)
+	infolabel2 = myfont2.render(textl2, 1, (255, 255, 255))
+	screen.blit(infolabel2, (10, 25))
+	
+	#line 3
+	infolabel3 = myfont.render(textl3, 1, (255, 255, 255))
+	screen.blit(infolabel3, (10, 40))
+	
+	#line 4
+	textl4 = cfg.get("messages", "start")
+	if (mission == "passed"): textl4 = cfg.get("messages", "passed")
+	if (mission == "failed"): textl4 = cfg.get("messages", "failed")
+	infolabel4 = myfont.render(textl4, 1, (255, 255, 255))
+	screen.blit(infolabel4, (10, 760))
+	
+	
+def createplanes(n):
+	for i in range(n):
+		rn = rname()   # create a  random flight number
+		tmpfnumber = rn.create()
+		fhead = tmpfnumber + "\n/" 
+		fnumbers.append(tmpfnumber)
+		
+		tmpheadingn = random.randint(1,8) #create a random heading
+		fheadings.append(tmpheadingn)
+		
+		tmpx = random.randint(50, 950) #create random coordinates
+		tmpy = random.randint(50, 750)
+		fxs.append(tmpx)
+		fys.append(tmpy)
+		
+		fstates.append("nop")
+		ftags.append("none")
+		
+		fnearest.append("---")
+		fan.append("-")
+		fselected.append("f")
+		
+	if (cfg.get("splanes", "planex") != ""):
+		xs = cfg.get("splanes", "planex").split(",")
+		ys = cfg.get("splanes", "planey").split(",")
+		dirs = cfg.get("splanes", "planedir").split(",")
+		nums = cfg.get("splanes", "planenum").split(",")
+		tag = cfg.get("splanes", "planetag").split(",")
+		for i2 in range(len((cfg.get("splanes", "planex").split(",")))):
+			fnumbers[i2] = nums[i2]
+			fxs[i2] = int(xs[i2])
+			fys[i2] = int(ys[i2])
+			fheadings[i2] = int(dirs[i2])
+			ftags[i2] = tag[i2]
+		
+			
+		
+		
+		
+			
+def updateplanes():
+	for i in range(nplanes):
+	 
+		newx = fxs[i] #create new coordinates depending on heading
+		newy = fys[i]
+		if (fheadings[i] == 1): #north
+			newy = newy - speed
+		elif (fheadings[i] == 2): #east
+			newx = newx + speed		
+		elif (fheadings[i] == 3): #south
+			newy = newy + speed		
+		elif (fheadings[i] == 4): #west
+			newx = newx - speed		
+		elif (fheadings[i] == 5): #north-east
+			newy = newy - speed
+			newx = newx + speed
+		elif (fheadings[i] == 6): #south-east
+			newx = newx + speed	
+			newy = newy + speed		
+		elif (fheadings[i] == 7): #south-west
+			newy = newy + speed
+			newx = newx - speed		
+		elif (fheadings[i] == 8): #north-west
+			newx = newx - speed
+			newx = newx - speed	
+			
+		myfont = pg.font.SysFont("Courier New", 16) # draw aircrafts
+		
+		ilabel = myfont.render(fnumbers[i], 1, (0, 255, 0))  # flagged aircrafts
+		dislabel = myfont.render(fnumbers[i], 1, (0, 255, 0))  # flagged aircrafts
+		if (fstates[i] == "danger"): 
+			ilabel = myfont.render(fnumbers[i], 1, (255, 50, 50))
+			# draw marker
+			posmark = pg.image.load('images/posred.png')
+			screen.blit(posmark, (fxs[i] - 7, fys[i] - 3))
+			
+			#draw distance to next aircraft
+			dislabel = myfont.render(str(int(fnearest[i])), 1, (255, 50, 50))
+			screen.blit(dislabel, (newx, newy + 15))
+			
+
+			#draw connecting line
+			pg.draw.line(screen, (150, 150, 150), (fxs[i], fys[i]), (fxs[fan[i]], fys[fan[i]]))
+			
+		if (fstates[i] == "nop"): 
+			ilabel = myfont.render(fnumbers[i], 1, (0, 255, 0))
+			
+			# draw marker
+			posmark = pg.image.load('images/posgreen.png')
+			screen.blit(posmark, (fxs[i] - 7, fys[i] - 3))
+			
+			#draw distance to next aircraft
+			dislabel = myfont.render("---", 1, (0, 255, 0))
+			screen.blit(dislabel, (newx, newy + 15))
+
+		if (fstates[i] == "dead"): 
+			ilabel = myfont.render(fnumbers[i], 1, (50, 50, 50))
+		
+		if (fstates[i] != "dead"):
+			screen.blit(ilabel, (newx, newy))
+			
+			fxs[i] = newx # save new coordinates
+			fys[i] = newy
+			
+		if (fselected[i] == "t"):
+			ilabel = myfont.render(fnumbers[i], 1, (255, 140, 0))
+			
+			# draw marker
+			posmark = pg.image.load('images/posorange.png')
+			screen.blit(posmark, (fxs[i] - 7, fys[i] - 3))
+			
+			#draw distance to next aircraft
+			
+		screen.blit(ilabel, (newx, newy))
+
+
+def checkcollision():
+	global planes_dead
+	
+	#print "Planes (flying) ========================" #for screen
+	for i in range(nplanes):
+	  if (fstates[i] != "dead"): #wenn nicht tot	
+		cd = CollDetec()
+		x = fxs[i]
+		y = fys[i]
+		i2 = 0
+		nearest = 0
+		tmpn = 10000 
+		for i2 in range(nplanes): #naehestes flugzeug suchen
+		  if (fstates[i2] != "dead"):
+			if (i2 != i): 
+				dist = cd.getdistance(x,y,fxs[i2],fys[i2])
+				if (dist < tmpn):
+						tmpn = dist
+						nearest = i2
+						fan[i] = i2
+		
+				
+			
+		# auf naehe checken
+		#print fnumbers[i], ": ", fnumbers[nearest], " Status: ", fstates[nearest] ," Distance: ", tmpn, " coordinates: ", fxs[i], " / ", fys[i] #for screen
+		fnearest[i] = tmpn
+		
+		cd.dis = warndis #wann warnung?
+		if (cd.iscollision(x,y,fxs[nearest],fys[nearest]) == True): #wenn zu nahe
+			fstates[i] = "danger"
+		elif (cd.iscollision(x,y,fxs[nearest],fys[nearest]) == False): #wenn nicht
+			fstates[i] = "nop"
+			
+		#auf kollision checken	
+		cd.dis = 8 #wann tot?
+		if (cd.iscollision(x,y,fxs[nearest],fys[nearest]) == True): #wenn kollidiert
+			fstates[i] = "dead" #auf tot stellen
+			fstates[nearest] = "dead" #auf tot stellen
+			deaths = planes_dead
+			planes_dead = deaths + 2
+				
+def drawmap():
+	global passedimgy
+	map = pg.image.load("levels/" + cfg.get("game", "map"))
+	
+	if (mission == "passed"): map = pg.image.load("images/passed.png")
+	if (mission == "failed"): map = pg.image.load("images/failed.png")	
+	screen.blit(map, (0,passedimgy))
+	
+	
+	if (passedimgy < 100): 
+		if (mission != ""): passedimgy = passedimgy + 5
+	
+def checkmission():
+	global mission
+	
+	lev = __import__(str("levels/" + cfg.get("mission","script")))
+	miss = lev.mission()
+	if (miss.ispassed(fxs, fys, fstates, planes_dead, planes_lost, planes_landed) == "yes"): mission = "passed"
+	if (miss.ispassed(fxs, fys, fstates, planes_dead, planes_lost, planes_landed) == "no"): mission = "failed"
+	
+	
+#	global passedimage
+#	if ((planes_dead + planes_lost) > int(cfg.get("mission", "maxlostordead"))): mission = "failed"
+#	if ((planes_landed) >= int(cfg.get("mission", "tocomplete"))): mission = "passed"	
+			
+#def checkcompleted():
+#def loadpoints():
+	#fetch point data from config file
+	#pointsx = cfg.get("map", "pxco").split(",")
+#	pointsy = cfg.get("map", "pyco").split(",")
+#	pointstag = cfg.get("map", "ptag").split(",")
+#	pointsdir = cfg.get("map", "pdir").split(",")
+#	pointsdis = cfg.get("map", "pdis").split(",")
+	
+	#print pointsdis[2]
+
+def checkpoints():
+	#print "Planes (flying) ========================" #for screen
+	global planes_landed
+	for i in range(nplanes): #jedes flugzeug ueberpruefen, ob es einen sonderpunkt erwischt hat
+	 if (fstates[i] != "dead"):
+		#print len(pointsx)	
+		for i2 in range(len(pointsx)): #fuer jeden punkt
+			cd = CollDetec()
+			#print fnumbers[i], ": ", fxs[i], " / " , fys[i], " ---- " , pointsx[i2], " / " , pointsy[i2], " // ",pointsdis[i2], " // ",pointsdir[i2], " / ",fheadings[i]
+			#print cd.getdistance(int(fxs[i]), int(fys[i]), int(pointsx[i2]), int(pointsy[i2]))
+			if (float(cd.getdistance(int(fxs[i]), int(fys[i]), int(pointsx[i2]), int(pointsy[i2]))) <= float(pointsdis[i2])):
+				if (int(fheadings[i]) == int(pointsdir[i2])):
+					fstates[i] = "dead"
+					planes_landed = planes_landed + 1
+
+def checklost():
+	for i in range(nplanes):
+	  if (fstates[i] != "dead"):
+		global planes_lost
+		if ((fxs[i] < -20) or (fxs[i] > 1050) or (fys[i] < -20) or (fys[i] > 800)):
+			fstates[i] = "dead"
+			planes_lost = planes_lost + 1	
+			
+def killallplanes():
+	for i in range(nplanes):
+		fstates[i] = "dead"
+	
+#
+def restart_program():
+	if (mission == "passed"):
+		python = sys.executable
+		os.execl(python, python, "main.py", cfg.get("level","unlocks"))		
+	else:
+		python = sys.executable
+		os.execl(python, python, * sys.argv)		
+		
+def __import__(name, globals=None, locals=None, fromlist=None):
+    # Fast path: see if the module has already been imported.
+    try:
+        return sys.modules[name]
+    except KeyError:
+        pass
+
+    # If any of the following calls raises an exception,
+    # there's a problem we can't handle -- let the caller handle it.
+
+    fp, pathname, description = imp.find_module(name)
+
+    try:
+        return imp.load_module(name, fp, pathname, description)
+    finally:
+        # Since we may exit via an exception, close fp explicitly.
+        if fp:
+            fp.close()
+
+
+
+
+if __name__ == '__main__': main()
