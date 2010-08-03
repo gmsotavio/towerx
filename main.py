@@ -84,7 +84,7 @@ def main():
 	clock = pg.time.Clock()
 	pg.display.set_caption('Tower') 
 	
-	#pg.display.set_mode((1000, 780), pg.FULLSCREEN) #fullscreen
+#.display.set_mode((1000, 780), pg.FULLSCREEN) #fullscreen
 	
 	createplanes(nplanes)
 	
@@ -415,6 +415,8 @@ def checkmission():
 def checkpoints():
 	#print "Planes (flying) ========================" #for screen
 	global planes_landed
+	global planes_dead
+	global planes_lost
 	for i in range(nplanes): #jedes flugzeug ueberpruefen, ob es einen sonderpunkt erwischt hat
 	 if (fstates[i] != "dead"):
 		#print len(pointsx)	
@@ -424,8 +426,12 @@ def checkpoints():
 			#print cd.getdistance(int(fxs[i]), int(fys[i]), int(pointsx[i2]), int(pointsy[i2]))
 			if (float(cd.getdistance(int(fxs[i]), int(fys[i]), int(pointsx[i2]), int(pointsy[i2]))) <= float(pointsdis[i2])):
 				if (int(fheadings[i]) == int(pointsdir[i2])):
-					fstates[i] = "dead"
-					planes_landed = planes_landed + 1
+					if (pointstag[i] == "l"): #wenn landepunkt
+						fstates[i] = "dead"
+						planes_landed = planes_landed + 1
+					elif (pointstag[i] == "d"): #wenn totpunkt
+						fstates[i] = "dead"
+						planes_dead = planes_dead + 1
 
 def checklost():
 	for i in range(nplanes):
