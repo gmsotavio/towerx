@@ -13,13 +13,14 @@ class mission:
 		if ((planes_dead) >= 2):
 			if (fstates[0] == "dead"):
 				toreturn = "yes"
-		elif ((planes_lost + planes_dead + planes_landed) >= 1):
+		elif ((planes_lost + planes_dead + planes_landed) > 1):
 			if (fstates[0] == "nop"):
 				toreturn = "no"
 			if (fstates[0] == "dead"):
 				if (fstates[1] == "nop" and fstates[2] == "nop"):
-					toreturn = "no"
-			
+					toreturn = "no"			
+		elif ((planes_lost + planes_dead + planes_landed) == 1):
+			toreturn = "no"
 		return toreturn
 		
 		

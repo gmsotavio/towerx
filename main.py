@@ -36,6 +36,7 @@ ftags = list()
 fan = list()
 fselected = list()
 fspeed = list()
+falt = list()
 sel = int()
 
 level = sys.argv[1]
@@ -74,9 +75,12 @@ pointsy = cfg.get("map", "pyco").split(",")
 pointstag = cfg.get("map", "ptag").split(",")
 pointsdir = cfg.get("map", "pdir").split(",")
 pointsdis = cfg.get("map", "pdis").split(",")
+pointsalt = cfg.get("map", "palt").split(",")
 
 maps = str(cfg.get("game", "map")).split(",")
 lastmap = 0
+
+ground = int(cfg.get("map","ground"))
 
 passedimgy = 0
 
@@ -137,7 +141,29 @@ def main():
 				fheadings[sel] = 7
 			elif keyinput[pg.K_a]:
 				fheadings[sel] = 8
-				
+			elif keyinput[pg.K_1]:
+				fspeed[sel] = 0.8
+			elif keyinput[pg.K_2]:
+				fspeed[sel] = 0.9
+			elif keyinput[pg.K_3]:
+				fspeed[sel] = 1
+			elif keyinput[pg.K_4]:
+				fspeed[sel] = 1.1
+			elif keyinput[pg.K_5]:
+				fspeed[sel] = 1.2			
+			elif keyinput[pg.K_6]:
+				fspeed[sel] = 1.3			
+			elif keyinput[pg.K_7]:
+				fspeed[sel] = 1.4			
+			elif keyinput[pg.K_8]:
+				fspeed[sel] = 1.5
+			elif keyinput[pg.K_9]:
+				fspeed[sel] = 1.6
+			elif keyinput[pg.K_PLUS]:
+				falt[sel] = int(falt[sel]) + 100
+			elif keyinput[pg.K_MINUS]:
+				falt[sel] = int(falt[sel]) - 100
+												
 		if keyinput[pg.K_r]:
 			restart_program()
 		elif event.type == pg.QUIT:
@@ -207,7 +233,7 @@ def drawfixies():
 	screen.blit(infolabel, (10, 5))
 	
 	#line 2
-	textl2 = "lost: " + str(planes_lost) + " // dead: " + str(planes_dead) + " // completed: " +  str(planes_landed)
+	textl2 = "lost: " + str(planes_lost) + " // dead: " + str(planes_dead) + " // completed: " +  str(planes_landed) + "    || Ground at " + cfg.get("map", "ground") + "ft"
 	infolabel2 = myfont2.render(textl2, 1, (255, 255, 255))
 	screen.blit(infolabel2, (10, 25))
 	
@@ -243,12 +269,13 @@ def createplanes(n):
 		
 		fnearest.append("---")
 		sp = float()
-		sp = random.randint(10,18)
+		sp = random.randint(8,17)
 		sp2 = float()
 		sp2 = float(sp) / float(10)
 		#print sp2
 		fspeed.append(sp2)
 		fan.append("-")
+		falt.append(random.randint((int(int(cfg.get("map", "ground")) / 100) + 3), 27) * 100)
 		fselected.append("f")
 		
 	if (cfg.get("splanes", "planex") != ""):
@@ -258,6 +285,7 @@ def createplanes(n):
 		nums = cfg.get("splanes", "planenum").split(",")
 		tag = cfg.get("splanes", "planetag").split(",")
 		spee = cfg.get("splanes", "planespeed").split(",")
+		alt = cfg.get("splanes", "planealt").split(",")
 		for i2 in range(len((cfg.get("splanes", "planex").split(",")))):
 			fnumbers[i2] = nums[i2]
 			fxs[i2] = int(xs[i2])
@@ -265,6 +293,7 @@ def createplanes(n):
 			fheadings[i2] = int(dirs[i2])
 			ftags[i2] = tag[i2]
 			fspeed[i2] = spee[i2]
+			falt[i2] = alt[i2]
 			
 		
 		
@@ -307,7 +336,7 @@ def updateplanes():
 			screen.blit(posmark, (fxs[i] - 7, fys[i] - 3))
 			
 			#draw distance to next aircraft
-			dislabel = myfont.render(str(int(fnearest[i])), 1, (255, 50, 50))
+			dislabel = myfont.render("DIS " + str(int(fnearest[i])), 1, (255, 50, 50))
 			screen.blit(dislabel, (newx, newy + 15))
 			
 
@@ -322,7 +351,7 @@ def updateplanes():
 			screen.blit(posmark, (fxs[i] - 7, fys[i] - 3))
 			
 			#draw distance to next aircraft
-			dislabel = myfont.render("---", 1, (0, 255, 0))
+			dislabel = myfont.render("ALT " + str(falt[i]), 1, (0, 255, 0))
 			screen.blit(dislabel, (newx, newy + 15))
 
 		if (fstates[i] == "dead"): 
@@ -351,41 +380,49 @@ def checkcollision():
 	
 	#print "Planes (flying) ========================" #for screen
 	for i in range(nplanes):
-	  if (fstates[i] != "dead"): #wenn nicht tot	
-		cd = CollDetec()
-		x = fxs[i]
-		y = fys[i]
-		i2 = 0
-		nearest = 0
-		tmpn = 10000 
-		for i2 in range(nplanes): #naehestes flugzeug suchen
-		  if (fstates[i2] != "dead"):
-			if (i2 != i): 
-				dist = cd.getdistance(x,y,fxs[i2],fys[i2])
-				if (dist < tmpn):
-						tmpn = dist
-						nearest = i2
-						fan[i] = i2
+	    if (fstates[i] != "dead"): #wenn nicht tot	
+		    cd = CollDetec()
+		    x = fxs[i]
+		    y = fys[i]
+		    i2 = 0
+		    nearest = 0
+		    tmpn = 10000 
+		    for i2 in range(nplanes): #naehestes flugzeug suchen
+		        if (fstates[i2] != "dead"):
+			        if (i2 != i): 
+				        dist = cd.getdistance(x,y,fxs[i2],fys[i2])
+				        if (dist < tmpn):
+						    tmpn = dist
+						    nearest = i2
+						    fan[i] = i2
 		
 				
 			
 		# auf naehe checken
 		#print fnumbers[i], ": ", fnumbers[nearest], " Status: ", fstates[nearest] ," Distance: ", tmpn, " coordinates: ", fxs[i], " / ", fys[i] #for screen
-		fnearest[i] = tmpn
+		    fnearest[i] = tmpn
 		
-		cd.dis = warndis #wann warnung?
-		if (cd.iscollision(x,y,fxs[nearest],fys[nearest]) == True): #wenn zu nahe
-			fstates[i] = "danger"
-		elif (cd.iscollision(x,y,fxs[nearest],fys[nearest]) == False): #wenn nicht
-			fstates[i] = "nop"
+		    cd.dis = warndis #wann warnung?
+		    if (cd.iscollision(x,y,fxs[nearest],fys[nearest]) == True and altcheck(falt[i], falt[nearest])): #wenn zu nahe
+		    	fstates[i] = "danger"
+		    elif (cd.iscollision(x,y,fxs[nearest],fys[nearest]) == False or altcheck(falt[i], falt[nearest]) == False): #wenn nicht
+			    fstates[i] = "nop"
 			
 		#auf kollision checken	
-		cd.dis = 8 #wann tot?
-		if (cd.iscollision(x,y,fxs[nearest],fys[nearest]) == True): #wenn kollidiert
-			fstates[i] = "dead" #auf tot stellen
-			fstates[nearest] = "dead" #auf tot stellen
-			deaths = planes_dead
-			planes_dead = deaths + 2
+		    cd.dis = 8 #wann tot?
+		    if (cd.iscollision(x,y,fxs[nearest],fys[nearest]) == True and altcheck(falt[i], falt[nearest])): #wenn kollidiert
+			    fstates[i] = "dead" #auf tot stellen
+			    fstates[nearest] = "dead" #auf tot stellen
+			    deaths = planes_dead
+			    planes_dead = deaths + 2
+			    
+			#ground collision
+            if(falt[i] <= ground + 100):
+				if (fstates[i] != "dead"): #wenn nicht tot	
+				    fstates[i] = "dead" #auf tot stellen
+				    deaths = planes_dead
+				    planes_dead = deaths + 1
+				
 				
 def drawmap():
 	global lastmap
@@ -443,7 +480,7 @@ def checkpoints():
 			#print fnumbers[i], ": ", fxs[i], " / " , fys[i], " ---- " , pointsx[i2], " / " , pointsy[i2], " // ",pointsdis[i2], " // ",pointsdir[i2], " / ",fheadings[i]
 			#print cd.getdistance(int(fxs[i]), int(fys[i]), int(pointsx[i2]), int(pointsy[i2]))
 			if (float(cd.getdistance(int(fxs[i]), int(fys[i]), int(pointsx[i2]), int(pointsy[i2]))) <= float(pointsdis[i2])):
-				if (int(fheadings[i]) == int(pointsdir[i2])):
+				if (int(fheadings[i]) == int(pointsdir[i2]) and altcheck(int(falt[i]),int(pointsalt[i2]))):
 					if (pointstag[i2] == "l"): #wenn landepunkt
 						fstates[i] = "dead"
 						planes_landed = planes_landed + 1
@@ -462,6 +499,7 @@ def checklost():
 def killallplanes():
 	for i in range(nplanes):
 		fstates[i] = "dead"
+		falt[i] = 1000000
 	
 #
 def restart_program():
@@ -473,23 +511,28 @@ def restart_program():
 		os.execl(python, python, * sys.argv)		
 		
 def __import__(name, globals=None, locals=None, fromlist=None):
-    # Fast path: see if the module has already been imported.
     try:
         return sys.modules[name]
     except KeyError:
         pass
-
-    # If any of the following calls raises an exception,
-    # there's a problem we can't handle -- let the caller handle it.
 
     fp, pathname, description = imp.find_module(name)
 
     try:
         return imp.load_module(name, fp, pathname, description)
     finally:
-        # Since we may exit via an exception, close fp explicitly.
         if fp:
             fp.close()
+            
+def altcheck(a1,a2):
+	diff = int(a1) - int(a2)
+	if ((diff < 200) and (diff > -200)):
+		return True
+	elif ((diff > 200) or (diff < -200)):
+		return False
+    
+            
+	 
 
 
 
