@@ -1,7 +1,7 @@
 #!/usr/bin/python
 
 # Towerx Main
-# Author: <julianibus Software> Julian Wienand
+# Author: <julianibus> Julian Wienand
 # Licence: GPL
 
 
@@ -242,7 +242,12 @@ def createplanes(n):
 		ftags.append("none")
 		
 		fnearest.append("---")
-		fspeed.append("1")
+		sp = float()
+		sp = random.randint(10,18)
+		sp2 = float()
+		sp2 = float(sp) / float(10)
+		#print sp2
+		fspeed.append(sp2)
 		fan.append("-")
 		fselected.append("f")
 		
@@ -267,7 +272,7 @@ def createplanes(n):
 			
 def updateplanes():
 	for i in range(nplanes):
-	 
+		#print fspeed[i]
 		newx = fxs[i] #create new coordinates depending on heading
 		newy = fys[i]
 		if (fheadings[i] == 1): #north

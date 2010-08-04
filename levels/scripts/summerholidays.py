@@ -10,9 +10,9 @@ class mission:
 	
 	def ispassed(self, fxs, fys, fstates, planes_dead, planes_lost, planes_landed):
 		toreturn = "n"
-		if (planes_landed >= 14):
+		if (planes_landed >= 10):
 			toreturn = "yes"
-		elif ((planes_lost + planes_dead) >= 2):
+		elif ((planes_lost + planes_dead) > 2):
 			toreturn = "no"
 			
 		return toreturn
