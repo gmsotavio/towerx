@@ -35,6 +35,7 @@ fnearest = list()
 ftags = list()
 fan = list()
 fselected = list()
+fspeed = list()
 sel = int()
 
 level = sys.argv[1]
@@ -73,6 +74,9 @@ pointsy = cfg.get("map", "pyco").split(",")
 pointstag = cfg.get("map", "ptag").split(",")
 pointsdir = cfg.get("map", "pdir").split(",")
 pointsdis = cfg.get("map", "pdis").split(",")
+
+maps = str(cfg.get("game", "map")).split(",")
+lastmap = 0
 
 passedimgy = 0
 
@@ -238,6 +242,7 @@ def createplanes(n):
 		ftags.append("none")
 		
 		fnearest.append("---")
+		fspeed.append("1")
 		fan.append("-")
 		fselected.append("f")
 		
@@ -247,13 +252,14 @@ def createplanes(n):
 		dirs = cfg.get("splanes", "planedir").split(",")
 		nums = cfg.get("splanes", "planenum").split(",")
 		tag = cfg.get("splanes", "planetag").split(",")
+		spee = cfg.get("splanes", "planespeed").split(",")
 		for i2 in range(len((cfg.get("splanes", "planex").split(",")))):
 			fnumbers[i2] = nums[i2]
 			fxs[i2] = int(xs[i2])
 			fys[i2] = int(ys[i2])
 			fheadings[i2] = int(dirs[i2])
 			ftags[i2] = tag[i2]
-		
+			fspeed[i2] = spee[i2]
 			
 		
 		
@@ -265,25 +271,25 @@ def updateplanes():
 		newx = fxs[i] #create new coordinates depending on heading
 		newy = fys[i]
 		if (fheadings[i] == 1): #north
-			newy = newy - speed
+			newy = newy - speed * float(fspeed[i])
 		elif (fheadings[i] == 2): #east
-			newx = newx + speed		
+			newx = newx + speed * float(fspeed[i])	
 		elif (fheadings[i] == 3): #south
-			newy = newy + speed		
+			newy = newy + speed * float(fspeed[i])		
 		elif (fheadings[i] == 4): #west
-			newx = newx - speed		
+			newx = newx - speed * float(fspeed[i])		
 		elif (fheadings[i] == 5): #north-east
-			newy = newy - speed
-			newx = newx + speed
+			newy = newy - speed * float(fspeed[i])
+			newx = newx + speed * float(fspeed[i])
 		elif (fheadings[i] == 6): #south-east
-			newx = newx + speed	
-			newy = newy + speed		
+			newx = newx + speed * float(fspeed[i])	
+			newy = newy + speed * float(fspeed[i])		
 		elif (fheadings[i] == 7): #south-west
-			newy = newy + speed
-			newx = newx - speed		
+			newy = newy + speed * float(fspeed[i])
+			newx = newx - speed	* float(fspeed[i])	
 		elif (fheadings[i] == 8): #north-west
-			newx = newx - speed
-			newx = newx - speed	
+			newx = newx - speed * float(fspeed[i])
+			newx = newx - speed * float(fspeed[i])	
 			
 		myfont = pg.font.SysFont("Courier New", 16) # draw aircrafts
 		
@@ -377,8 +383,15 @@ def checkcollision():
 			planes_dead = deaths + 2
 				
 def drawmap():
+	global lastmap
+	global maps
 	global passedimgy
-	map = pg.image.load("levels/" + cfg.get("game", "map"))
+	#print lastmap, " von ", len(maps), ": ", maps[lastmap]
+	map = pg.image.load("levels/" + maps[lastmap])
+	if (len(maps) > lastmap):
+		lastmap = lastmap + 1
+	if (len(maps) == lastmap):
+		lastmap = 0
 	
 	if (mission == "passed"): map = pg.image.load("images/passed.png")
 	if (mission == "failed"): map = pg.image.load("images/failed.png")	
@@ -426,10 +439,10 @@ def checkpoints():
 			#print cd.getdistance(int(fxs[i]), int(fys[i]), int(pointsx[i2]), int(pointsy[i2]))
 			if (float(cd.getdistance(int(fxs[i]), int(fys[i]), int(pointsx[i2]), int(pointsy[i2]))) <= float(pointsdis[i2])):
 				if (int(fheadings[i]) == int(pointsdir[i2])):
-					if (pointstag[i] == "l"): #wenn landepunkt
+					if (pointstag[i2] == "l"): #wenn landepunkt
 						fstates[i] = "dead"
 						planes_landed = planes_landed + 1
-					elif (pointstag[i] == "d"): #wenn totpunkt
+					elif (pointstag[i2] == "d"): #wenn totpunkt
 						fstates[i] = "dead"
 						planes_dead = planes_dead + 1
 

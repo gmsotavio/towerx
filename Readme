@@ -1,7 +1,16 @@
 towerx readme
 
 To run the game start towerx.py with python.
-Be sure pygame and python are installed on your machine.
+python towerx.py
+
+To run a level type
+python main.py <level>
+
+Currently there are the following levels:
+tutorial
+welcometomalta
+summerholidays
+notrespinding
 
 towerx is under the GPL licence.
 
