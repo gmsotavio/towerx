@@ -23,6 +23,7 @@ pg.init()
 sw = 1000
 sh = 780
 screen = pg.display.set_mode((sw, sh))
+spause = True
 
 
 #variables for aircraft data
@@ -84,8 +85,19 @@ ground = int(cfg.get("map","ground"))
 
 passedimgy = 0
 
+#sound
+explosion = pg.mixer.Sound("sound/explosion.wav")
+lost = pg.mixer.Sound("sound/lost.wav")
+failed = pg.mixer.Sound("sound/failed.wav")
+passed = pg.mixer.Sound("sound/passed.wav")
+land = pg.mixer.Sound("sound/land.wav")
+pg.mixer.music.load("sound/alert.wav")
+msoundp = 0
+alarm = 0
+
 def main():
 	global sel
+	global spause
 	pg.init()
 
 	screen = pg.display.set_mode((sw, sh))
@@ -163,6 +175,10 @@ def main():
 				falt[sel] = int(falt[sel]) + 100
 			elif keyinput[pg.K_MINUS]:
 				falt[sel] = int(falt[sel]) - 100
+			elif keyinput[pg.K_b]:
+				if (spause == False): spause = True
+				elif (spause == True): spause = False
+
 												
 		if keyinput[pg.K_r]:
 			restart_program()
@@ -194,15 +210,16 @@ def main():
 		#zeit = float(counter) * speed
 		#print zeit
 		drawmap()
-		#screen.blit(background, backgroundRect)
-		checkcollision()
-		checklost()
-		checkpoints()
-		checkmission()
-		updateplanes()
-		#pg.display.flip()
-		
 		drawfixies()
+		updateplanes()
+		#screen.blit(background, backgroundRect)
+		if (spause == False):
+			checkcollision()
+			checklost()
+			checkpoints()
+			checkalarm()
+			updateplanes()
+			checkmission()
 		
 		
 		pg.display.update()
@@ -211,11 +228,20 @@ def main():
 		
 
 	
-def playmusic(soundfile):
-	
-    clock = pg.time.Clock()
-    pg.mixer.music.load(soundfile)
-    pg.mixer.music.play()
+def checkalarm():
+	global alarm
+	num = 0
+	for i in range(nplanes):
+		if (fstates[i] == "danger"):
+			num = num + 1
+	#print num, " - ", alarm
+	if (num == 0 and alarm == 1):
+		pg.mixer.music.stop()
+		alarm = 0
+	elif (num >= 1 and alarm == 0):
+		pg.mixer.music.play(100)
+		alarm = 1
+		
     #while pg.mixer.music.get_busy():
     #    clock.tick(30)
     
@@ -304,26 +330,27 @@ def updateplanes():
 		#print fspeed[i]
 		newx = fxs[i] #create new coordinates depending on heading
 		newy = fys[i]
-		if (fheadings[i] == 1): #north
-			newy = newy - speed * float(fspeed[i])
-		elif (fheadings[i] == 2): #east
-			newx = newx + speed * float(fspeed[i])	
-		elif (fheadings[i] == 3): #south
-			newy = newy + speed * float(fspeed[i])		
-		elif (fheadings[i] == 4): #west
-			newx = newx - speed * float(fspeed[i])		
-		elif (fheadings[i] == 5): #north-east
-			newy = newy - speed * float(fspeed[i])
-			newx = newx + speed * float(fspeed[i])
-		elif (fheadings[i] == 6): #south-east
-			newx = newx + speed * float(fspeed[i])	
-			newy = newy + speed * float(fspeed[i])		
-		elif (fheadings[i] == 7): #south-west
-			newy = newy + speed * float(fspeed[i])
-			newx = newx - speed	* float(fspeed[i])	
-		elif (fheadings[i] == 8): #north-west
-			newx = newx - speed * float(fspeed[i])
-			newx = newx - speed * float(fspeed[i])	
+		if (spause == False):
+			if (fheadings[i] == 1): #north
+				newy = newy - speed * float(fspeed[i])
+			elif (fheadings[i] == 2): #east
+				newx = newx + speed * float(fspeed[i])	
+			elif (fheadings[i] == 3): #south
+				newy = newy + speed * float(fspeed[i])		
+			elif (fheadings[i] == 4): #west
+				newx = newx - speed * float(fspeed[i])		
+			elif (fheadings[i] == 5): #north-east
+				newy = newy - speed * float(fspeed[i])
+				newx = newx + speed * float(fspeed[i])
+			elif (fheadings[i] == 6): #south-east
+				newx = newx + speed * float(fspeed[i])	
+				newy = newy + speed * float(fspeed[i])		
+			elif (fheadings[i] == 7): #south-west
+				newy = newy + speed * float(fspeed[i])
+				newx = newx - speed	* float(fspeed[i])	
+			elif (fheadings[i] == 8): #north-west
+				newx = newx - speed * float(fspeed[i])
+				newx = newx - speed * float(fspeed[i])	
 			
 		myfont = pg.font.SysFont("Courier New", 16) # draw aircrafts
 		
@@ -415,6 +442,7 @@ def checkcollision():
 			    fstates[nearest] = "dead" #auf tot stellen
 			    deaths = planes_dead
 			    planes_dead = deaths + 2
+			    explosion.play()
 			    
 			#ground collision
             if(falt[i] <= ground + 100):
@@ -422,6 +450,7 @@ def checkcollision():
 				    fstates[i] = "dead" #auf tot stellen
 				    deaths = planes_dead
 				    planes_dead = deaths + 1
+				    explosion.play()
 				
 				
 def drawmap():
@@ -445,11 +474,23 @@ def drawmap():
 	
 def checkmission():
 	global mission
+	global msoundp
 	
 	lev = __import__(str("levels/" + cfg.get("mission","script")))
 	miss = lev.mission()
-	if (miss.ispassed(fxs, fys, fstates, planes_dead, planes_lost, planes_landed) == "yes"): mission = "passed"
-	if (miss.ispassed(fxs, fys, fstates, planes_dead, planes_lost, planes_landed) == "no"): mission = "failed"
+	if (miss.ispassed(fxs, fys, fstates, planes_dead, planes_lost, planes_landed) == "yes"):
+		mission = "passed"
+		if (msoundp == 0):
+			explosion.stop()
+			lost.stop()
+			land.stop()
+			msoundp = 1
+			passed.play()
+	if (miss.ispassed(fxs, fys, fstates, planes_dead, planes_lost, planes_landed) == "no"):
+		mission = "failed"
+		if (msoundp == 0):
+			msoundp = 1
+			failed.play()
 	
 	
 #	global passedimage
@@ -484,9 +525,12 @@ def checkpoints():
 					if (pointstag[i2] == "l"): #wenn landepunkt
 						fstates[i] = "dead"
 						planes_landed = planes_landed + 1
+						land.play()
 					elif (pointstag[i2] == "d"): #wenn totpunkt
 						fstates[i] = "dead"
 						planes_dead = planes_dead + 1
+						explosion.play()
+						
 
 def checklost():
 	for i in range(nplanes):
@@ -495,6 +539,7 @@ def checklost():
 		if ((fxs[i] < -20) or (fxs[i] > 1050) or (fys[i] < -20) or (fys[i] > 800)):
 			fstates[i] = "dead"
 			planes_lost = planes_lost + 1	
+			lost.play()
 			
 def killallplanes():
 	for i in range(nplanes):
