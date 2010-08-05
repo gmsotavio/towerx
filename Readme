@@ -6,15 +6,16 @@ python 2.x (not 3.x), pygame
 To run the game start towerx.py with python.
 python towerx.py
 
-To run a level type
+To run a level run
 python main.py <level>
 
 Currently there are the following levels:
 tutorial
 welcometomalta
 summerholidays
-notrespinding
+notresponding
+lago
 
-towerx is under the GPL licence.
+towerx is published under the GPL licence.
 
 

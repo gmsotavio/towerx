@@ -7,7 +7,6 @@
 
 import pygame as pg
 import os 
-import message
 
 black = (0,0,0)
 white = (255,255,255)
@@ -26,7 +25,7 @@ def main():
 	sh = 480
 	screen = pg.display.set_mode((sw, sh))
 	clock = pg.time.Clock()
-	pg.display.set_caption('Tower') 
+	pg.display.set_caption('Towerx') 
 	#pg.display.set_mode((600, 480), pg.FULLSCREEN)
 
 	background = pg.image.load("images/menubg.jpg")
@@ -76,7 +75,7 @@ def update(movetext, menuco):
 
 	# infolabel
 	myfont = pg.font.SysFont("Courier New", 12)
-	ilabel = myfont.render("Tower - Version 0.0.1 Alpha - developed by julianibus Software - Licence: GPL", 1, (255, 255, 255))
+	ilabel = myfont.render("Towerx - Version 0.0.9 Alpha - developed by julianibus Software", 1, (255, 255, 255))
 	screen.blit(ilabel, (10, 460))
 	
 		

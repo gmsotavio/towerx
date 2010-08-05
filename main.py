@@ -7,7 +7,6 @@
 
 import pygame as pg
 import os 
-import message
 from collisiondetection import CollDetec
 from namecreator import rname
 import random
@@ -99,14 +98,26 @@ pg.mixer.music.load("sound/alert.wav")
 msoundp = 0
 alarm = 0
 
+
+#logpoints
+linterval = tact
+
+logsx1 = list()
+logsy1 = list()
+logsx2 = list()
+logsy2 = list()
+logsx3 = list()
+logsy3 = list()
+
 def main():
 	global sel
 	global spause
+	global linterval
 	pg.init()
 
 	screen = pg.display.set_mode((sw, sh))
 	clock = pg.time.Clock()
-	pg.display.set_caption('Tower') 
+	pg.display.set_caption('Towerx') 
 	
 #.display.set_mode((1000, 780), pg.FULLSCREEN) #fullscreen
 	
@@ -224,6 +235,7 @@ def main():
 			checkpoints()
 			checkalarm()
 			updateplanes()
+			dologpoints()
 			checkmission()
 		
 		
@@ -247,11 +259,9 @@ def checkalarm():
 		pg.mixer.music.play(100)
 		alarm = 1
 		
-    #while pg.mixer.music.get_busy():
-    #    clock.tick(30)
-    
-def drawcontrols():
-	print "not implemented yet"
+	#while pg.mixer.music.get_busy():
+	#	clock.tick(30)
+	
 	
 def drawfixies():
 	
@@ -402,51 +412,56 @@ def checkcollision():
 	global planes_dead
 	
 	#print "Planes (flying) ========================" #for screen
+	pcount = 0
 	for i in range(nplanes):
-	    if (fstates[i] != "dead"): #wenn nicht tot	
-		    cd = CollDetec()
-		    x = fxs[i]
-		    y = fys[i]
-		    i2 = 0
-		    nearest = 0
-		    tmpn = 10000 
-		    for i2 in range(nplanes): #naehestes flugzeug suchen
-		        if (fstates[i2] != "dead"):
-			        if (i2 != i): 
-				        dist = cd.getdistance(x,y,fxs[i2],fys[i2])
-				        if (dist < tmpn):
-						    tmpn = dist
-						    nearest = i2
-						    fan[i] = i2
+		
+		nearest = int()
+		if (fstates[i] != "dead"): #wenn nicht tot	
+			pcount = pcount + 1
+			cd = CollDetec()
+			x = fxs[i]
+			y = fys[i]
+			i2 = 0
+			tmpn = 10000 
+			for i2 in range(nplanes): #naehestes flugzeug suchen
+				if (fstates[i2] != "dead"):
+					if (i2 != i): 
+						dist = cd.getdistance(x,y,fxs[i2],fys[i2])
+						if (dist < tmpn):
+							tmpn = dist
+							nearest = i2
+							fan[i] = i2
 		
 				
 			
 		# auf naehe checken
 		#print fnumbers[i], ": ", fnumbers[nearest], " Status: ", fstates[nearest] ," Distance: ", tmpn, " coordinates: ", fxs[i], " / ", fys[i] #for screen
-		    fnearest[i] = tmpn
+			if (nearest != ""):
+				fnearest[i] = tmpn
 		
-		    cd.dis = warndis #wann warnung?
-		    if (cd.iscollision(x,y,fxs[nearest],fys[nearest]) == True and altcheck(falt[i], falt[nearest])): #wenn zu nahe
-		    	fstates[i] = "danger"
-		    elif (cd.iscollision(x,y,fxs[nearest],fys[nearest]) == False or altcheck(falt[i], falt[nearest]) == False): #wenn nicht
-			    fstates[i] = "nop"
+				cd.dis = warndis #wann warnung?
+				if (cd.iscollision(x,y,fxs[nearest],fys[nearest]) == True and altcheck(falt[i], falt[nearest])): #wenn zu nahe
+					if (pcount != 1):
+						fstates[i] = "danger"
+				elif (cd.iscollision(x,y,fxs[nearest],fys[nearest]) == False or altcheck(falt[i], falt[nearest]) == False): #wenn nicht
+					fstates[i] = "nop"
 			
 		#auf kollision checken	
-		    cd.dis = 8 #wann tot?
-		    if (cd.iscollision(x,y,fxs[nearest],fys[nearest]) == True and altcheck(falt[i], falt[nearest])): #wenn kollidiert
-			    fstates[i] = "dead" #auf tot stellen
-			    fstates[nearest] = "dead" #auf tot stellen
-			    deaths = planes_dead
-			    planes_dead = deaths + 2
-			    explosion.play()
-			    
-			#ground collision
-            if(falt[i] <= ground + 100):
-				if (fstates[i] != "dead"): #wenn nicht tot	
-				    fstates[i] = "dead" #auf tot stellen
-				    deaths = planes_dead
-				    planes_dead = deaths + 1
-				    explosion.play()
+				cd.dis = 8 #wann tot?
+				
+				if (cd.iscollision(x,y,fxs[nearest],fys[nearest]) == True and altcheck(falt[i], falt[nearest])): #wenn kollidiert
+					if (pcount != 1):
+						fstates[i] = "dead" #auf tot stellen
+						fstates[nearest] = "dead" #auf tot stellen
+						deaths = planes_dead
+						planes_dead = deaths + 2
+						explosion.play()
+				if(falt[i] <= ground + 100): #ground collision
+					if (fstates[i] != "dead"): #wenn nicht tot	
+						fstates[i] = "dead" #auf tot stellen
+						deaths = planes_dead
+						planes_dead = deaths + 1
+						explosion.play()
 				
 				
 def drawmap():
@@ -520,15 +535,15 @@ def checkpoints():
 			#print fnumbers[i], ": ", fxs[i], " / " , fys[i], " ---- " , pointsx[i2], " / " , pointsy[i2], " // ",pointsdis[i2], " // ",pointsdir[i2], " / ",fheadings[i]
 			#print cd.getdistance(int(fxs[i]), int(fys[i]), int(pointsx[i2]), int(pointsy[i2]))
 			if (float(cd.getdistance(int(fxs[i]), int(fys[i]), int(pointsx[i2]), int(pointsy[i2]))) <= float(pointsdis[i2])):
-				if (int(fheadings[i]) == int(pointsdir[i2]) and altcheck(int(falt[i]),int(pointsalt[i2]))):
-					if (pointstag[i2] == "l"): #wenn landepunkt
-						fstates[i] = "dead"
-						planes_landed = planes_landed + 1
-						land.play()
-					elif (pointstag[i2] == "d"): #wenn totpunkt
-						fstates[i] = "dead"
-						planes_dead = planes_dead + 1
-						explosion.play()
+				if (pointstag[i2] == "l" and altcheck(int(falt[i]),int(pointsalt[i2])) and (int(fheadings[i]) == int(pointsdir[i2]))):#wenn landepunkt
+					fstates[i] = "dead"
+					planes_landed = planes_landed + 1
+					land.play()
+				elif (pointstag[i2] == "d" and int(falt[i]) <= int(pointsalt[i2])): #wenn totpunkt
+					print falt[i], " - ", pointsalt[i2]
+					fstates[i] = "dead"
+					planes_dead = planes_dead + 1
+					explosion.play()
 						
 
 def checklost():
@@ -556,19 +571,19 @@ def restart_program():
 		os.execl(python, python, * sys.argv)		
 		
 def __import__(name, globals=None, locals=None, fromlist=None):
-    try:
-        return sys.modules[name]
-    except KeyError:
-        pass
+	try:
+		return sys.modules[name]
+	except KeyError:
+		pass
 
-    fp, pathname, description = imp.find_module(name)
+	fp, pathname, description = imp.find_module(name)
 
-    try:
-        return imp.load_module(name, fp, pathname, description)
-    finally:
-        if fp:
-            fp.close()
-            
+	try:
+		return imp.load_module(name, fp, pathname, description)
+	finally:
+		if fp:
+			fp.close()
+			
 def altcheck(a1,a2):
 	diff = int(a1) - int(a2)
 	if ((diff < 200) and (diff > -200)):
@@ -621,9 +636,41 @@ def drawinfobox():
 		info = font2.render(textl7, 1, (255, 255, 255))
 		screen.blit(info, (10, 130))
 		
+def dologpoints():
+	global logsx1
+	global logsx2
+	global logsx3
+	global logsy1
+	global logsy2
+	global logsy3
+	global linterval
 	
-    
-            
+	linterval = linterval - 1
+	if (linterval == 0): #logpoints in zeitabstand zeichnen)
+		logsx3 = list(logsx2)
+		logsy3 = list(logsy2)
+		logsx2 = list(logsx1)
+		logsy2 = list(logsy1)
+		logsx1 = list(fxs)
+		logsy1 = list(fys)
+		linterval = tact
+		
+	for i1 in range(len(logsx1)):
+		drawer = pg.image.load('images/point.png')
+		screen.blit(drawer, (int(logsx1[i1]), int(logsy1[i1])))
+	for i2 in range(len(logsx2)):
+		drawer = pg.image.load('images/point.png')
+		screen.blit(drawer, (int(logsx2[i2]), int(logsy2[i2])))
+	for i3 in range(len(logsx3)):
+		drawer = pg.image.load('images/point.png')
+		screen.blit(drawer, (int(logsx3[i3]), int(logsy3[i3])))
+			
+		
+	
+		
+	
+	
+			
 	 
 
 
