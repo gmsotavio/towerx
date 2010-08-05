@@ -57,8 +57,12 @@ cfg.read("levels/" + level + ".cfg")
 
 textl1 = cfg.get("level", "name")
 textl2 = "lost: " + str(planes_lost) + " // dead: " + str(planes_dead) + " // completed: " +  str(planes_landed)
+
 textl3 = cfg.get("level", "description")
-textl4 = ""
+textl4 = cfg.get("messages", "l1")
+textl5 = cfg.get("messages", "l2")
+textl6 = cfg.get("messages", "l3")
+textl7 = cfg.get("messages", "l4")
 
 speed = float(cfg.get("game", "speed"))
 nplanes = int(cfg.get("game", "nplanes"))
@@ -211,6 +215,7 @@ def main():
 		#print zeit
 		drawmap()
 		drawfixies()
+		drawinfobox()
 		updateplanes()
 		#screen.blit(background, backgroundRect)
 		if (spause == False):
@@ -251,28 +256,19 @@ def drawcontrols():
 def drawfixies():
 	
 	#line 1
-	myfont1 = pg.font.SysFont("Arial", 20) # draw aircrafts
-	myfont2 = pg.font.SysFont("Arial", 16) # draw aircrafts
-	myfont = pg.font.SysFont("Courier New", 14) # draw aircrafts
+	if (mission == ""):
+		myfont1 = pg.font.SysFont("Arial", 20) 
+		myfont2 = pg.font.SysFont("Arial", 16) 
+		myfont = pg.font.SysFont("Courier New", 14) 
 	
-	infolabel = myfont1.render(textl1, 1, (255, 255, 255))
-	screen.blit(infolabel, (10, 5))
+		infolabel = myfont1.render(textl1, 1, (255, 255, 255))
+		screen.blit(infolabel, (10, 5))
 	
 	#line 2
-	textl2 = "lost: " + str(planes_lost) + " // dead: " + str(planes_dead) + " // completed: " +  str(planes_landed) + "    || Ground at " + cfg.get("map", "ground") + "ft"
-	infolabel2 = myfont2.render(textl2, 1, (255, 255, 255))
-	screen.blit(infolabel2, (10, 25))
+		textl2 = "lost: " + str(planes_lost) + " // dead: " + str(planes_dead) + " // completed: " +  str(planes_landed) + " // Ground at " + cfg.get("map", "ground") + "ft"
+		infolabel2 = myfont2.render(textl2, 1, (255, 255, 255))
+		screen.blit(infolabel2, (10, 25))
 	
-	#line 3
-	infolabel3 = myfont.render(textl3, 1, (255, 255, 255))
-	screen.blit(infolabel3, (10, 40))
-	
-	#line 4
-	textl4 = cfg.get("messages", "start")
-	if (mission == "passed"): textl4 = cfg.get("messages", "passed")
-	if (mission == "failed"): textl4 = cfg.get("messages", "failed")
-	infolabel4 = myfont.render(textl4, 1, (255, 255, 255))
-	screen.blit(infolabel4, (10, 760))
 	
 	
 def createplanes(n):
@@ -457,6 +453,7 @@ def drawmap():
 	global lastmap
 	global maps
 	global passedimgy
+	global spause
 	#print lastmap, " von ", len(maps), ": ", maps[lastmap]
 	map = pg.image.load("levels/" + maps[lastmap])
 	if (len(maps) > lastmap):
@@ -471,6 +468,8 @@ def drawmap():
 	
 	if (passedimgy < 100): 
 		if (mission != ""): passedimgy = passedimgy + 5
+	if (passedimgy >= 100):
+		spause = True
 	
 def checkmission():
 	global mission
@@ -545,6 +544,7 @@ def killallplanes():
 	for i in range(nplanes):
 		fstates[i] = "dead"
 		falt[i] = 1000000
+
 	
 #
 def restart_program():
@@ -575,6 +575,53 @@ def altcheck(a1,a2):
 		return True
 	elif ((diff > 200) or (diff < -200)):
 		return False
+		
+def drawinfobox():
+	global textl3
+	global textl4
+	global textl5
+	global textl6
+	global textl7
+	if (spause == True):#
+		tit = "Game Paused"
+		if (mission == "passed"):
+			tit = "Level Passed"
+			textl3 = "Press R to continue."
+			textl4 = ""
+			textl5 = ""
+			textl6 = ""
+			textl7 = ""
+		if (mission == "failed"):
+			tit = "Level Failed"
+			textl3 = "Press R to try again."
+			textl4 = ""
+			textl5 = ""
+			textl6 = ""
+			textl7 = ""
+	
+		font1 = pg.font.SysFont("Arial", 20) # draw aircrafts
+		font2 = pg.font.SysFont("Arial", 16) # draw aircrafts
+		font3 = pg.font.SysFont("Arial", 18) # draw aircrafts
+		
+		pauset = font1.render(tit, 1, (200, 200, 255))
+		screen.blit(pauset, (10, 50))
+		
+		desc = font2.render(textl3, 1, (220, 220, 255))
+		screen.blit(desc, (10, 70))
+
+		info = font2.render(textl4, 1, (255, 255, 255))
+		screen.blit(info, (10, 85))
+		
+		info = font2.render(textl5, 1, (255, 255, 255))
+		screen.blit(info, (10, 100))
+		
+		info = font2.render(textl6, 1, (255, 255, 255))
+		screen.blit(info, (10, 115))
+		
+		info = font2.render(textl7, 1, (255, 255, 255))
+		screen.blit(info, (10, 130))
+		
+	
     
             
 	 

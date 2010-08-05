@@ -1,5 +1,8 @@
 towerx readme
 
+towerx requires the following things:
+python 2.x (not 3.x), pygame
+
 To run the game start towerx.py with python.
 python towerx.py
 
