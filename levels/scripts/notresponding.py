@@ -1,4 +1,4 @@
-#welcometomalta Mission Script
+#notresponding Mission Script
 #Author: Julian Wienand <julianibus Software>
 #Licence: GPL
 
@@ -8,7 +8,7 @@ class mission:
 		self.dis = 1
 
 	
-	def ispassed(self, fxs, fys, fstates, planes_dead, planes_lost, planes_landed):
+	def ispassed(self, fnumbers, fxs, fys, fstates, falt, ftags, fheadings, fspeed, fan, fselected, fnearest, planes_dead, planes_lost, planes_landed, stime):
 		toreturn = "n"
 		if ((planes_dead) >= 2):
 			if (fstates[0] == "dead"):
@@ -23,7 +23,8 @@ class mission:
 			toreturn = "no"
 		return toreturn
 		
-		
+	def doupdate(self, fnumbers, fxs, fys, fstates, falt, ftags, fheadings, fspeed, fan, fselected, fnearest, planes_dead, planes_lost, planes_landed, stime):
+		return fnumbers, fxs, fys, fstates, falt, ftags, fheadings, fspeed, fan, fselected, fnearest, planes_dead, planes_lost, planes_landed, stime
 		
 
 			

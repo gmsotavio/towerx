@@ -8,16 +8,17 @@ class mission:
 		self.dis = 1
 
 	
-	def ispassed(self, fxs, fys, fstates, planes_dead, planes_lost, planes_landed):
+	def ispassed(self, fnumbers, fxs, fys, fstates, falt, ftags, fheadings, fspeed, fan, fselected, fnearest, planes_dead, planes_lost, planes_landed, stime):
 		toreturn = "n"
-		if (planes_landed >= 10):
+		if (planes_landed >= 7):
 			toreturn = "yes"
-		elif ((planes_lost + planes_dead) > 2):
+		elif ((planes_lost + planes_dead) > 3):
 			toreturn = "no"
 			
 		return toreturn
 		
-		
+	def doupdate(self, fnumbers, fxs, fys, fstates, falt, ftags, fheadings, fspeed, fan, fselected, fnearest, planes_dead, planes_lost, planes_landed, stime):
+		return fnumbers, fxs, fys, fstates, falt, ftags, fheadings, fspeed, fan, fselected, fnearest, planes_dead, planes_lost, planes_landed, stime
 		
 
 			

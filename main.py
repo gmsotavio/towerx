@@ -94,7 +94,9 @@ lost = pg.mixer.Sound("sound/lost.wav")
 failed = pg.mixer.Sound("sound/failed.wav")
 passed = pg.mixer.Sound("sound/passed.wav")
 land = pg.mixer.Sound("sound/land.wav")
+start = pg.mixer.Sound("sound/start.wav")
 pg.mixer.music.load("sound/alert.wav")
+
 msoundp = 0
 alarm = 0
 
@@ -109,18 +111,25 @@ logsy2 = list()
 logsx3 = list()
 logsy3 = list()
 
+stime = int()
+stime = 0
+
 def main():
+	global nplanes
 	global sel
 	global spause
 	global linterval
+	global stime
 	pg.init()
-
+	
 	screen = pg.display.set_mode((sw, sh))
 	clock = pg.time.Clock()
 	pg.display.set_caption('Towerx') 
+	icon = pg.image.load('images/icon.png')
+	pg.display.set_icon(icon)
 	
 #.display.set_mode((1000, 780), pg.FULLSCREEN) #fullscreen
-	
+	start.play()
 	createplanes(nplanes)
 	
 	#playmusic("music/ambience.mp3")
@@ -132,6 +141,8 @@ def main():
 	running = True
 	counter = 0
 	while running:
+		
+		nplanes = len(fxs)
 		
 		#mission passed or failed?
 		if (mission == "passed"):
@@ -230,6 +241,9 @@ def main():
 		updateplanes()
 		#screen.blit(background, backgroundRect)
 		if (spause == False):
+				
+			stime = int(stime) + 1 #time update
+			
 			checkcollision()
 			checklost()
 			checkpoints()
@@ -489,10 +503,33 @@ def drawmap():
 def checkmission():
 	global mission
 	global msoundp
+	global fxs
+	global fys
+	global fstates
+	global falt
+	global fnumbers
+	global ftags
+	global fspeed
+	global ftags
+	global fheadings
+	global planes_dead
+	global planes_lost
+	global planes_landed
+	global stime
+	global fan
+	global fselected
+	global fnearest
+	
 	
 	lev = __import__(str("levels/" + cfg.get("mission","script")))
 	miss = lev.mission()
-	if (miss.ispassed(fxs, fys, fstates, planes_dead, planes_lost, planes_landed) == "yes"):
+	
+	#update variables
+	fnumbers, fxs, fys, fstates, falt, ftags, fheadings, fspeed, fan, fselected, fnearest, planes_dead, planes_lost, planes_landed, stime = miss.doupdate(fnumbers, fxs, fys, fstates, falt, ftags, fheadings, fspeed, fan, fselected, fnearest, planes_dead, planes_lost, planes_landed, stime)
+	
+	
+	
+	if (miss.ispassed(fnumbers, fxs, fys, fstates, falt, ftags, fheadings, fspeed, fan, fselected, fnearest, planes_dead, planes_lost, planes_landed, stime) == "yes"):
 		mission = "passed"
 		if (msoundp == 0):
 			explosion.stop()
@@ -500,7 +537,7 @@ def checkmission():
 			land.stop()
 			msoundp = 1
 			passed.play()
-	if (miss.ispassed(fxs, fys, fstates, planes_dead, planes_lost, planes_landed) == "no"):
+	if (miss.ispassed(fnumbers, fxs, fys, fstates, falt, ftags, fheadings, fspeed, fan, fselected, fnearest, planes_dead, planes_lost, planes_landed, stime) == "no"):
 		mission = "failed"
 		if (msoundp == 0):
 			msoundp = 1

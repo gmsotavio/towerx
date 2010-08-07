@@ -10,11 +10,15 @@ To run a level run
 python main.py <level>
 
 Currently there are the following levels:
-tutorial
-welcometomalta
-summerholidays
-notresponding
-lago
+	tutorial
+MALTA-STAGE:
+	welcometomalta
+	summerholidays
+	notresponding
+LAGO MAGGIORE-STAGE:
+	lago
+	departure
+	oldtimes
 
 towerx is published under the GPL licence.
 

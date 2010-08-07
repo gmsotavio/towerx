@@ -75,7 +75,7 @@ def update(movetext, menuco):
 
 	# infolabel
 	myfont = pg.font.SysFont("Courier New", 12)
-	ilabel = myfont.render("Towerx - Version 0.0.9 Alpha - developed by julianibus Software", 1, (255, 255, 255))
+	ilabel = myfont.render("Towerx - Version 0.0.9.5 Alpha - developed by julianibus", 1, (255, 255, 255))
 	screen.blit(ilabel, (10, 460))
 	
 		
