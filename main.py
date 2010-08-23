@@ -5,6 +5,7 @@
 # Licence: GPL
 
 
+
 import pygame as pg
 import os 
 from collisiondetection import CollDetec
@@ -490,8 +491,8 @@ def drawmap():
 	if (len(maps) == lastmap):
 		lastmap = 0
 	
-	if (mission == "passed"): map = pg.image.load("images/passed.png")
-	if (mission == "failed"): map = pg.image.load("images/failed.png")	
+	if (mission == "passed"): map = pg.image.load(os.path.join("images/passed.png"))
+	if (mission == "failed"): map = pg.image.load(os.path.join("images/failed.png"))	
 	screen.blit(map, (0,passedimgy))
 	
 	
