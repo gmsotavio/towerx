@@ -108,6 +108,7 @@ failed = pg.mixer.Sound(os.path.join("sound/failed.wav"))
 passed = pg.mixer.Sound(os.path.join("sound/passed.wav"))
 land = pg.mixer.Sound(os.path.join("sound/land.wav"))
 start = pg.mixer.Sound(os.path.join("sound/start.wav"))
+start2 = pg.mixer.Sound(os.path.join("sound/start2.wav"))
 pg.mixer.music.load(os.path.join("sound/alert.wav"))
 
 msoundp = 0
@@ -215,6 +216,7 @@ def main():
 			elif keyinput[pg.K_MINUS]:
 				falt[sel] = int(falt[sel]) - 100
 			elif keyinput[pg.K_b]:
+				start2.play()
 				if (spause == False): spause = True
 				elif (spause == True): spause = False
 
