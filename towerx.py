@@ -30,9 +30,14 @@ sh = 480
 screen = pg.display.set_mode((sw, sh))
 
 sellevel = "tutorial"
+levdis = "Tutorial"
+
+icon = pg.image.load(os.path.join('images/icon.png'))
+pg.display.set_icon(icon)
 
 def main():
 	global sellevel
+	global levdis
 	pg.init()
 	ocoord = 10
 	menuco = 490
@@ -74,7 +79,8 @@ def main():
 			cfg.read(os.path.join("levels/" + sellevel + ".cfg"))
 			newlevel = str(cfg.get("level","unlocks"))
 			sellevel = newlevel
-			time.sleep(0.1)
+			levdis = cfg.get("level", "name")
+			time.sleep(0.2)
 		
 		
 
@@ -95,7 +101,7 @@ def update(movetext, menuco):
 	screen.blit(menu, (10, 100))
 	
 	myfont = pg.font.SysFont("Arial", 40)
-	menu = myfont.render(sellevel, 1, (30, 255, 30))
+	menu = myfont.render(levdis, 1, (30, 255, 30))
 	screen.blit(menu, (10, 130))
 	
 	myfont = pg.font.SysFont("Courier New", 25)

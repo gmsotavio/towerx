@@ -19,6 +19,9 @@ LAGO MAGGIORE-STAGE:
 	lago
 	departure
 	oldtimes
+LONDON-STAGE_
+	heathrow
+	groundchaos (in development)
 ======================================================
 towerx is published under the GPL licence.
 (c) 2010 Julian Wienand
