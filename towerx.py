@@ -30,7 +30,7 @@ sh = 480
 screen = pg.display.set_mode((sw, sh))
 
 sellevel = "tutorial"
-levdis = "Tutorial"
+levdis = "tutorial"
 
 icon = pg.image.load(os.path.join('images/icon.png'))
 pg.display.set_icon(icon)
@@ -81,6 +81,9 @@ def main():
 			levdis = cfg.get("level", "unlocks")
 			sellevel = newlevel
 			time.sleep(0.2)
+		elif keyinput[pg.K_LEFT]:
+			levdis = "tutorial"
+			sellevel = "tutorial"
 		
 		
 
@@ -97,7 +100,7 @@ def update(movetext, menuco):
 	createtitle("Towerx", movetext, 10, white)
 	#menu
 	myfont = pg.font.SysFont("Courier New", 25)
-	menu = myfont.render("Use right arrow to select level.", 1, (0, 255, 0))
+	menu = myfont.render("Use arrow  keys to select level.", 1, (0, 255, 0))
 	screen.blit(menu, (10, 100))
 	
 	myfont = pg.font.SysFont("Arial", 40)

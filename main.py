@@ -138,7 +138,7 @@ def main():
 	
 	screen = pg.display.set_mode((sw, sh))
 	clock = pg.time.Clock()
-	pg.display.set_caption('Towerx') 
+	pg.display.set_caption('Towerx Game') 
 	icon = pg.image.load(os.path.join('images/icon.png'))
 	pg.display.set_icon(icon)
 	
