@@ -36,6 +36,7 @@ sw = 1000
 sh = 780
 screen = pg.display.set_mode((sw, sh))
 spause = True
+sx, sy = screen.get_size()
 
 
 #variables for aircraft data
@@ -142,8 +143,8 @@ def main():
 	icon = pg.image.load(os.path.join('images/icon.png'))
 	pg.display.set_icon(icon)
 	
-#.display.set_mode((1000, 780), pg.FULLSCREEN) #fullscreen
-	start.play()
+#.display.set_mode((1000, 780), pg.FULLSCREENi) #fullscreen
+	#start.play()
 	createplanes(nplanes)
 	
 	#playmusic("music/ambience.mp3")
@@ -320,8 +321,8 @@ def createplanes(n):
 		tmpheadingn = random.randint(1,8) #create a random heading
 		fheadings.append(tmpheadingn)
 		
-		tmpx = random.randint(50, 950) #create random coordinates
-		tmpy = random.randint(50, 750)
+		tmpx = random.randint(50, sx - 50) #create random coordinates
+		tmpy = random.randint(50, sy - 30)
 		fxs.append(tmpx)
 		fys.append(tmpy)
 		
