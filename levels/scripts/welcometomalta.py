@@ -12,7 +12,7 @@ class mission:
 		toreturn = "n"
 		if (planes_landed >= 4):
 			toreturn = "yes"
-		elif ((planes_lost + planes_dead) > 2):
+		elif ((planes_lost + planes_dead) > 1):
 			toreturn = "no"
 			
 		return toreturn
