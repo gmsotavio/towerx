@@ -1,5 +1,5 @@
 towerx readme
-
+=====================================================
 towerx requires the following things:
 python 2.x (not 3.x), pygame
 
@@ -19,7 +19,7 @@ LAGO MAGGIORE-STAGE:
 	lago
 	departure
 	oldtimes
-
+======================================================
 towerx is published under the GPL licence.
-
+(c) 2010 Julian Wienand
 

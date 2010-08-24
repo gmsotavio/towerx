@@ -1,12 +1,26 @@
-#!/usr/bin/python
+"""
+towerx level manager
+Copyright (C) 2010  Julian Wienand
 
-# Tower Menu
-# Author: <julianibus Software> Julian Wienand
-# Licence: GPL
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <http://www.gnu.org/licenses/>
+"""
 
 
 import pygame as pg
 import os 
+import ConfigParser
+import time
 
 black = (0,0,0)
 white = (255,255,255)
@@ -15,7 +29,10 @@ sw = 640
 sh = 480
 screen = pg.display.set_mode((sw, sh))
 
+sellevel = "tutorial"
+
 def main():
+	global sellevel
 	pg.init()
 	ocoord = 10
 	menuco = 490
@@ -28,7 +45,7 @@ def main():
 	pg.display.set_caption('Towerx') 
 	#pg.display.set_mode((600, 480), pg.FULLSCREEN)
 
-	background = pg.image.load("images/menubg.jpg")
+	background = pg.image.load(os.path.join("images/menubg.jpg"))
 	backgroundRect = background.get_rect()
 	
 	#playmusic("music/menumusic.mp3")
@@ -45,18 +62,19 @@ def main():
 			raise SystemExit
 		elif event.type == pg.QUIT:
 			running = False
-		if keyinput[pg.K_SPACE]:
+		elif keyinput[pg.K_SPACE]:
 			#pg.mixer.music.stop()
 			#screen.fill(black)
 			#pg.display.quit()
-			os.system("python main.py tutorial")
+			os.system(str("python main.py " + sellevel))
 			#raise SystemExit
 			#pg.mixer.music.play()
-			
-		# title label movement
-		if (ocoord <= 200): ocoord = ocoord + 10
-		#menu movement
-		if (menuco >= 400): menuco = menuco - 8
+		elif keyinput[pg.K_RIGHT]:
+			cfg = ConfigParser.ConfigParser()
+			cfg.read(os.path.join("levels/" + sellevel + ".cfg"))
+			newlevel = str(cfg.get("level","unlocks"))
+			sellevel = newlevel
+			time.sleep(0.1)
 		
 		
 
@@ -70,12 +88,23 @@ def main():
 		
 def update(movetext, menuco):
 	#print "lol"
-	createtitle("Tower", movetext, 10, white)
-	createmenu(150, menuco)
+	createtitle("Towerx", movetext, 10, white)
+	#menu
+	myfont = pg.font.SysFont("Courier New", 25)
+	menu = myfont.render("Use right arrow to select level.", 1, (0, 255, 0))
+	screen.blit(menu, (10, 100))
+	
+	myfont = pg.font.SysFont("Arial", 40)
+	menu = myfont.render(sellevel, 1, (30, 255, 30))
+	screen.blit(menu, (10, 130))
+	
+	myfont = pg.font.SysFont("Courier New", 25)
+	menu = myfont.render("Then hit SPACE to start!", 1, (0, 255, 0))
+	screen.blit(menu, (10, 190))
 
 	# infolabel
 	myfont = pg.font.SysFont("Courier New", 12)
-	ilabel = myfont.render("Towerx - Version 0.0.9.5 Alpha - developed by julianibus", 1, (255, 255, 255))
+	ilabel = myfont.render("Towerx - Version 0.0.9.9 Alpha - developed by Julian Wienand", 1, (255, 255, 255))
 	screen.blit(ilabel, (10, 460))
 	
 		
@@ -84,11 +113,6 @@ def createtitle(stext, xpos, ypos, color):
 	label = myfont.render(stext, 1, color)
 	screen.blit(label, (xpos, ypos))	
 	
-
-def createmenu(xpos, ypos):
-	myfont = pg.font.SysFont("Courier New", 30)
-	menu = myfont.render("Hit SPACE to play!", 1, (0, 255, 0))
-	screen.blit(menu, (xpos, ypos))
 	
 	
 def playmusic(soundfile):

@@ -1,8 +1,20 @@
-#!/usr/bin/python
+"""
+towerx main script: The heart of the game and more
+Copyright (C) 2010  Julian Wienand
 
-# Towerx Main
-# Author: <julianibus> Julian Wienand
-# Licence: GPL
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <http://www.gnu.org/licenses/>
+"""
 
 
 
@@ -53,7 +65,7 @@ mission = ""
 #READ FROM LEVEL CONFIG
 
 cfg = ConfigParser.ConfigParser()
-cfg.read("levels/" + level + ".cfg")
+cfg.read(os.path.join("levels/" + level + ".cfg"))
 
 textl1 = cfg.get("level", "name")
 textl2 = "lost: " + str(planes_lost) + " // dead: " + str(planes_dead) + " // completed: " +  str(planes_landed)
@@ -90,13 +102,13 @@ ground = int(cfg.get("map","ground"))
 passedimgy = 0
 
 #sound
-explosion = pg.mixer.Sound("sound/explosion.wav")
-lost = pg.mixer.Sound("sound/lost.wav")
-failed = pg.mixer.Sound("sound/failed.wav")
-passed = pg.mixer.Sound("sound/passed.wav")
-land = pg.mixer.Sound("sound/land.wav")
-start = pg.mixer.Sound("sound/start.wav")
-pg.mixer.music.load("sound/alert.wav")
+explosion = pg.mixer.Sound(os.path.join("sound/explosion.wav"))
+lost = pg.mixer.Sound(os.path.join("sound/lost.wav"))
+failed = pg.mixer.Sound(os.path.join("sound/failed.wav"))
+passed = pg.mixer.Sound(os.path.join("sound/passed.wav"))
+land = pg.mixer.Sound(os.path.join("sound/land.wav"))
+start = pg.mixer.Sound(os.path.join("sound/start.wav"))
+pg.mixer.music.load(os.path.join("sound/alert.wav"))
 
 msoundp = 0
 alarm = 0
@@ -126,7 +138,7 @@ def main():
 	screen = pg.display.set_mode((sw, sh))
 	clock = pg.time.Clock()
 	pg.display.set_caption('Towerx') 
-	icon = pg.image.load('images/icon.png')
+	icon = pg.image.load(os.path.join('images/icon.png'))
 	pg.display.set_icon(icon)
 	
 #.display.set_mode((1000, 780), pg.FULLSCREEN) #fullscreen
@@ -380,7 +392,7 @@ def updateplanes():
 		if (fstates[i] == "danger"): 
 			ilabel = myfont.render(fnumbers[i], 1, (255, 50, 50))
 			# draw marker
-			posmark = pg.image.load('images/posred.png')
+			posmark = pg.image.load(os.path.join('images/posred.png'))
 			screen.blit(posmark, (fxs[i] - 7, fys[i] - 3))
 			
 			#draw distance to next aircraft
@@ -395,7 +407,7 @@ def updateplanes():
 			ilabel = myfont.render(fnumbers[i], 1, (0, 255, 0))
 			
 			# draw marker
-			posmark = pg.image.load('images/posgreen.png')
+			posmark = pg.image.load(os.path.join('images/posgreen.png'))
 			screen.blit(posmark, (fxs[i] - 7, fys[i] - 3))
 			
 			#draw distance to next aircraft
@@ -415,7 +427,7 @@ def updateplanes():
 			ilabel = myfont.render(fnumbers[i], 1, (255, 140, 0))
 			
 			# draw marker
-			posmark = pg.image.load('images/posorange.png')
+			posmark = pg.image.load(os.path.join('images/posorange.png'))
 			screen.blit(posmark, (fxs[i] - 7, fys[i] - 3))
 			
 			#draw distance to next aircraft
@@ -471,7 +483,7 @@ def checkcollision():
 						deaths = planes_dead
 						planes_dead = deaths + 2
 						explosion.play()
-				if(falt[i] <= ground + 100): #ground collision
+				if(falt[i] <= ground): #ground collision
 					if (fstates[i] != "dead"): #wenn nicht tot	
 						fstates[i] = "dead" #auf tot stellen
 						deaths = planes_dead
@@ -491,8 +503,8 @@ def drawmap():
 	if (len(maps) == lastmap):
 		lastmap = 0
 	
-	if (mission == "passed"): map = pg.image.load(os.path.join("images/passed.png"))
-	if (mission == "failed"): map = pg.image.load(os.path.join("images/failed.png"))	
+	if (mission == "passed"): map = pg.image.load(os.path.join(os.path.join("images/passed.png")))
+	if (mission == "failed"): map = pg.image.load(os.path.join(os.path.join("images/failed.png")))
 	screen.blit(map, (0,passedimgy))
 	
 	
@@ -522,7 +534,7 @@ def checkmission():
 	global fnearest
 	
 	
-	lev = __import__(str("levels/" + cfg.get("mission","script")))
+	lev = __import__(os.path.join(str("levels/" + cfg.get("mission","script"))))
 	miss = lev.mission()
 	
 	#update variables
@@ -694,13 +706,13 @@ def dologpoints():
 		linterval = tact
 		
 	for i1 in range(len(logsx1)):
-		drawer = pg.image.load('images/point.png')
+		drawer = pg.image.load(os.path.join('images/point.png'))
 		screen.blit(drawer, (int(logsx1[i1]), int(logsy1[i1])))
 	for i2 in range(len(logsx2)):
-		drawer = pg.image.load('images/point.png')
+		drawer = pg.image.load(os.path.join('images/point.png'))
 		screen.blit(drawer, (int(logsx2[i2]), int(logsy2[i2])))
 	for i3 in range(len(logsx3)):
-		drawer = pg.image.load('images/point.png')
+		drawer = pg.image.load(os.path.join('images/point.png'))
 		screen.blit(drawer, (int(logsx3[i3]), int(logsy3[i3])))
 			
 		
