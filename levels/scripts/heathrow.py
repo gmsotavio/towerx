@@ -22,7 +22,8 @@ class mission:
 			
 		return toreturn
 	def doupdate(self, fnumbers, fxs, fys, fstates, falt, ftags, fheadings, fspeed, fan, fselected, fnearest, planes_dead, planes_lost, planes_landed, stime):
-		pixel = pg.image.load(os.path.join("levels/scripts/data/heathrow.gif"))
+		im = pg.image.load(os.path.join("levels/scripts/data/heathrow.gif"))
+		pixel = pg.transform.scale(im,(1000,780))
 		
 		for i in range(len(fxs)):
 			falt[i] = 800

@@ -77,7 +77,7 @@ textl5 = cfg.get("messages", "l2")
 textl6 = cfg.get("messages", "l3")
 textl7 = cfg.get("messages", "l4")
 
-speed = float(cfg.get("game", "speed"))
+speed = float(cfg.get("game", "speed")) * 3.7
 nplanes = int(cfg.get("game", "nplanes"))
 warndis = int(cfg.get("game", "warndis"))
 tact = int(cfg.get("game", "tact"))
@@ -143,9 +143,11 @@ def main():
 	icon = pg.image.load(os.path.join('images/icon.png'))
 	pg.display.set_icon(icon)
 	
-#.display.set_mode((1000, 780), pg.FULLSCREENi) #fullscreen
+	#pg.display.set_mode((sx, sy), pg.FULLSCREEN) #fullscreen
 	#start.play()
 	createplanes(nplanes)
+	
+	resize()
 	
 	#playmusic("music/ambience.mp3")
 	
@@ -264,7 +266,6 @@ def main():
 			checklost()
 			checkpoints()
 			checkalarm()
-			updateplanes()
 			dologpoints()
 			checkmission()
 		
@@ -272,8 +273,21 @@ def main():
 		pg.display.update()
 		clock.tick(int(tact))
 	
+def resize():
+	#scale points to resolution
+	global pointsx
+	global pointsy
+	xfaktor = float(sw) / 1000.0
+	yfaktor = float(sh) / 780.0
+	if (len(pointsx) > 0):
+		for i in range(len(pointsx)):
+			pointsx[i] = float(pointsx[i]) * xfaktor
+			pointsy[i] = float(pointsy[i]) * yfaktor
+	if (len(fxs) > 0):
+		for j in range(len(fxs)):
+			fxs[j] = float(fxs[j]) * xfaktor
+			fys[j] = float(fys[j]) * yfaktor
 		
-
 	
 def checkalarm():
 	global alarm
@@ -366,27 +380,30 @@ def updateplanes():
 		#print fspeed[i]
 		newx = fxs[i] #create new coordinates depending on heading
 		newy = fys[i]
+		
+		xfaktor = float(sw) / 1000.0
+		yfaktor = float(sh) / 780.0
 		if (spause == False):
 			if (fheadings[i] == 1): #north
-				newy = newy - speed * float(fspeed[i])
+				newy = newy - speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0)
 			elif (fheadings[i] == 2): #east
-				newx = newx + speed * float(fspeed[i])	
+				newx = newx + speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0)
 			elif (fheadings[i] == 3): #south
-				newy = newy + speed * float(fspeed[i])		
+				newy = newy + speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0)		
 			elif (fheadings[i] == 4): #west
-				newx = newx - speed * float(fspeed[i])		
+				newx = newx - speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0)	
 			elif (fheadings[i] == 5): #north-east
-				newy = newy - speed * float(fspeed[i])
-				newx = newx + speed * float(fspeed[i])
+				newy = newy - speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0)
+				newx = newx + speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0)
 			elif (fheadings[i] == 6): #south-east
-				newx = newx + speed * float(fspeed[i])	
-				newy = newy + speed * float(fspeed[i])		
+				newx = newx + speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0)
+				newy = newy + speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0)	
 			elif (fheadings[i] == 7): #south-west
-				newy = newy + speed * float(fspeed[i])
-				newx = newx - speed	* float(fspeed[i])	
+				newy = newy + speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0)
+				newx = newx - speed	* float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0)
 			elif (fheadings[i] == 8): #north-west
-				newx = newx - speed * float(fspeed[i])
-				newx = newx - speed * float(fspeed[i])	
+				newx = newx - speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0)
+				newx = newx - speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0)
 			
 		myfont = pg.font.SysFont("Courier New", 16) # draw aircrafts
 		
@@ -508,7 +525,10 @@ def drawmap():
 	
 	if (mission == "passed"): map = pg.image.load(os.path.join(os.path.join("images/passed.png")))
 	if (mission == "failed"): map = pg.image.load(os.path.join(os.path.join("images/failed.png")))
-	screen.blit(map, (0,passedimgy))
+	
+	#scale map to resolution
+	mapscaled = pg.transform.scale(map, (sw, sh))
+	screen.blit(mapscaled, (0,passedimgy))
 	
 	
 	if (passedimgy < 100): 
@@ -603,7 +623,7 @@ def checklost():
 	for i in range(nplanes):
 	  if (fstates[i] != "dead"):
 		global planes_lost
-		if ((fxs[i] < -20) or (fxs[i] > 1050) or (fys[i] < -20) or (fys[i] > 800)):
+		if ((fxs[i] < -40) or (fxs[i] > sw + 50) or (fys[i] < -20) or (fys[i] > sh + 20)):
 			fstates[i] = "dead"
 			planes_lost = planes_lost + 1	
 			lost.play()
