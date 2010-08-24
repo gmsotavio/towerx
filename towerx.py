@@ -78,8 +78,8 @@ def main():
 			cfg = ConfigParser.ConfigParser()
 			cfg.read(os.path.join("levels/" + sellevel + ".cfg"))
 			newlevel = str(cfg.get("level","unlocks"))
+			levdis = cfg.get("level", "unlocks")
 			sellevel = newlevel
-			levdis = cfg.get("level", "name")
 			time.sleep(0.2)
 		
 		
@@ -110,7 +110,7 @@ def update(movetext, menuco):
 
 	# infolabel
 	myfont = pg.font.SysFont("Courier New", 12)
-	ilabel = myfont.render("Towerx - Version 0.0.9.9 Alpha - developed by Julian Wienand", 1, (255, 255, 255))
+	ilabel = myfont.render("Towerx - Version 1.0 Beta - developed by Julian Wienand", 1, (255, 255, 255))
 	screen.blit(ilabel, (10, 460))
 	
 		
