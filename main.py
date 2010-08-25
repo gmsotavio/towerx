@@ -17,7 +17,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>
 """
 
 print "TOWERX ATC GAME"
-print "Loading modules..."
+print 'Please report bugs and give feedbacks at https://sourceforge.net/projects/towerx/ or send them to <jwienand@aol.com>.'
 
 import pygame as pg
 import os 
@@ -28,6 +28,10 @@ import sys
 import ConfigParser
 import time
 import imp
+
+starttime = time.time()
+
+print "[Start]"
 
 print "Setting up window..."
 #VARIABLEN
@@ -158,7 +162,11 @@ def main():
 	pg.display.set_icon(icon)
 	
 	#pg.display.set_mode((sx, sy), pg.FULLSCREEN) #fullscreen
-	start.play()
+	
+	#play start sound################################
+	#start.play()
+	#############################################
+	
 	print "Creating planes..."
 	createplanes(nplanes)
 	print "Resizing maps and points...."
@@ -171,7 +179,7 @@ def main():
 	
 	running = True
 	counter = 0
-	print "[Game loaded]"
+	print "[Game loaded in ",str(time.time() - starttime)," seconds.]"
 	print "Starting mainloop..."
 	while running:
 		
@@ -235,6 +243,7 @@ def main():
 			elif keyinput[pg.K_MINUS]:
 				falt[sel] = int(falt[sel]) - 100
 			elif keyinput[pg.K_b]:
+				time.sleep(0.1)
 				start2.play()
 				if (spause == False): spause = True
 				elif (spause == True): spause = False
