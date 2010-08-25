@@ -582,20 +582,6 @@ def checkmission():
 			failed.play()
 	
 	
-#	global passedimage
-#	if ((planes_dead + planes_lost) > int(cfg.get("mission", "maxlostordead"))): mission = "failed"
-#	if ((planes_landed) >= int(cfg.get("mission", "tocomplete"))): mission = "passed"	
-			
-#def checkcompleted():
-#def loadpoints():
-	#fetch point data from config file
-	#pointsx = cfg.get("map", "pxco").split(",")
-#	pointsy = cfg.get("map", "pyco").split(",")
-#	pointstag = cfg.get("map", "ptag").split(",")
-#	pointsdir = cfg.get("map", "pdir").split(",")
-#	pointsdis = cfg.get("map", "pdis").split(",")
-	
-	#print pointsdis[2]
 
 def checkpoints():
 	#print "Planes (flying) ========================" #for screen
