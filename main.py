@@ -100,7 +100,7 @@ lastmap = 0
 
 ground = int(cfg.get("map","ground"))
 
-passedimgy = 0
+#passedimgy = 0
 
 #sound
 explosion = pg.mixer.Sound(os.path.join("sound/explosion.wav"))
@@ -159,13 +159,13 @@ def main():
 	counter = 0
 	while running:
 		
+		if (mission == "passed"):
+			killallplanes()
+		elif (mission == "failed"):
+			killallplanes()
+			
 		nplanes = len(fxs)
 		
-		#mission passed or failed?
-		if (mission == "passed"):
-			if (passedimgy >= 100): killallplanes()
-		elif (mission == "failed"):
-			if (passedimgy >= 100): killallplanes()
 			
 		
 		#-------------------
@@ -523,18 +523,20 @@ def drawmap():
 	if (len(maps) == lastmap):
 		lastmap = 0
 	
-	if (mission == "passed"): map = pg.image.load(os.path.join(os.path.join("images/passed.png")))
-	if (mission == "failed"): map = pg.image.load(os.path.join(os.path.join("images/failed.png")))
 	
 	#scale map to resolution
 	mapscaled = pg.transform.scale(map, (sw, sh))
-	screen.blit(mapscaled, (0,passedimgy))
+	screen.blit(mapscaled, (0,0))
+	lab = map
+	if (mission == "passed"):
+		lab = pg.image.load(os.path.join(os.path.join("images/passed.png")))
+	if (mission == "failed"):
+		lab = pg.image.load(os.path.join(os.path.join("images/failed.png")))
+		#scale map to resolution
+	labscaled = pg.transform.scale(lab, (sw, sh))
+	screen.blit(labscaled, (0,0))
 	
 	
-	if (passedimgy < 100): 
-		if (mission != ""): passedimgy = passedimgy + 5
-	if (passedimgy >= 100):
-		spause = True
 	
 def checkmission():
 	global mission
@@ -629,9 +631,11 @@ def checklost():
 			lost.play()
 			
 def killallplanes():
-	for i in range(nplanes):
-		fstates[i] = "dead"
-		falt[i] = 1000000
+	global spause
+	spause = True
+	#for i in range(nplanes):
+	#	fstates[i] = "dead"
+	#	falt[i] = 1000000
 
 	
 #
