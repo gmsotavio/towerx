@@ -144,7 +144,7 @@ def main():
 	pg.display.set_icon(icon)
 	
 	#pg.display.set_mode((sx, sy), pg.FULLSCREEN) #fullscreen
-	#start.play()
+	start.play()
 	createplanes(nplanes)
 	
 	resize()
