@@ -5,7 +5,6 @@
 #from graphics import *
 import pygame as pg
 import os
-from PIL import Image
 
 class mission:
 	
