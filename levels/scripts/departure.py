@@ -74,7 +74,7 @@ class mission:
 				if (fys[3] > 760): planes_landed = planes_landed + 1
 
 		except IndexError:
-			print ""
+			print "Departure"
 			
 							
 		return fnumbers, fxs, fys, fstates, falt, ftags, fheadings, fspeed, fan, fselected, fnearest, planes_dead, planes_lost, planes_landed, stime

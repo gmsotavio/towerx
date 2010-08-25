@@ -16,7 +16,8 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>
 """
 
-
+print "TOWERX ATC GAME"
+print "Loading modules..."
 
 import pygame as pg
 import os 
@@ -28,7 +29,7 @@ import ConfigParser
 import time
 import imp
 
-
+print "Setting up window..."
 #VARIABLEN
 black = (0,0,0)
 pg.init()	
@@ -38,7 +39,7 @@ screen = pg.display.set_mode((sw, sh))
 spause = True
 sx, sy = screen.get_size()
 
-
+print "Preparing aircrafts..."
 #variables for aircraft data
 fnumbers = list()
 fheadings = list()
@@ -53,8 +54,8 @@ fspeed = list()
 falt = list()
 sel = int()
 
-level = sys.argv[1]
 
+print "Preparing mission..."
 #MISSION VARIABLES
 
 planes_lost = 0
@@ -63,25 +64,32 @@ planes_landed = 0
 
 mission = ""
 
+level = sys.argv[1]
+print "Level to load: ", level
+
+print "Reading data from level configuration..."
 #READ FROM LEVEL CONFIG
 
 cfg = ConfigParser.ConfigParser()
 cfg.read(os.path.join("levels/" + level + ".cfg"))
 
+
 textl1 = cfg.get("level", "name")
 textl2 = "lost: " + str(planes_lost) + " // dead: " + str(planes_dead) + " // completed: " +  str(planes_landed)
-
+print "Loading messages..."
 textl3 = cfg.get("level", "description")
 textl4 = cfg.get("messages", "l1")
 textl5 = cfg.get("messages", "l2")
 textl6 = cfg.get("messages", "l3")
 textl7 = cfg.get("messages", "l4")
 
+print "Loading level variables..."
 speed = float(cfg.get("game", "speed")) * 3.7
 nplanes = int(cfg.get("game", "nplanes"))
 warndis = int(cfg.get("game", "warndis"))
 tact = int(cfg.get("game", "tact"))
 
+print "Loading points..."
 #SPECIAL POINTS
 pointsx = list()
 pointsy = list()
@@ -95,13 +103,19 @@ pointsdir = cfg.get("map", "pdir").split(",")
 pointsdis = cfg.get("map", "pdis").split(",")
 pointsalt = cfg.get("map", "palt").split(",")
 
+print "Loading maps..."
 maps = str(cfg.get("game", "map")).split(",")
 lastmap = 0
+mapstoload = list()
+m  = 0
+for m in range(len(maps)):
+	mapstoload.append(pg.image.load(os.path.join("levels",maps[m])))
+	
 
 ground = int(cfg.get("map","ground"))
 
 #passedimgy = 0
-
+print "Loading sound..."
 #sound
 explosion = pg.mixer.Sound(os.path.join("sound/explosion.wav"))
 lost = pg.mixer.Sound(os.path.join("sound/lost.wav"))
@@ -136,7 +150,7 @@ def main():
 	global linterval
 	global stime
 	pg.init()
-	
+	print "Loading GUI..."
 	screen = pg.display.set_mode((sw, sh))
 	clock = pg.time.Clock()
 	pg.display.set_caption('Towerx Game') 
@@ -145,8 +159,9 @@ def main():
 	
 	#pg.display.set_mode((sx, sy), pg.FULLSCREEN) #fullscreen
 	start.play()
+	print "Creating planes..."
 	createplanes(nplanes)
-	
+	print "Resizing maps and points...."
 	resize()
 	
 	#playmusic("music/ambience.mp3")
@@ -154,9 +169,10 @@ def main():
 	pg.display.flip()
 	
 	
-	
 	running = True
 	counter = 0
+	print "[Game loaded]"
+	print "Starting mainloop..."
 	while running:
 		
 		if (mission == "passed"):
@@ -517,7 +533,7 @@ def drawmap():
 	global passedimgy
 	global spause
 	#print lastmap, " von ", len(maps), ": ", maps[lastmap]
-	map = pg.image.load("levels/" + maps[lastmap])
+	
 	if (len(maps) > lastmap):
 		lastmap = lastmap + 1
 	if (len(maps) == lastmap):
@@ -525,9 +541,9 @@ def drawmap():
 	
 	
 	#scale map to resolution
-	mapscaled = pg.transform.scale(map, (sw, sh))
+	mapscaled = pg.transform.scale(mapstoload[lastmap], (sw, sh))
 	screen.blit(mapscaled, (0,0))
-	lab = map
+	lab = mapstoload[lastmap]
 	if (mission == "passed"):
 		lab = pg.image.load(os.path.join(os.path.join("images/passed.png")))
 	if (mission == "failed"):
