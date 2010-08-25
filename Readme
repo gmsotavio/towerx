@@ -1,27 +1,30 @@
-towerx readme
+TOWERX README
 =====================================================
+REQUIREMENTS:
 towerx requires the following things:
 python 2.x (not 3.x), pygame
 
+EXECUTE:
 To run the game start towerx.py with python.
 python towerx.py
 
 To run a level run
 python main.py <level>
 
+LEVELS:
 Currently there are the following levels:
 	tutorial
-MALTA-STAGE:
+Malta-Stage:
 	welcometomalta
 	summerholidays
 	notresponding
-LAGO MAGGIORE-STAGE:
+Lago Maggiore-Stage:
 	lago
 	departure
 	oldtimes
-LONDON-STAGE_
+London-Stage
 	heathrow
-	groundchaos (in development)
+	thequeen
 ======================================================
 towerx is published under the GPL licence.
 (c) 2010 Julian Wienand
