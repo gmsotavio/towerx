@@ -308,16 +308,19 @@ def resize():
 	#scale points to resolution
 	global pointsx
 	global pointsy
+	
 	xfaktor = float(sw) / 1000.0
 	yfaktor = float(sh) / 780.0
+	print xfaktor
+	print yfaktor
 	if (len(pointsx) > 0):
 		for i in range(len(pointsx)):
-			pointsx[i] = float(pointsx[i]) * xfaktor
-			pointsy[i] = float(pointsy[i]) * yfaktor
+			pointsx[i] = float(pointsx[i]) * float(xfaktor)
+			pointsy[i] = float(pointsy[i]) * float(yfaktor)
 	if (len(fxs) > 0):
 		for j in range(len(fxs)):
-			fxs[j] = float(fxs[j]) * xfaktor
-			fys[j] = float(fys[j]) * yfaktor
+			fxs[j] = float(fxs[j]) * float(xfaktor)
+			fys[j] = float(fys[j]) * float(yfaktor)
 		
 	
 def checkalarm():
@@ -407,6 +410,7 @@ def createplanes(n):
 		
 			
 def updateplanes():
+	os.system("clear")
 	global linterval
 	if (gecalced == calcinterval and spause == False):linterval = linterval - 1
 	#print linterval
@@ -490,6 +494,8 @@ def updateplanes():
 			#draw distance to next aircraft
 			
 		screen.blit(ilabel, (newx, newy))
+		
+		print fnumbers[i], ": ", fxs[i], " / ", fys[i], " - ", pointsx[0], " / ", pointsy[0] 
 
 
 def checkcollision():
