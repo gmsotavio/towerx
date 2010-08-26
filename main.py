@@ -311,8 +311,8 @@ def resize():
 	
 	xfaktor = float(sw) / 1000.0
 	yfaktor = float(sh) / 780.0
-	print xfaktor
-	print yfaktor
+	#print xfaktor
+	#print yfaktor
 	if (len(pointsx) > 0):
 		for i in range(len(pointsx)):
 			pointsx[i] = float(pointsx[i]) * float(xfaktor)
@@ -410,7 +410,7 @@ def createplanes(n):
 		
 			
 def updateplanes():
-	os.system("clear")
+	#os.system("clear")
 	global linterval
 	if (gecalced == calcinterval and spause == False):linterval = linterval - 1
 	#print linterval
@@ -495,7 +495,7 @@ def updateplanes():
 			
 		screen.blit(ilabel, (newx, newy))
 		
-		print fnumbers[i], ": ", fxs[i], " / ", fys[i], " - ", pointsx[0], " / ", pointsy[0] 
+		#print fnumbers[i], ": ", fxs[i], " / ", fys[i], " - ", pointsx[0], " / ", pointsy[0] 
 
 
 def checkcollision():

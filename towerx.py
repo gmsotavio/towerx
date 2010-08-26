@@ -25,8 +25,8 @@ import time
 black = (0,0,0)
 white = (255,255,255)
 pg.init()	
-sw = 640
-sh = 480
+sw = 430
+sh = 430
 screen = pg.display.set_mode((sw, sh))
 
 sellevel = "tutorial"
@@ -38,18 +38,19 @@ pg.display.set_icon(icon)
 def main():
 	global sellevel
 	global levdis
+	
 	pg.init()
 	ocoord = 10
-	menuco = 490
+	menuco = 430
 	
 	
-	sw = 600
-	sh = 480
+	sw = 430
+	sh = 430
 	screen = pg.display.set_mode((sw, sh))
 	clock = pg.time.Clock()
-	pg.display.set_caption('Towerx') 
+	pg.display.set_caption('Towerx')
 	#pg.display.set_mode((600, 480), pg.FULLSCREEN)
-
+	
 	background = pg.image.load(os.path.join("images/menubg.jpg"))
 	backgroundRect = background.get_rect()
 	
@@ -88,7 +89,7 @@ def main():
 		
 
 		
-		screen.fill(black)
+		screen.fill(white)
 		screen.blit(background, backgroundRect)
 		update(ocoord, menuco)
 		#pg.display.flip()
@@ -96,25 +97,29 @@ def main():
 		clock.tick(30)
 		
 def update(movetext, menuco):
+	top = pg.image.load(os.path.join('images/top.png'))
+	screen.blit(top, (-1,-1))
+	
+	
 	#print "lol"
 	createtitle("Towerx", movetext, 10, white)
 	#menu
-	myfont = pg.font.SysFont("Courier New", 25)
-	menu = myfont.render("Use arrow  keys to select level.", 1, (0, 255, 0))
+	myfont = pg.font.SysFont("Arial", 20)
+	menu = myfont.render("Use arrow  keys to select level.", 1, (255,255,255))
 	screen.blit(menu, (10, 100))
 	
-	myfont = pg.font.SysFont("Arial", 40)
-	menu = myfont.render(levdis, 1, (30, 255, 30))
+	myfont = pg.font.SysFont("Arial Black", 40)
+	menu = myfont.render(levdis, 1, (0,0,255))
 	screen.blit(menu, (10, 130))
 	
-	myfont = pg.font.SysFont("Courier New", 25)
-	menu = myfont.render("Then hit SPACE to start!", 1, (0, 255, 0))
+	myfont = pg.font.SysFont("Arial", 20)
+	menu = myfont.render("Then hit SPACE to start!", 1, (0, 0, 0))
 	screen.blit(menu, (10, 190))
 
 	# infolabel
 	myfont = pg.font.SysFont("Courier New", 12)
-	ilabel = myfont.render("Towerx - Version 0.1 Beta - developed by Julian Wienand", 1, (255, 255, 255))
-	screen.blit(ilabel, (10, 460))
+	ilabel = myfont.render("Towerx - Version 0.1.2 Beta - developed by Julian Wienand", 1, (0, 0, 0))
+	screen.blit(ilabel, (10, 415))
 	
 		
 def createtitle(stext, xpos, ypos, color):
