@@ -88,7 +88,7 @@ textl6 = cfg.get("messages", "l3")
 textl7 = cfg.get("messages", "l4")
 
 print "Loading level variables..."
-speed = float(cfg.get("game", "speed")) * 3.7
+speed = float(cfg.get("game", "speed")) * 7 #speed correction
 nplanes = int(cfg.get("game", "nplanes"))
 warndis = int(cfg.get("game", "warndis"))
 tact = int(cfg.get("game", "tact"))
@@ -130,12 +130,12 @@ start = pg.mixer.Sound(os.path.join("sound/start.wav"))
 start2 = pg.mixer.Sound(os.path.join("sound/start2.wav"))
 pg.mixer.music.load(os.path.join("sound/alert.wav"))
 
+print "Loading time management..."
 msoundp = 0
 alarm = 0
 
-
 #logpoints
-linterval = tact
+linterval = int(tact) / 2
 
 logsx1 = list()
 logsy1 = list()
@@ -147,12 +147,16 @@ logsy3 = list()
 stime = int()
 stime = 0
 
+calcinterval = int(tact) / 4
+gecalced = 0
+
 def main():
 	global nplanes
 	global sel
 	global spause
-	global linterval
 	global stime
+	global gecalced
+	global linterval
 	pg.init()
 	print "Loading GUI..."
 	screen = pg.display.set_mode((sw, sh))
@@ -182,6 +186,9 @@ def main():
 	print "[Game loaded in ",str(time.time() - starttime)," seconds.]"
 	print "Starting mainloop..."
 	while running:
+		if (gecalced == calcinterval): gecalced = 0
+		gecalced = gecalced + 1
+		
 		
 		if (mission == "passed"):
 			killallplanes()
@@ -282,6 +289,7 @@ def main():
 		drawfixies()
 		drawinfobox()
 		updateplanes()
+		dologpoints()
 		#screen.blit(background, backgroundRect)
 		if (spause == False):
 				
@@ -291,9 +299,7 @@ def main():
 			checklost()
 			checkpoints()
 			checkalarm()
-			dologpoints()
 			checkmission()
-		
 		
 		pg.display.update()
 		clock.tick(int(tact))
@@ -401,34 +407,40 @@ def createplanes(n):
 		
 			
 def updateplanes():
+	global linterval
+	if (gecalced == calcinterval and spause == False):linterval = linterval - 1
+	#print linterval
+	
 	for i in range(nplanes):
 		#print fspeed[i]
 		newx = fxs[i] #create new coordinates depending on heading
 		newy = fys[i]
-		
 		xfaktor = float(sw) / 1000.0
 		yfaktor = float(sh) / 780.0
 		if (spause == False):
-			if (fheadings[i] == 1): #north
-				newy = newy - speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0)
-			elif (fheadings[i] == 2): #east
-				newx = newx + speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0)
-			elif (fheadings[i] == 3): #south
-				newy = newy + speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0)		
-			elif (fheadings[i] == 4): #west
-				newx = newx - speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0)	
-			elif (fheadings[i] == 5): #north-east
-				newy = newy - speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0)
-				newx = newx + speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0)
-			elif (fheadings[i] == 6): #south-east
-				newx = newx + speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0)
-				newy = newy + speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0)	
-			elif (fheadings[i] == 7): #south-west
-				newy = newy + speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0)
-				newx = newx - speed	* float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0)
-			elif (fheadings[i] == 8): #north-west
-				newx = newx - speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0)
-				newx = newx - speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0)
+			 #for logpoints interval
+			if (gecalced == calcinterval and fstates[i] != "dead"):
+				
+				if (fheadings[i] == 1): #north
+					newy = newy - speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval / 2)
+				elif (fheadings[i] == 2): #east
+					newx = newx + speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval / 2)
+				elif (fheadings[i] == 3): #south
+					newy = newy + speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval / 2)	
+				elif (fheadings[i] == 4): #west
+					newx = newx - speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval / 2)
+				elif (fheadings[i] == 5): #north-east
+					newy = newy - speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval / 2)
+					newx = newx + speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval / 2)
+				elif (fheadings[i] == 6): #south-east
+					newx = newx + speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval / 2)
+					newy = newy + speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval / 2)
+				elif (fheadings[i] == 7): #south-west
+					newy = newy + speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval / 2)
+					newx = newx - speed	* float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval / 2)
+				elif (fheadings[i] == 8): #north-west
+					newx = newx - speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval / 2)
+					newx = newx - speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval / 2)
 			
 		myfont = pg.font.SysFont("Courier New", 16) # draw aircrafts
 		
@@ -732,17 +744,16 @@ def dologpoints():
 	global logsy2
 	global logsy3
 	global linterval
-	
-	linterval = linterval - 1
-	if (linterval == 0): #logpoints in zeitabstand zeichnen)
+	#print "E: ", linterval
+	if (linterval == 0 and spause == False): #logpoints in zeitabstand zeichnen)
+		#print "done"
 		logsx3 = list(logsx2)
 		logsy3 = list(logsy2)
 		logsx2 = list(logsx1)
 		logsy2 = list(logsy1)
 		logsx1 = list(fxs)
 		logsy1 = list(fys)
-		linterval = tact
-		
+		linterval = int(tact / 2) # /2 for not printing them to often
 	for i1 in range(len(logsx1)):
 		drawer = pg.image.load(os.path.join('images/point.png'))
 		screen.blit(drawer, (int(logsx1[i1]), int(logsy1[i1])))
