@@ -1,5 +1,5 @@
 """
-towerx main script: The heart of the game and more
+Towerx main script: The heart of the game and more
 Copyright (C) 2010  Julian Wienand
 
 This program is free software: you can redistribute it and/or modify
@@ -15,7 +15,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>
 """
-
+print ""
 print "TOWERX ATC GAME"
 print 'Please report bugs and give feedbacks at https://sourceforge.net/projects/towerx/ or send them to <jwienand@aol.com>.'
 
@@ -30,18 +30,35 @@ import time
 import imp
 
 starttime = time.time()
-
 print "[Start]"
+
+print "Reading towerx configuration..."
+cfgg = ConfigParser.ConfigParser()
+cfgg.read(os.path.join("towerx.conf"))
+
+fs = int(cfgg.get("config", "fullscreen"))
+print "    Fullscreen is set to ", fs
+resx = int(cfgg.get("config", "resx"))
+resy = int(cfgg.get("config", "resy"))
+print "    Resolution is set to ", resx, "x", resy
 
 print "Setting up window..."
 #VARIABLEN
 black = (0,0,0)
 pg.init()	
-sw = 1000
-sh = 780
+sw = resx
+sh = resy
 screen = pg.display.set_mode((sw, sh))
 spause = True
 sx, sy = screen.get_size()
+
+cline1 = ""
+cline2 = ""
+cline3 = ""
+cline4 = ""
+cline5 = ""
+cline6 = ""
+cline7 = ""
 
 print "Preparing aircrafts..."
 #variables for aircraft data
@@ -88,7 +105,8 @@ textl6 = cfg.get("messages", "l3")
 textl7 = cfg.get("messages", "l4")
 
 print "Loading level variables..."
-speed = float(cfg.get("game", "speed")) * 7 #speed correction
+speed = int(float(cfg.get("game", "speed")) * 7) #speed correction
+nspeed = speed #variable to save normal speed
 nplanes = int(cfg.get("game", "nplanes"))
 warndis = int(cfg.get("game", "warndis"))
 tact = int(cfg.get("game", "tact"))
@@ -107,16 +125,23 @@ pointsdir = cfg.get("map", "pdir").split(",")
 pointsdis = cfg.get("map", "pdis").split(",")
 pointsalt = cfg.get("map", "palt").split(",")
 
-print "Loading maps..."
+print "Loading maps and images..."
 maps = str(cfg.get("game", "map")).split(",")
 lastmap = 0
 mapstoload = list()
 m  = 0
 for m in range(len(maps)):
-	mapstoload.append(pg.image.load(os.path.join("levels",maps[m])))
+	scaled = pg.transform.scale(pg.image.load(os.path.join("levels",maps[m])), (sw, sh))
+	mapstoload.append(scaled)
 	
-
 ground = int(cfg.get("map","ground"))
+
+
+#aircraft markers
+posgreen = pg.image.load(os.path.join('images/posgreen.png'))
+posred = pg.image.load(os.path.join('images/posred.png'))
+posorange = pg.image.load(os.path.join('images/posorange.png'))
+pointimg = pg.image.load(os.path.join('images/point.png'))
 
 #passedimgy = 0
 print "Loading sound..."
@@ -134,8 +159,8 @@ print "Loading time management..."
 msoundp = 0
 alarm = 0
 
-#logpoints
-linterval = int(tact) / 2
+#logpoint 
+linterval = int(tact) / 8
 
 logsx1 = list()
 logsy1 = list()
@@ -147,7 +172,7 @@ logsy3 = list()
 stime = int()
 stime = 0
 
-calcinterval = int(tact) / 4
+calcinterval = int(tact) / 5
 gecalced = 0
 
 def main():
@@ -157,15 +182,17 @@ def main():
 	global stime
 	global gecalced
 	global linterval
+	global speed
 	pg.init()
 	print "Loading GUI..."
-	screen = pg.display.set_mode((sw, sh))
 	clock = pg.time.Clock()
 	pg.display.set_caption('Towerx Game') 
 	icon = pg.image.load(os.path.join('images/icon.png'))
 	pg.display.set_icon(icon)
 	
-	#pg.display.set_mode((sx, sy), pg.FULLSCREEN) #fullscreen
+	if (fs == 1):
+		print "Enabling fullscreen..."
+		pg.display.set_mode((sx, sy), pg.FULLSCREEN) #fullscreen
 	
 	#play start sound################################
 	#start.play()
@@ -185,6 +212,7 @@ def main():
 	counter = 0
 	print "[Game loaded in ",str(time.time() - starttime)," seconds.]"
 	print "Starting mainloop..."
+	log("Game started")
 	while running:
 		if (gecalced == calcinterval): gecalced = 0
 		gecalced = gecalced + 1
@@ -210,6 +238,10 @@ def main():
 		
 		if (ftags[sel] != "dummy"):
 			if keyinput[pg.K_ESCAPE]:
+				print "[End]"
+				raise SystemExit
+			elif keyinput[pg.K_q]:
+				print "[End]"
 				raise SystemExit
 			elif keyinput[pg.K_UP]:
 				fheadings[sel] = 1
@@ -246,14 +278,22 @@ def main():
 			elif keyinput[pg.K_9]:
 				fspeed[sel] = 1.6
 			elif keyinput[pg.K_PLUS]:
-				falt[sel] = int(falt[sel]) + 100
+				falt[sel] = int(falt[sel]) + 50
 			elif keyinput[pg.K_MINUS]:
-				falt[sel] = int(falt[sel]) - 100
+				falt[sel] = int(falt[sel]) - 50
 			elif keyinput[pg.K_b]:
 				time.sleep(0.1)
 				start2.play()
 				if (spause == False): spause = True
 				elif (spause == True): spause = False
+			elif keyinput[pg.K_F10]:
+				speed = nspeed
+			elif keyinput[pg.K_F12]:
+				speed = speed + 0.5
+			elif keyinput[pg.K_F11]:
+				speed = speed - 0.5
+				if (int(speed) < int(nspeed)): speed = nspeed
+				
 
 												
 		if keyinput[pg.K_r]:
@@ -281,15 +321,18 @@ def main():
 			fselected[nearest] = "t"
 			sel = nearest
 
+		#HEART OF THE GAME============================
 		screen.fill(black)
 		
 		#zeit = float(counter) * speed
 		#print zeit
 		drawmap()
-		drawfixies()
 		drawinfobox()
+		drawconsole()
 		updateplanes()
 		dologpoints()
+		drawfixies()
+
 		#screen.blit(background, backgroundRect)
 		if (spause == False):
 				
@@ -303,6 +346,7 @@ def main():
 		
 		pg.display.update()
 		clock.tick(int(tact))
+		
 	
 def resize():
 	#scale points to resolution
@@ -333,9 +377,11 @@ def checkalarm():
 	if (num == 0 and alarm == 1):
 		pg.mixer.music.stop()
 		alarm = 0
+		log("Alarm OFF")
 	elif (num >= 1 and alarm == 0):
 		pg.mixer.music.play(100)
 		alarm = 1
+		log("Alarm ON")
 		
 	#while pg.mixer.music.get_busy():
 	#	clock.tick(30)
@@ -347,7 +393,6 @@ def drawfixies():
 	if (mission == ""):
 		myfont1 = pg.font.SysFont("Arial", 20) 
 		myfont2 = pg.font.SysFont("Arial", 16) 
-		myfont = pg.font.SysFont("Courier New", 14) 
 	
 		infolabel = myfont1.render(textl1, 1, (255, 255, 255))
 		screen.blit(infolabel, (10, 5))
@@ -356,6 +401,21 @@ def drawfixies():
 		textl2 = "lost: " + str(planes_lost) + " // dead: " + str(planes_dead) + " // completed: " +  str(planes_landed) + " // Ground at " + cfg.get("map", "ground") + "ft"
 		infolabel2 = myfont2.render(textl2, 1, (255, 255, 255))
 		screen.blit(infolabel2, (10, 25))
+		
+	#speed label
+		sfont = pg.font.SysFont("Courier New", 14)
+		
+		if (int(speed) == int(nspeed)): speedlabel = sfont.render("SPEED NOT INCREASED ;)", 1, (0, 0, 255))
+		if (int(speed) > int(nspeed)): speedlabel = sfont.render("SPEED INCREASED (+" + str(speed - nspeed) + ")", 1, (255, 20, 20))
+		if (int(speed) < int(nspeed)): speedlabel = sfont.render("SPEED DECREASED (" + str(speed - nspeed) + ")", 1, (255, 50, 20))
+		
+		screen.blit(speedlabel, (sw - 180, sh - 20))
+	#elapsed time
+		elt = int((time.time() - starttime))
+		timelabel = sfont.render("ELAPSED TIME: " + str(elt) + "s", 1, (255, 255, 255))
+		screen.blit(timelabel, (10, sh - 20))
+		
+	
 	
 	
 	
@@ -404,6 +464,7 @@ def createplanes(n):
 			ftags[i2] = tag[i2]
 			fspeed[i2] = spee[i2]
 			falt[i2] = alt[i2]
+	
 			
 		
 		
@@ -423,7 +484,8 @@ def updateplanes():
 		yfaktor = float(sh) / 780.0
 		if (spause == False):
 			 #for logpoints interval
-			if (gecalced == calcinterval and fstates[i] != "dead"):
+			#if (gecalced == calcinterval and fstates[i] != "dead"):
+			if (fstates[i] != "dead"):
 				
 				if (fheadings[i] == 1): #north
 					newy = newy - speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval / 2)
@@ -444,7 +506,7 @@ def updateplanes():
 					newx = newx - speed	* float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval / 2)
 				elif (fheadings[i] == 8): #north-west
 					newx = newx - speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval / 2)
-					newx = newx - speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval / 2)
+					newy = newy - speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval / 2)
 			
 		myfont = pg.font.SysFont("Courier New", 16) # draw aircrafts
 		
@@ -453,8 +515,8 @@ def updateplanes():
 		if (fstates[i] == "danger"): 
 			ilabel = myfont.render(fnumbers[i], 1, (255, 50, 50))
 			# draw marker
-			posmark = pg.image.load(os.path.join('images/posred.png'))
-			screen.blit(posmark, (fxs[i] - 7, fys[i] - 3))
+			
+			screen.blit(posred, (fxs[i] - 7, fys[i] - 3))
 			
 			#draw distance to next aircraft
 			dislabel = myfont.render("DIS " + str(int(fnearest[i])), 1, (255, 50, 50))
@@ -468,16 +530,17 @@ def updateplanes():
 			ilabel = myfont.render(fnumbers[i], 1, (0, 255, 0))
 			
 			# draw marker
-			posmark = pg.image.load(os.path.join('images/posgreen.png'))
-			screen.blit(posmark, (fxs[i] - 7, fys[i] - 3))
+			
+			screen.blit(posgreen, (fxs[i] - 7, fys[i] - 3))
 			
 			#draw distance to next aircraft
 			dislabel = myfont.render("ALT " + str(falt[i]), 1, (0, 255, 0))
 			screen.blit(dislabel, (newx, newy + 15))
 
 		if (fstates[i] == "dead"): 
-			ilabel = myfont.render(fnumbers[i], 1, (50, 50, 50))
-		
+			ilabel = myfont.render(fnumbers[i], 1, (125, 125, 125))
+			screen.blit(pointimg, (fxs[i] - 7, fys[i] - 3))
+			
 		if (fstates[i] != "dead"):
 			screen.blit(ilabel, (newx, newy))
 			
@@ -488,8 +551,8 @@ def updateplanes():
 			ilabel = myfont.render(fnumbers[i], 1, (255, 140, 0))
 			
 			# draw marker
-			posmark = pg.image.load(os.path.join('images/posorange.png'))
-			screen.blit(posmark, (fxs[i] - 7, fys[i] - 3))
+			
+			screen.blit(posorange, (fxs[i] - 7, fys[i] - 3))
 			
 			#draw distance to next aircraft
 			
@@ -507,12 +570,12 @@ def checkcollision():
 		
 		nearest = int()
 		if (fstates[i] != "dead"): #wenn nicht tot	
-			pcount = pcount + 1
 			cd = CollDetec()
 			x = fxs[i]
 			y = fys[i]
 			i2 = 0
 			tmpn = 10000 
+			pcount = pcount + 1
 			for i2 in range(nplanes): #naehestes flugzeug suchen
 				if (fstates[i2] != "dead"):
 					if (i2 != i): 
@@ -523,7 +586,7 @@ def checkcollision():
 							fan[i] = i2
 		
 				
-			
+			#log(str(pcount))
 		# auf naehe checken
 		#print fnumbers[i], ": ", fnumbers[nearest], " Status: ", fstates[nearest] ," Distance: ", tmpn, " coordinates: ", fxs[i], " / ", fys[i] #for screen
 			if (nearest != ""):
@@ -531,7 +594,8 @@ def checkcollision():
 		
 				cd.dis = warndis #wann warnung?
 				if (cd.iscollision(x,y,fxs[nearest],fys[nearest]) == True and altcheck(falt[i], falt[nearest])): #wenn zu nahe
-					if (pcount != 1):
+					if (pcount != 1): # NECESSARY? DOES EVERYTHING WORK CORRECTLY?
+					#if (fstates[nearest] != "dead"):
 						fstates[i] = "danger"
 				elif (cd.iscollision(x,y,fxs[nearest],fys[nearest]) == False or altcheck(falt[i], falt[nearest]) == False): #wenn nicht
 					fstates[i] = "nop"
@@ -546,12 +610,14 @@ def checkcollision():
 						deaths = planes_dead
 						planes_dead = deaths + 2
 						explosion.play()
+						log(fnumbers[i] + " collided with " + fnumbers[nearest])
 				if(falt[i] <= ground): #ground collision
 					if (fstates[i] != "dead"): #wenn nicht tot	
 						fstates[i] = "dead" #auf tot stellen
 						deaths = planes_dead
 						planes_dead = deaths + 1
 						explosion.play()
+						log(fnumbers[i] + " crashed into ground")
 				
 				
 def drawmap():
@@ -568,16 +634,19 @@ def drawmap():
 	
 	
 	#scale map to resolution
-	mapscaled = pg.transform.scale(mapstoload[lastmap], (sw, sh))
-	screen.blit(mapscaled, (0,0))
-	lab = mapstoload[lastmap]
+	#mapscaled = pg.transform.scale(mapstoload[lastmap], (sw, sh)) #maps are scaled in game load now
+	screen.blit(mapstoload[lastmap], (0,0))
+	lab = 0
 	if (mission == "passed"):
-		lab = pg.image.load(os.path.join(os.path.join("images/passed.png")))
+		lab = pg.image.load(os.path.join("images/passed.png"))
+		labscaled = pg.transform.scale(lab, (sw, sh))
+		screen.blit(labscaled, (0,0))
 	if (mission == "failed"):
-		lab = pg.image.load(os.path.join(os.path.join("images/failed.png")))
+		lab = pg.image.load(os.path.join("images/failed.png"))
+		labscaled = pg.transform.scale(lab, (sw, sh))
+		screen.blit(labscaled, (0,0))
 		#scale map to resolution
-	labscaled = pg.transform.scale(lab, (sw, sh))
-	screen.blit(labscaled, (0,0))
+
 	
 	
 	
@@ -601,7 +670,7 @@ def checkmission():
 	global fselected
 	global fnearest
 	
-	
+	#FIXME: import command does not run in windows
 	lev = __import__(os.path.join(str("levels/" + cfg.get("mission","script"))))
 	miss = lev.mission()
 	
@@ -617,11 +686,13 @@ def checkmission():
 			lost.stop()
 			land.stop()
 			msoundp = 1
+			log("Mission passed")
 			passed.play()
 	if (miss.ispassed(fnumbers, fxs, fys, fstates, falt, ftags, fheadings, fspeed, fan, fselected, fnearest, planes_dead, planes_lost, planes_landed, stime) == "no"):
 		mission = "failed"
 		if (msoundp == 0):
 			msoundp = 1
+			log("Mission failed")
 			failed.play()
 	
 	
@@ -643,21 +714,24 @@ def checkpoints():
 					fstates[i] = "dead"
 					planes_landed = planes_landed + 1
 					land.play()
+					log(fnumbers[i] + " reached its destination")
 				elif (pointstag[i2] == "d" and int(falt[i]) <= int(pointsalt[i2])): #wenn totpunkt
 					print falt[i], " - ", pointsalt[i2]
 					fstates[i] = "dead"
 					planes_dead = planes_dead + 1
 					explosion.play()
+					log(fnumbers[i] + " crashed into something")
 						
 
 def checklost():
 	for i in range(nplanes):
 	  if (fstates[i] != "dead"):
 		global planes_lost
-		if ((fxs[i] < -40) or (fxs[i] > sw + 50) or (fys[i] < -20) or (fys[i] > sh + 20)):
+		if ((fxs[i] < -60) or (fxs[i] > sw + 50) or (fys[i] < -20) or (fys[i] > sh + 20)):
 			fstates[i] = "dead"
 			planes_lost = planes_lost + 1	
 			lost.play()
+			log(fnumbers[i] + " got lost")
 			
 def killallplanes():
 	global spause
@@ -667,8 +741,8 @@ def killallplanes():
 	#	falt[i] = 1000000
 
 	
-#
 def restart_program():
+	print "[End]"
 	if (mission == "passed"):
 		python = sys.executable
 		os.execl(python, python, "main.py", cfg.get("level","unlocks"))		
@@ -761,17 +835,59 @@ def dologpoints():
 		logsy1 = list(fys)
 		linterval = int(tact / 2) # /2 for not printing them to often
 	for i1 in range(len(logsx1)):
-		drawer = pg.image.load(os.path.join('images/point.png'))
-		screen.blit(drawer, (int(logsx1[i1]), int(logsy1[i1])))
+		if (fstates[i1] != "dead"):
+			drawer = pointimg
+			screen.blit(drawer, (int(logsx1[i1]), int(logsy1[i1])))
 	for i2 in range(len(logsx2)):
-		drawer = pg.image.load(os.path.join('images/point.png'))
-		screen.blit(drawer, (int(logsx2[i2]), int(logsy2[i2])))
+		if (fstates[i2] != "dead"):
+			drawer = pointimg
+			screen.blit(drawer, (int(logsx2[i2]), int(logsy2[i2])))
 	for i3 in range(len(logsx3)):
-		drawer = pg.image.load(os.path.join('images/point.png'))
-		screen.blit(drawer, (int(logsx3[i3]), int(logsy3[i3])))
-			
+		if (fstates[i3] != "dead"):
+			drawer = pointimg
+			screen.blit(drawer, (int(logsx3[i3]), int(logsy3[i3])))
+
+def drawconsole():
+	con = pg.font.SysFont("Courier New", 14) 
+	cl1 = con.render(cline1, 1, (255, 255, 255))
+	screen.blit(cl1, (10, sh - 50))		
 		
+	cl2 = con.render(cline2, 1, (255, 255, 255))
+	screen.blit(cl2, (10, sh - 65))		
 	
+	cl3 = con.render(cline3, 1, (255, 255, 255))
+	screen.blit(cl3, (10, sh - 80))		
+		
+	cl4 = con.render(cline4, 1, (255, 255, 255))
+	screen.blit(cl4, (10, sh - 95))		
+	
+	cl5 = con.render(cline5, 1, (255, 255, 255))
+	screen.blit(cl5, (10, sh - 110))		
+	
+	cl6 = con.render(cline6, 1, (255, 255, 255))
+	screen.blit(cl6, (10, sh - 125))
+	
+	cl7 = con.render(cline7, 1, (255, 255, 255))
+	screen.blit(cl7, (10, sh - 140))
+		
+def log(ltext):
+	global cline1
+	global cline2
+	global cline3
+	global cline4
+	global cline5
+	global cline6
+	global cline7
+	cline7 = cline6
+	cline6 = cline5
+	cline5 = cline4
+	cline4 = cline3
+	cline3 = cline2
+	cline2 = cline1
+	elt = int(time.time() - starttime)
+	elt2 = float(time.time() - starttime)
+	cline1 = str("[" + str(elt) + "] " + ltext)
+	print str(str(elt2) + ": " + ltext)
 		
 	
 	

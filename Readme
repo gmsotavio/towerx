@@ -1,15 +1,15 @@
 TOWERX README
 =====================================================
-REQUIREMENTS:
+REQUIREMENTS 
 towerx requires the following things:
-python 2.x (not 3.x), pygame
+python 2.x (not 3.x), (a working) pygame
 
-EXECUTE:
+HOW TO RUN
 To run the game start towerx.py with python.
-python towerx.py
+CL: python towerx.py
 
-To run a level run
-python main.py <level>
+To run a single level run
+CL: python main.py <level>
 
 LEVELS:
 Currently there are the following levels:
@@ -22,10 +22,10 @@ Lago Maggiore-Stage:
 	lago
 	departure
 	oldtimes
-London-Stage
+London-Stage:
 	heathrow
 	thequeen
 ======================================================
-towerx is published under the GPL licence.
-(c) 2010 Julian Wienand
+Licence: GPL Version 3 (see gpl.txt)
+(C) 2010 Julian Wienand
 

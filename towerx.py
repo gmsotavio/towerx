@@ -1,5 +1,5 @@
 """
-towerx level manager
+Towerx level manager
 Copyright (C) 2010  Julian Wienand
 
 This program is free software: you can redistribute it and/or modify
@@ -21,6 +21,7 @@ import pygame as pg
 import os 
 import ConfigParser
 import time
+
 
 black = (0,0,0)
 white = (255,255,255)
