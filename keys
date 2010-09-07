@@ -1,0 +1,9 @@
+UP,DOWN,LEFT,RIGHT: Set new heading
+W,A,S,D: Set new heading
++,-: increase or decrease altitude
+1,2,3,4,5,6,7,8,9: set new speed
+F10: Set game speed to normal
+F11: decrease game speed
+F12: increase game speed
+
+Note: Levels can have some special keys.
