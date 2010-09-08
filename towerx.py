@@ -106,20 +106,20 @@ def update(movetext, menuco):
 	createtitle("Towerx", movetext, 10, white)
 	#menu
 	myfont = pg.font.SysFont("Arial", 20)
-	menu = myfont.render("Use arrow  keys to select level.", 1, (255,255,255))
+	menu = myfont.render("Use arrow  keys to select level.", 1, (10,10,10))
 	screen.blit(menu, (10, 100))
 	
 	myfont = pg.font.SysFont("Arial Black", 40)
 	menu = myfont.render(levdis, 1, (0,0,255))
 	screen.blit(menu, (10, 130))
 	
-	myfont = pg.font.SysFont("Arial", 20)
-	menu = myfont.render("Then hit SPACE to start!", 1, (0, 0, 0))
-	screen.blit(menu, (10, 190))
+	myfont = pg.font.SysFont("Arial", 18)
+	menu = myfont.render("Then hit SPACE to start!", 1, (30, 30, 30))
+	screen.blit(menu, (10, 370))
 
 	# infolabel
 	myfont = pg.font.SysFont("Courier New", 12)
-	ilabel = myfont.render("Towerx - Version 0.1.3 Beta - developed by Julian Wienand", 1, (0, 0, 0))
+	ilabel = myfont.render("Towerx - Version 0.1.3 Beta - developed by Julian Wienand", 1, (100, 100, 100))
 	screen.blit(ilabel, (10, 415))
 	
 		
