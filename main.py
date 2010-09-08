@@ -34,7 +34,7 @@ starttime = time.time()
 print "[Start]"
 
 print "Preparing...."
-shutil.copy("towerx.conf", os.path.join("levels", "scripts", "tmpconf"))
+shutil.copy("towerx.conf", os.path.join("levels", "scripts", "towerx.conf"))
 
 print "Reading towerx configuration..."
 cfgg = ConfigParser.ConfigParser()
@@ -147,6 +147,7 @@ posgreen = pg.image.load(os.path.join('images/posgreen.png'))
 posred = pg.image.load(os.path.join('images/posred.png'))
 posorange = pg.image.load(os.path.join('images/posorange.png'))
 pointimg = pg.image.load(os.path.join('images/point.png'))
+deadimg = pg.image.load(os.path.join('images/dead.png'))
 
 #passedimgy = 0
 print "Loading sound..."
@@ -555,7 +556,7 @@ def updateplanes():
 
 		if (fstates[i] == "dead"): 
 			ilabel = myfont.render(fnumbers[i], 1, (125, 125, 125))
-			screen.blit(pointimg, (fxs[i] - 7, fys[i] - 3))
+			screen.blit(deadimg, (fxs[i] - 7, fys[i] - 3))
 			
 		if (fstates[i] != "dead"):
 			screen.blit(ilabel, (newx, newy))
