@@ -3,6 +3,7 @@ TOWERX README
 REQUIREMENTS 
 towerx requires the following things:
 python 2.x (not 3.x), (a working) pygame
+for best quality a screen resolution of  at least 1000x780
 
 HOW TO RUN
 To run the game start towerx.py with python.
