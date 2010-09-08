@@ -5,5 +5,8 @@ W,A,S,D: Set new heading
 F10: Set game speed to normal
 F11: decrease game speed
 F12: increase game speed
+B - Toggle break
+R - restart level or go to next level
+
 
 Note: Levels can have some special keys.

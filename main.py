@@ -51,6 +51,7 @@ print "Setting up window..."
 #VARIABLEN
 black = (0,0,0)
 pg.init()	
+pg.display.set_caption('Loading...') 
 sw = resx
 sh = resy
 screen = pg.display.set_mode((sw, sh))
@@ -193,7 +194,7 @@ def main():
 	pg.init()
 	print "Loading GUI..."
 	clock = pg.time.Clock()
-	pg.display.set_caption('Towerx Game') 
+	pg.display.set_caption('Towerx ATC Game') 
 	icon = pg.image.load(os.path.join('images/icon.png'))
 	pg.display.set_icon(icon)
 	
