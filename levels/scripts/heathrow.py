@@ -5,6 +5,7 @@
 #from graphics import *
 import pygame as pg
 import os
+import ConfigParser
 
 class mission:
 	
@@ -21,8 +22,14 @@ class mission:
 			
 		return toreturn
 	def doupdate(self, fnumbers, fxs, fys, fstates, falt, ftags, fheadings, fspeed, fan, fselected, fnearest, planes_dead, planes_lost, planes_landed, stime):
-		im = pg.image.load(os.path.join("levels/scripts/data/heathrow.gif"))
-		pixel = pg.transform.scale(im,(1000,780))
+		cfgg = ConfigParser.ConfigParser()
+		cfgg.read(os.path.join("towerx.conf"))
+		resx = int(cfgg.get("config", "resx"))
+		resy = int(cfgg.get("config", "resy"))
+		image = pg.image.load(os.path.join("levels/scripts/data/heathrow.gif"))
+		im = pg.transform.scale(image, (resx, resy))
+		
+		pixel = pg.transform.scale(im,(resx,resy))
 		
 		for i in range(len(fxs)):
 			falt[i] = 800

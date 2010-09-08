@@ -28,13 +28,18 @@ import sys
 import ConfigParser
 import time
 import imp
+import shutil
 
 starttime = time.time()
 print "[Start]"
 
+print "Preparing...."
+shutil.copy("towerx.conf", os.path.join("levels", "scripts", "tmpconf"))
+
 print "Reading towerx configuration..."
 cfgg = ConfigParser.ConfigParser()
 cfgg.read(os.path.join("towerx.conf"))
+
 
 fs = int(cfgg.get("config", "fullscreen"))
 print "    Fullscreen is set to ", fs
