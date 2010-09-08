@@ -188,6 +188,7 @@ def main():
 	global gecalced
 	global linterval
 	global speed
+	global alarm
 	pg.init()
 	print "Loading GUI..."
 	clock = pg.time.Clock()
@@ -289,8 +290,14 @@ def main():
 			elif keyinput[pg.K_b]:
 				time.sleep(0.1)
 				start2.play()
-				if (spause == False): spause = True
-				elif (spause == True): spause = False
+				if (spause == False):
+					spause = True
+					log("Game paused")
+					pg.mixer.music.stop()
+				elif (spause == True):
+					spause = False
+					log("Game continued")
+				
 			elif keyinput[pg.K_F10]:
 				speed = nspeed
 			elif keyinput[pg.K_F12]:
@@ -357,6 +364,7 @@ def resize():
 	#scale points to resolution
 	global pointsx
 	global pointsy
+	global warndis
 	
 	xfaktor = float(sw) / 1000.0
 	yfaktor = float(sh) / 780.0
@@ -370,6 +378,9 @@ def resize():
 		for j in range(len(fxs)):
 			fxs[j] = float(fxs[j]) * float(xfaktor)
 			fys[j] = float(fys[j]) * float(yfaktor)
+			
+	#resize warning distance
+	warndis = int(float(warndis) * float(yfaktor))
 		
 	
 def checkalarm():
@@ -740,7 +751,10 @@ def checklost():
 			
 def killallplanes():
 	global spause
+	global alarm
+	#alarm = 0
 	spause = True
+	pg.mixer.music.stop()
 	#for i in range(nplanes):
 	#	fstates[i] = "dead"
 	#	falt[i] = 1000000
