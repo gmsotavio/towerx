@@ -29,13 +29,23 @@ import ConfigParser
 import time
 import imp
 import shutil
+from progress import TextProgress
 
-def drawprogress(ltext):
+def drawprogress(ltext, progressi):
 	screen.fill(black)
-	con = pg.font.SysFont("Arial", 14) 
+	
+	con = pg.font.SysFont("Arial Black", 14) 
+	
 	cl1 = con.render(ltext, 1, (255, 255, 255)) 
 	screen.blit(cl1, (10,10))
+	
+	con = pg.font.SysFont("Arial Black", 20)
+	
+	pbc = TextProgress(con, "|||||||||||||||||||||||||||||||", (0,0,255), (255,255,255))
+	pb = pbc.render(progressi)
+	screen.blit(pb, (10,30))
 	pg.display.update()
+	#time.sleep(1)
 
 starttime = time.time()
 print "[Start]"
@@ -65,7 +75,7 @@ sh = resy
 screen = pg.display.set_mode((sw, sh))
 icon = pg.image.load(os.path.join('images/icon.png'))
 pg.display.set_icon(icon)
-drawprogress("Creating window...")
+drawprogress("Creating window...", 10)
 if (fs == 1):
 	print "Enabling fullscreen..."
 	pg.display.set_mode((resx, resy), pg.FULLSCREEN) #fullscreen
@@ -85,7 +95,7 @@ cline7 = ""
 
 print "Preparing aircrafts..."
 #variables for aircraft data
-drawprogress("Building aircrafts...")
+drawprogress("Building aircrafts...", 30)
 fnumbers = list()
 fheadings = list()
 fxs = list()
@@ -101,7 +111,7 @@ sel = int()
 
 
 print "Preparing mission..."
-drawprogress("Thinking of mission...")
+drawprogress("Thinking of mission...", 40)
 #MISSION VARIABLES
 
 planes_lost = 0
@@ -112,7 +122,7 @@ mission = ""
 
 level = sys.argv[1]
 print "Level to load: ", level
-drawprogress("Putting everything together...")
+drawprogress("Putting everything together...", 50)
 
 print "Reading data from level configuration..."
 #READ FROM LEVEL CONFIG
@@ -162,7 +172,7 @@ for m in range(len(maps)):
 	
 ground = int(cfg.get("map","ground"))
 
-drawprogress("Loading: images")
+drawprogress("Loading: images", 75)
 #aircraft markers
 posgreen = pg.image.load(os.path.join('images/posgreen.png'))
 posred = pg.image.load(os.path.join('images/posred.png'))
@@ -172,7 +182,7 @@ deadimg = pg.image.load(os.path.join('images/dead.png'))
 
 #passedimgy = 0
 print "Loading sound..."
-drawprogress("Making noises...")
+drawprogress("Making noises...", 90)
 #sound
 explosion = pg.mixer.Sound(os.path.join("sound/explosion.wav"))
 lost = pg.mixer.Sound(os.path.join("sound/lost.wav"))
@@ -184,7 +194,7 @@ start2 = pg.mixer.Sound(os.path.join("sound/start2.wav"))
 pg.mixer.music.load(os.path.join("sound/alert.wav"))
 
 print "Loading time management..."
-drawprogress("Putting a clock on the wall...")
+drawprogress("Putting a clock on the wall...", 95)
 msoundp = 0
 alarm = 0
 
@@ -214,7 +224,7 @@ def main():
 	global speed
 	global alarm
 	
-	drawprogress("Almost done...")
+	drawprogress("Almost done...", 100)
 	#pg.init()
 	#print "Loading GUI..."
 	clock = pg.time.Clock()
