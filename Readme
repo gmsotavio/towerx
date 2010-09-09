@@ -28,6 +28,8 @@ Lago Maggiore-Stage:
 London-Stage:
 	heathrow
 	thequeen
+Island-Stage:
+	island
 ======================================================
 Licence: GPL Version 3 (see gpl.txt)
 (C) 2010 Julian Wienand

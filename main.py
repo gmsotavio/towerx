@@ -65,7 +65,7 @@ sh = resy
 screen = pg.display.set_mode((sw, sh))
 icon = pg.image.load(os.path.join('images/icon.png'))
 pg.display.set_icon(icon)
-drawprogress("Loading: window")
+drawprogress("Creating window...")
 if (fs == 1):
 	print "Enabling fullscreen..."
 	pg.display.set_mode((resx, resy), pg.FULLSCREEN) #fullscreen
@@ -85,7 +85,7 @@ cline7 = ""
 
 print "Preparing aircrafts..."
 #variables for aircraft data
-drawprogress("Loading: aircrafts")
+drawprogress("Building aircrafts...")
 fnumbers = list()
 fheadings = list()
 fxs = list()
@@ -101,7 +101,7 @@ sel = int()
 
 
 print "Preparing mission..."
-drawprogress("Loading: mission")
+drawprogress("Thinking of mission...")
 #MISSION VARIABLES
 
 planes_lost = 0
@@ -112,7 +112,7 @@ mission = ""
 
 level = sys.argv[1]
 print "Level to load: ", level
-drawprogress("Loading: level")
+drawprogress("Putting everything together...")
 
 print "Reading data from level configuration..."
 #READ FROM LEVEL CONFIG
@@ -172,7 +172,7 @@ deadimg = pg.image.load(os.path.join('images/dead.png'))
 
 #passedimgy = 0
 print "Loading sound..."
-drawprogress("Loading: sound")
+drawprogress("Making noises...")
 #sound
 explosion = pg.mixer.Sound(os.path.join("sound/explosion.wav"))
 lost = pg.mixer.Sound(os.path.join("sound/lost.wav"))
@@ -184,7 +184,7 @@ start2 = pg.mixer.Sound(os.path.join("sound/start2.wav"))
 pg.mixer.music.load(os.path.join("sound/alert.wav"))
 
 print "Loading time management..."
-drawprogress("Loading: time")
+drawprogress("Putting a clock on the wall...")
 msoundp = 0
 alarm = 0
 
