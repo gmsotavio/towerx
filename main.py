@@ -30,6 +30,13 @@ import time
 import imp
 import shutil
 
+def drawprogress(ltext):
+	screen.fill(black)
+	con = pg.font.SysFont("Arial", 14) 
+	cl1 = con.render(ltext, 1, (255, 255, 255)) 
+	screen.blit(cl1, (10,10))
+	pg.display.update()
+
 starttime = time.time()
 print "[Start]"
 
@@ -51,10 +58,20 @@ print "Setting up window..."
 #VARIABLEN
 black = (0,0,0)
 pg.init()	
-pg.display.set_caption('Loading...') 
+pg.display.set_caption('Towerx ATC Game') 
 sw = resx
 sh = resy
+
 screen = pg.display.set_mode((sw, sh))
+icon = pg.image.load(os.path.join('images/icon.png'))
+pg.display.set_icon(icon)
+drawprogress("Loading: window")
+if (fs == 1):
+	print "Enabling fullscreen..."
+	pg.display.set_mode((resx, resy), pg.FULLSCREEN) #fullscreen
+
+
+
 spause = True
 sx, sy = screen.get_size()
 
@@ -68,6 +85,7 @@ cline7 = ""
 
 print "Preparing aircrafts..."
 #variables for aircraft data
+drawprogress("Loading: aircrafts")
 fnumbers = list()
 fheadings = list()
 fxs = list()
@@ -83,6 +101,7 @@ sel = int()
 
 
 print "Preparing mission..."
+drawprogress("Loading: mission")
 #MISSION VARIABLES
 
 planes_lost = 0
@@ -93,6 +112,7 @@ mission = ""
 
 level = sys.argv[1]
 print "Level to load: ", level
+drawprogress("Loading: level")
 
 print "Reading data from level configuration..."
 #READ FROM LEVEL CONFIG
@@ -142,7 +162,7 @@ for m in range(len(maps)):
 	
 ground = int(cfg.get("map","ground"))
 
-
+drawprogress("Loading: images")
 #aircraft markers
 posgreen = pg.image.load(os.path.join('images/posgreen.png'))
 posred = pg.image.load(os.path.join('images/posred.png'))
@@ -152,6 +172,7 @@ deadimg = pg.image.load(os.path.join('images/dead.png'))
 
 #passedimgy = 0
 print "Loading sound..."
+drawprogress("Loading: sound")
 #sound
 explosion = pg.mixer.Sound(os.path.join("sound/explosion.wav"))
 lost = pg.mixer.Sound(os.path.join("sound/lost.wav"))
@@ -163,6 +184,7 @@ start2 = pg.mixer.Sound(os.path.join("sound/start2.wav"))
 pg.mixer.music.load(os.path.join("sound/alert.wav"))
 
 print "Loading time management..."
+drawprogress("Loading: time")
 msoundp = 0
 alarm = 0
 
@@ -191,21 +213,16 @@ def main():
 	global linterval
 	global speed
 	global alarm
-	pg.init()
-	print "Loading GUI..."
+	
+	drawprogress("Almost done...")
+	#pg.init()
+	#print "Loading GUI..."
 	clock = pg.time.Clock()
-	pg.display.set_caption('Towerx ATC Game') 
-	icon = pg.image.load(os.path.join('images/icon.png'))
-	pg.display.set_icon(icon)
 	
-	if (fs == 1):
-		print "Enabling fullscreen..."
-		pg.display.set_mode((sx, sy), pg.FULLSCREEN) #fullscreen
-	
+
 	#play start sound################################
 	#start.play()
 	#############################################
-	
 	print "Creating planes..."
 	createplanes(nplanes)
 	print "Resizing maps and points...."
@@ -912,7 +929,6 @@ def log(ltext):
 		
 	
 	
-			
 	 
 
 
