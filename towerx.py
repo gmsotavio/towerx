@@ -73,6 +73,12 @@ def main():
 			#pg.mixer.music.stop()
 			#screen.fill(black)
 			#pg.display.quit()
+			screen.fill(white)
+			myfont = pg.font.SysFont("Arial", 20)
+			infol = myfont.render("You're playing: " + sellevel, 1, (50,50,50))
+			screen.blit(infol, (10, 10))
+			pg.display.update()
+			
 			os.system(str("python main.py " + sellevel))
 			#raise SystemExit
 			#pg.mixer.music.play()
@@ -101,6 +107,8 @@ def update(movetext, menuco):
 	top = pg.image.load(os.path.join('images/top.png'))
 	screen.blit(top, (-1,-1))
 	
+	cfg = ConfigParser.ConfigParser()
+	cfg.read(os.path.join("levels/" + sellevel + ".cfg"))
 	
 	#print "lol"
 	createtitle("Towerx", movetext, 10, white)
@@ -112,6 +120,22 @@ def update(movetext, menuco):
 	myfont = pg.font.SysFont("Arial Black", 40)
 	menu = myfont.render(levdis, 1, (0,0,255))
 	screen.blit(menu, (10, 130))
+	
+	myfont = pg.font.SysFont("Arial", 12)
+	il1 = myfont.render(cfg.get("level","description"), 1, (10,10,255))
+	screen.blit(il1, (10, 185))
+	
+	myfont = pg.font.SysFont("Arial", 15)
+	il1 = myfont.render("Ground at: " + cfg.get("map","ground") + "ft", 1, (10,10,255))
+	screen.blit(il1, (10, 220))
+	
+	myfont = pg.font.SysFont("Arial", 15)
+	il2 = myfont.render("Planes at beginning: " + cfg.get("game","nplanes"), 1, (10,10,255))
+	screen.blit(il2, (10, 240))
+	
+	myfont = pg.font.SysFont("Arial", 15)
+	il3 = myfont.render("Next level: " + cfg.get("level","unlocks"), 1, (10,10,255))
+	screen.blit(il3, (10, 280))
 	
 	myfont = pg.font.SysFont("Arial", 18)
 	menu = myfont.render("Then hit SPACE to start!", 1, (30, 30, 30))

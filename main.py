@@ -172,7 +172,7 @@ for m in range(len(maps)):
 	
 ground = int(cfg.get("map","ground"))
 
-drawprogress("Loading: images", 75)
+drawprogress("Loading: images", 70)
 #aircraft markers
 posgreen = pg.image.load(os.path.join('images/posgreen.png'))
 posred = pg.image.load(os.path.join('images/posred.png'))
@@ -182,7 +182,7 @@ deadimg = pg.image.load(os.path.join('images/dead.png'))
 
 #passedimgy = 0
 print "Loading sound..."
-drawprogress("Making noises...", 90)
+drawprogress("Making noises...", 80)
 #sound
 explosion = pg.mixer.Sound(os.path.join("sound/explosion.wav"))
 lost = pg.mixer.Sound(os.path.join("sound/lost.wav"))
@@ -194,7 +194,7 @@ start2 = pg.mixer.Sound(os.path.join("sound/start2.wav"))
 pg.mixer.music.load(os.path.join("sound/alert.wav"))
 
 print "Loading time management..."
-drawprogress("Putting a clock on the wall...", 95)
+drawprogress("Putting a clock on the wall...", 90)
 msoundp = 0
 alarm = 0
 
@@ -224,7 +224,7 @@ def main():
 	global speed
 	global alarm
 	
-	drawprogress("Almost done...", 100)
+	drawprogress("Building planes...", 95)
 	#pg.init()
 	#print "Loading GUI..."
 	clock = pg.time.Clock()
@@ -236,6 +236,8 @@ def main():
 	print "Creating planes..."
 	createplanes(nplanes)
 	print "Resizing maps and points...."
+	drawprogress("Alomst done...", 100)
+	
 	resize()
 	
 	#playmusic("music/ambience.mp3")
@@ -474,8 +476,8 @@ def createplanes(n):
 		tmpheadingn = random.randint(1,8) #create a random heading
 		fheadings.append(tmpheadingn)
 		
-		tmpx = random.randint(50, sx - 50) #create random coordinates
-		tmpy = random.randint(50, sy - 30)
+		tmpx = random.randint(50, resx - 50) #create random coordinates
+		tmpy = random.randint(50, resy - 30)
 		fxs.append(tmpx)
 		fys.append(tmpy)
 		
@@ -490,7 +492,7 @@ def createplanes(n):
 		#print sp2
 		fspeed.append(sp2)
 		fan.append("-")
-		falt.append(random.randint((int(int(cfg.get("map", "ground")) / 100) + 3), 27) * 100)
+		falt.append(random.randint((int(int(cfg.get("map", "ground")) / 100) + 3), (int(int(cfg.get("map", "ground")) / 100) + 3) + 15) * 100)
 		fselected.append("f")
 		
 	if (cfg.get("splanes", "planex") != ""):
