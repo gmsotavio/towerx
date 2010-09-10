@@ -590,7 +590,7 @@ def updateplanes():
 			#draw connecting line
 			pg.draw.line(screen, (150, 150, 150), (fxs[i], fys[i]), (fxs[fan[i]], fys[fan[i]]))
 			
-			#pg.draw.cyrcle(screen, (150, 150, 150), (fxs[i], fys[i]), warndis)
+			pg.draw.circle(screen, (255,0,0), (fxs[i],fys[i]), warndis, 3)
 			
 		if (fstates[i] == "nop"): 
 			ilabel = myfont.render(fnumbers[i], 1, (0, 255, 0))
@@ -631,9 +631,8 @@ def checkcollision():
 	global planes_dead
 	
 	#print "Planes (flying) ========================" #for screen
-	pcount = 0
+	#pcount = 0
 	for i in range(nplanes):
-		
 		nearest = int()
 		if (fstates[i] != "dead"): #wenn nicht tot	
 			cd = CollDetec()
@@ -641,9 +640,10 @@ def checkcollision():
 			y = fys[i]
 			i2 = 0
 			tmpn = 10000 
-			pcount = pcount + 1
+			pcount = 0
 			for i2 in range(nplanes): #naehestes flugzeug suchen
 				if (fstates[i2] != "dead"):
+					pcount = pcount + 1
 					if (i2 != i): 
 						dist = cd.getdistance(x,y,fxs[i2],fys[i2])
 						if (dist < tmpn):
@@ -660,7 +660,7 @@ def checkcollision():
 		
 				cd.dis = warndis #wann warnung?
 				if (cd.iscollision(x,y,fxs[nearest],fys[nearest]) == True and altcheck(falt[i], falt[nearest])): #wenn zu nahe
-					if (pcount != 1): # NECESSARY? DOES EVERYTHING WORK CORRECTLY?
+					if (int(pcount) != 1): # NECESSARY? DOES EVERYTHING WORK CORRECTLY?
 					#if (fstates[nearest] != "dead"):
 						fstates[i] = "danger"
 				elif (cd.iscollision(x,y,fxs[nearest],fys[nearest]) == False or altcheck(falt[i], falt[nearest]) == False): #wenn nicht
