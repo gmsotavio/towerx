@@ -129,7 +129,7 @@ print "Reading data from level configuration..."
 cfg = ConfigParser.ConfigParser()
 cfg.read(os.path.join("levels/" + level + ".cfg"))
 
-
+drawprogress("Loading data from level configuration...Messages", 54)
 textl1 = cfg.get("level", "name")
 textl2 = "lost: " + str(planes_lost) + " // dead: " + str(planes_dead) + " // completed: " +  str(planes_landed)
 print "Loading messages..."
@@ -139,6 +139,7 @@ textl5 = cfg.get("messages", "l2")
 textl6 = cfg.get("messages", "l3")
 textl7 = cfg.get("messages", "l4")
 
+drawprogress("Loading data from level configuration...Environment", 57)
 print "Loading level variables..."
 speed = int(float(cfg.get("game", "speed")) * 7) #speed correction
 nspeed = speed #variable to save normal speed
@@ -146,6 +147,7 @@ nplanes = int(cfg.get("game", "nplanes"))
 warndis = int(cfg.get("game", "warndis"))
 tact = int(cfg.get("game", "tact"))
 
+drawprogress("Loading data from level configuration...Points", 62)
 print "Loading points..."
 #SPECIAL POINTS
 pointsx = list()
@@ -160,6 +162,7 @@ pointsdir = cfg.get("map", "pdir").split(",")
 pointsdis = cfg.get("map", "pdis").split(",")
 pointsalt = cfg.get("map", "palt").split(",")
 
+drawprogress("Loading data from level configuration...Maps", 65)
 print "Loading maps and images..."
 maps = str(cfg.get("game", "map")).split(",")
 lastmap = 0
