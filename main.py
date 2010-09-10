@@ -41,7 +41,7 @@ def drawprogress(ltext, progressi):
 	
 	con = pg.font.SysFont("Arial Black", 20)
 	
-	pbc = TextProgress(con, "|||||||||||||||||||||||||||||||", (0,0,255), (255,255,255))
+	pbc = TextProgress(con, "||||||||||||||||||||||||||||||||||||||||||||||||", (0,0,255), (255,255,255))
 	pb = pbc.render(progressi)
 	screen.blit(pb, (10,30))
 	pg.display.update()
@@ -95,7 +95,7 @@ cline7 = ""
 
 print "Preparing aircrafts..."
 #variables for aircraft data
-drawprogress("Building aircrafts...", 30)
+drawprogress("Preparing...", 30)
 fnumbers = list()
 fheadings = list()
 fxs = list()
@@ -111,7 +111,6 @@ sel = int()
 
 
 print "Preparing mission..."
-drawprogress("Thinking of mission...", 40)
 #MISSION VARIABLES
 
 planes_lost = 0
@@ -122,7 +121,7 @@ mission = ""
 
 level = sys.argv[1]
 print "Level to load: ", level
-drawprogress("Putting everything together...", 50)
+drawprogress("Loading data from level configuration...", 50)
 
 print "Reading data from level configuration..."
 #READ FROM LEVEL CONFIG
@@ -172,17 +171,24 @@ for m in range(len(maps)):
 	
 ground = int(cfg.get("map","ground"))
 
-drawprogress("Loading: images", 70)
+drawprogress("Loading images...", 70)
 #aircraft markers
 posgreen = pg.image.load(os.path.join('images/posgreen.png'))
 posred = pg.image.load(os.path.join('images/posred.png'))
 posorange = pg.image.load(os.path.join('images/posorange.png'))
 pointimg = pg.image.load(os.path.join('images/point.png'))
 deadimg = pg.image.load(os.path.join('images/dead.png'))
+barbottomimg = pg.image.load(os.path.join('images/barbottom.png'))
+
+#scale bottom bar
+bottombarscaled = pg.transform.scale(barbottomimg, (resx, 30))
+bottomimg = bottombarscaled
+topbarscaled = pg.transform.scale(barbottomimg, (resx, 50))
+topimg = topbarscaled
 
 #passedimgy = 0
 print "Loading sound..."
-drawprogress("Making noises...", 80)
+drawprogress("Loading Sound...", 80)
 #sound
 explosion = pg.mixer.Sound(os.path.join("sound/explosion.wav"))
 lost = pg.mixer.Sound(os.path.join("sound/lost.wav"))
@@ -194,7 +200,7 @@ start2 = pg.mixer.Sound(os.path.join("sound/start2.wav"))
 pg.mixer.music.load(os.path.join("sound/alert.wav"))
 
 print "Loading time management..."
-drawprogress("Putting a clock on the wall...", 90)
+drawprogress("Loading time...", 90)
 msoundp = 0
 alarm = 0
 
@@ -224,7 +230,7 @@ def main():
 	global speed
 	global alarm
 	
-	drawprogress("Building planes...", 95)
+	drawprogress("Creating planes...", 95)
 	#pg.init()
 	#print "Loading GUI..."
 	clock = pg.time.Clock()
@@ -236,7 +242,7 @@ def main():
 	print "Creating planes..."
 	createplanes(nplanes)
 	print "Resizing maps and points...."
-	drawprogress("Alomst done...", 100)
+	drawprogress("Almost done...", 100)
 	
 	resize()
 	
@@ -436,31 +442,39 @@ def checkalarm():
 	
 def drawfixies():
 	
-	#line 1
-	if (mission == ""):
-		myfont1 = pg.font.SysFont("Arial", 20) 
-		myfont2 = pg.font.SysFont("Arial", 16) 
+	#lbottom bar
+	screen.blit(bottomimg, (0, (resy - 20)))
+	screen.blit(topimg, (0, 0))
+	#things that are not displayed at the end
+	if (mission == ""):		
+	#speed label
+		sfont = pg.font.SysFont("Arial", 14)
+		
+		if (int(speed) == int(nspeed)): speedlabel = sfont.render("   Speed not increased", 1, (0, 0, 255))
+		if (int(speed) > int(nspeed)): speedlabel = sfont.render("Speed increased (+" + str(speed - nspeed) + ")", 1, (255, 20, 20))
+		#if (int(speed) < int(nspeed)): speedlabel = sfont.render("SPEED DECREASED (" + str(speed - nspeed) + ")", 1, (255, 50, 20))
+		
+		screen.blit(speedlabel, (sw - 160, sh - 17))
+		
+		
+	#elapsed time
+	sfont = pg.font.SysFont("Arial", 14)
+	elt = int((time.time() - starttime))
+	timelabel = sfont.render("Elapsed time: " + str(elt) + "s", 1, (255, 255, 255))
+	screen.blit(timelabel, (10, sh - 17))
 	
-		infolabel = myfont1.render(textl1, 1, (255, 255, 255))
-		screen.blit(infolabel, (10, 5))
+	
+	myfont1 = pg.font.SysFont("Arial", 20) 
+	myfont2 = pg.font.SysFont("Arial", 16) 
+	
+	infolabel = myfont1.render(textl1, 1, (255, 255, 255))
+	screen.blit(infolabel, (10, 5))
 	
 	#line 2
-		textl2 = "lost: " + str(planes_lost) + " // dead: " + str(planes_dead) + " // completed: " +  str(planes_landed) + " // Ground at " + cfg.get("map", "ground") + "ft"
-		infolabel2 = myfont2.render(textl2, 1, (255, 255, 255))
-		screen.blit(infolabel2, (10, 25))
-		
-	#speed label
-		sfont = pg.font.SysFont("Courier New", 14)
-		
-		if (int(speed) == int(nspeed)): speedlabel = sfont.render("SPEED NOT INCREASED ;)", 1, (0, 0, 255))
-		if (int(speed) > int(nspeed)): speedlabel = sfont.render("SPEED INCREASED (+" + str(speed - nspeed) + ")", 1, (255, 20, 20))
-		if (int(speed) < int(nspeed)): speedlabel = sfont.render("SPEED DECREASED (" + str(speed - nspeed) + ")", 1, (255, 50, 20))
-		
-		screen.blit(speedlabel, (sw - 180, sh - 20))
-	#elapsed time
-		elt = int((time.time() - starttime))
-		timelabel = sfont.render("ELAPSED TIME: " + str(elt) + "s", 1, (255, 255, 255))
-		screen.blit(timelabel, (10, sh - 20))
+	textl2 = "lost: " + str(planes_lost) + " // dead: " + str(planes_dead) + " // completed: " +  str(planes_landed) + " // Ground at " + cfg.get("map", "ground") + "ft"
+	infolabel2 = myfont2.render(textl2, 1, (255, 255, 255))
+	screen.blit(infolabel2, (10, 25))
+
 		
 	
 	
@@ -572,6 +586,8 @@ def updateplanes():
 
 			#draw connecting line
 			pg.draw.line(screen, (150, 150, 150), (fxs[i], fys[i]), (fxs[fan[i]], fys[fan[i]]))
+			
+			#pg.draw.cyrcle(screen, (150, 150, 150), (fxs[i], fys[i]), warndis)
 			
 		if (fstates[i] == "nop"): 
 			ilabel = myfont.render(fnumbers[i], 1, (0, 255, 0))
@@ -902,22 +918,22 @@ def drawconsole():
 	cl1 = con.render(cline1, 1, (255, 255, 255))
 	screen.blit(cl1, (10, sh - 50))		
 		
-	cl2 = con.render(cline2, 1, (255, 255, 255))
+	cl2 = con.render(cline2, 1, (220, 220, 220))
 	screen.blit(cl2, (10, sh - 65))		
 	
-	cl3 = con.render(cline3, 1, (255, 255, 255))
+	cl3 = con.render(cline3, 1, (190, 190, 190))
 	screen.blit(cl3, (10, sh - 80))		
 		
-	cl4 = con.render(cline4, 1, (255, 255, 255))
+	cl4 = con.render(cline4, 1, (160, 160, 160))
 	screen.blit(cl4, (10, sh - 95))		
 	
-	cl5 = con.render(cline5, 1, (255, 255, 255))
+	cl5 = con.render(cline5, 1, (130, 130, 130))
 	screen.blit(cl5, (10, sh - 110))		
 	
-	cl6 = con.render(cline6, 1, (255, 255, 255))
+	cl6 = con.render(cline6, 1, (100, 100, 100))
 	screen.blit(cl6, (10, sh - 125))
 	
-	cl7 = con.render(cline7, 1, (255, 255, 255))
+	cl7 = con.render(cline7, 1, (70, 70, 70))
 	screen.blit(cl7, (10, sh - 140))
 		
 def log(ltext):
@@ -936,7 +952,8 @@ def log(ltext):
 	cline2 = cline1
 	elt = int(time.time() - starttime)
 	elt2 = float(time.time() - starttime)
-	cline1 = str("[" + str(elt) + "] " + ltext)
+	#cline1 = str("[" + str(elt) + "] " + ltext)
+	cline1 = str(ltext)
 	print str(str(elt2) + ": " + ltext)
 		
 	

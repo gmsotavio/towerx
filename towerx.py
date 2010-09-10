@@ -32,6 +32,7 @@ screen = pg.display.set_mode((sw, sh))
 
 sellevel = "tutorial"
 levdis = "tutorial"
+#lastlevel = "tutorial"
 
 icon = pg.image.load(os.path.join('images/icon.png'))
 pg.display.set_icon(icon)
