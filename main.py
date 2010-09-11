@@ -621,7 +621,10 @@ def updateplanes():
 			#draw connecting line
 			pg.draw.line(screen, (150, 150, 150), (fxs[i], fys[i]), (fxs[fan[i]], fys[fan[i]])) #connect line
 			pg.draw.line(screen, (220,0,0), (fxs[i],fys[i]), (flx,fly)) # front line
-			pg.draw.circle(screen, (255,0,0), (fxs[i],fys[i]), warndis, 2) #warning circle
+			
+			pg.draw.circle(screen, (255,0,0), (fxs[i],fys[i]), warndis, 1) #warning circle
+			if (sel == i): #if this plane is selected 
+				pg.draw.circle(screen, (255,0,0), (fxs[i],fys[i]), warndis, 2) #ibigger warning crcle
 			
 		if (fstates[i] == "nop"): 
 			ilabel = myfont.render(fnumbers[i], 1, (0, 255, 0))
@@ -634,8 +637,11 @@ def updateplanes():
 			dislabel = myfont.render("ALT " + str(falt[i]), 1, (0, 255, 0))
 			screen.blit(dislabel, (newx, newy + 15))
 			
-			if (sel == i): #if this plane is selected
-				pg.draw.circle(screen, (0,170,0), (fxs[i],fys[i]), warndis, 1) #warning circle
+			if (sel == i): #if this plane is selected 
+				pg.draw.circle(screen, (0,255,0), (fxs[i],fys[i]), warndis, 2) #info crcle
+			elif (altcheck(falt[i],falt[sel]) == True): #or has a similar altitude
+				pg.draw.circle(screen, (0,200,0), (fxs[i],fys[i]), warndis, 1) #info crcle
+			
 
 		if (fstates[i] == "dead"): 
 			ilabel = myfont.render(fnumbers[i], 1, (125, 125, 125))
