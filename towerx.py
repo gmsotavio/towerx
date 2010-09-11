@@ -33,6 +33,10 @@ screen = pg.display.set_mode((sw, sh))
 sellevel = "tutorial"
 levdis = "tutorial"
 #lastlevel = "tutorial"
+fcount = 1
+levels = list()
+for i in range(100):
+	levels.append("tutorial")
 
 icon = pg.image.load(os.path.join('images/icon.png'))
 pg.display.set_icon(icon)
@@ -40,6 +44,7 @@ pg.display.set_icon(icon)
 def main():
 	global sellevel
 	global levdis
+	global fcount
 	
 	pg.init()
 	ocoord = 10
@@ -89,11 +94,16 @@ def main():
 			newlevel = str(cfg.get("level","unlocks"))
 			levdis = cfg.get("level", "unlocks")
 			sellevel = newlevel
+			fcount = fcount + 1
+			levels[fcount] = sellevel
 			time.sleep(0.2)
 		elif keyinput[pg.K_LEFT]:
-			levdis = "tutorial"
-			sellevel = "tutorial"
-		
+			#levdis = "tutorial"
+			#sellevel = "tutorial"
+			fcount = fcount - 1
+			levdis = levels[fcount]
+			sellevel = levels[fcount]
+			time.sleep(0.2)
 		
 
 		
