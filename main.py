@@ -576,6 +576,37 @@ def updateplanes():
 		
 		ilabel = myfont.render(fnumbers[i], 1, (0, 255, 0))  # flagged aircrafts
 		dislabel = myfont.render(fnumbers[i], 1, (0, 255, 0))  # flagged aircrafts
+		
+		#front line that shows heading
+		flx = 0
+		fly = 0
+		leng = warndis + int(0.5 * float(warndis))
+		if (fheadings[i] == 1):
+			flx = int(fxs[i])
+			fly = int(fys[i]) - leng
+		elif (fheadings[i] == 2):
+			flx = int(fxs[i]) + leng
+			fly = int(fys[i])
+		elif (fheadings[i] == 3):
+			flx = int(fxs[i])
+			fly = int(fys[i]) + leng
+		elif (fheadings[i] == 4):
+			flx = int(fxs[i]) - leng
+			fly = int(fys[i])
+		elif (fheadings[i] == 5):
+			flx = int(fxs[i]) + leng
+			fly = int(fys[i]) - leng
+		elif (fheadings[i] == 6):
+			flx = int(fxs[i]) + leng
+			fly = int(fys[i]) + leng
+		elif (fheadings[i] == 7):
+			flx = int(fxs[i]) - leng
+			fly = int(fys[i]) + leng
+		elif (fheadings[i] == 8):
+			flx = int(fxs[i]) - leng
+			fly = int(fys[i]) - leng
+		
+		
 		if (fstates[i] == "danger"): 
 			ilabel = myfont.render(fnumbers[i], 1, (255, 50, 50))
 			# draw marker
@@ -588,9 +619,9 @@ def updateplanes():
 			
 
 			#draw connecting line
-			pg.draw.line(screen, (150, 150, 150), (fxs[i], fys[i]), (fxs[fan[i]], fys[fan[i]]))
-			
-			pg.draw.circle(screen, (255,0,0), (fxs[i],fys[i]), warndis, 3)
+			pg.draw.line(screen, (150, 150, 150), (fxs[i], fys[i]), (fxs[fan[i]], fys[fan[i]])) #connect line
+			pg.draw.line(screen, (220,0,0), (fxs[i],fys[i]), (flx,fly)) # front line
+			pg.draw.circle(screen, (255,0,0), (fxs[i],fys[i]), warndis, 2) #warning circle
 			
 		if (fstates[i] == "nop"): 
 			ilabel = myfont.render(fnumbers[i], 1, (0, 255, 0))
@@ -602,6 +633,9 @@ def updateplanes():
 			#draw distance to next aircraft
 			dislabel = myfont.render("ALT " + str(falt[i]), 1, (0, 255, 0))
 			screen.blit(dislabel, (newx, newy + 15))
+			
+			if (sel == i): #if this plane is selected
+				pg.draw.circle(screen, (0,170,0), (fxs[i],fys[i]), warndis, 1) #warning circle
 
 		if (fstates[i] == "dead"): 
 			ilabel = myfont.render(fnumbers[i], 1, (125, 125, 125))
