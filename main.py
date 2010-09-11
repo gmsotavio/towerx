@@ -1006,11 +1006,6 @@ def log(ltext):
 	cline1 = str(ltext)
 	print str(str(elt2) + ": " + ltext)
 		
-	
-	
-	 
-
-
 
 
 if __name__ == '__main__': main()

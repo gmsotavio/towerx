@@ -41,6 +41,8 @@ for i in range(100):
 icon = pg.image.load(os.path.join('images/icon.png'))
 pg.display.set_icon(icon)
 
+mode = "mission"
+
 def main():
 	global sellevel
 	global levdis
@@ -109,7 +111,7 @@ def main():
 		
 		screen.fill(white)
 		screen.blit(background, backgroundRect)
-		update(ocoord, menuco)
+		if (mode == "mission"): update(ocoord, menuco)
 		#pg.display.flip()
 		pg.display.update()
 		clock.tick(30)
@@ -148,6 +150,10 @@ def update(movetext, menuco):
 	il3 = myfont.render("Next level: " + cfg.get("level","unlocks"), 1, (10,10,255))
 	screen.blit(il3, (10, 280))
 	
+	myfont = pg.font.SysFont("Arial", 15)
+	il4 = myfont.render("Previous level: " + levels[fcount -1], 1, (10,10,255))
+	screen.blit(il4, (10, 300))
+	
 	myfont = pg.font.SysFont("Arial", 18)
 	menu = myfont.render("Then hit SPACE to start!", 1, (30, 30, 30))
 	screen.blit(menu, (10, 370))
@@ -156,6 +162,9 @@ def update(movetext, menuco):
 	myfont = pg.font.SysFont("Courier New", 12)
 	ilabel = myfont.render("Towerx - Version 0.1.5 Beta - developed by Julian Wienand", 1, (100, 100, 100))
 	screen.blit(ilabel, (10, 415))
+	
+def updatecustom()
+	print "not implementet yet"
 	
 		
 def createtitle(stext, xpos, ypos, color):
