@@ -223,6 +223,9 @@ stime = 0
 calcinterval = int(tact) / 5
 gecalced = 0
 
+rcircler = 0
+rcircler2 = 0
+
 def main():
 	global nplanes
 	global sel
@@ -537,6 +540,15 @@ def createplanes(n):
 def updateplanes():
 	#os.system("clear")
 	global linterval
+	global rcircler
+	global rcircler2
+	
+	rcircler = rcircler + 11
+	if (rcircler > 225): rcircler = 150
+
+	rcircler2 = rcircler2 + 50
+	if (rcircler2 > 250): rcircler2 = 150
+
 	if (gecalced == calcinterval and spause == False):linterval = linterval - 1
 	#print linterval
 	
@@ -610,22 +622,19 @@ def updateplanes():
 		if (fstates[i] == "danger"): 
 			ilabel = myfont.render(fnumbers[i], 1, (255, 50, 50))
 			# draw marker
-			
 			screen.blit(posred, (fxs[i] - 7, fys[i] - 3))
-			
 			#draw distance to next aircraft
 			dislabel = myfont.render("DIS " + str(int(fnearest[i])), 1, (255, 50, 50))
-			screen.blit(dislabel, (newx, newy + 15))
 			
-
 			#draw connecting line
 			pg.draw.line(screen, (150, 150, 150), (fxs[i], fys[i]), (fxs[fan[i]], fys[fan[i]])) #connect line
 			pg.draw.line(screen, (220,0,0), (fxs[i],fys[i]), (flx,fly)) # front line
 			
-			pg.draw.circle(screen, (255,0,0), (fxs[i],fys[i]), warndis, 1) #warning circle
+			pg.draw.circle(screen, (rcircler,0,0), (fxs[i],fys[i]), warndis, 1) #warning circle
 			if (sel == i): #if this plane is selected 
-				pg.draw.circle(screen, (255,0,0), (fxs[i],fys[i]), warndis, 2) #ibigger warning crcle
-			
+				pg.draw.circle(screen, (rcircler2,0,0), (fxs[i],fys[i]), warndis, 2) #ibigger warning crcle
+				dislabel = myfont.render("DIS " + str(int(fnearest[i])), 1, (255, rcircler / 2, rcircler / 2))
+				ilabel = myfont.render(fnumbers[i], 1, (255, rcircler / 2, rcircler / 2))
 		if (fstates[i] == "nop"): 
 			ilabel = myfont.render(fnumbers[i], 1, (0, 255, 0))
 			
@@ -635,35 +644,33 @@ def updateplanes():
 			
 			#draw distance to next aircraft
 			dislabel = myfont.render("ALT " + str(falt[i]), 1, (0, 255, 0))
-			screen.blit(dislabel, (newx, newy + 15))
 			
 			if (sel == i): #if this plane is selected 
-				pg.draw.circle(screen, (0,255,0), (fxs[i],fys[i]), warndis, 2) #info crcle
+				pg.draw.circle(screen, (0,rcircler,0), (fxs[i],fys[i]), warndis, 2) #info crcle
+				dislabel = myfont.render("ALT " + str(falt[i]), 1, (rcircler / 2, 255, rcircler / 2))
+				ilabel = myfont.render(fnumbers[i], 1, (rcircler / 2, 255, rcircler / 2))
 			elif (altcheck(falt[i],falt[sel]) == True): #or has a similar altitude
 				pg.draw.circle(screen, (0,200,0), (fxs[i],fys[i]), warndis, 1) #info crcle
-			
+				
 
 		if (fstates[i] == "dead"): 
 			ilabel = myfont.render(fnumbers[i], 1, (125, 125, 125))
+			dislabel = myfont.render("", 1, (0, 0, 0))
 			screen.blit(deadimg, (fxs[i] - 7, fys[i] - 3))
 			
 		if (fstates[i] != "dead"):
-			screen.blit(ilabel, (newx, newy))
+			#screen.blit(ilabel, (newx, newy))
 			
 			fxs[i] = newx # save new coordinates
 			fys[i] = newy
 			
-		if (fselected[i] == "t"):
-			ilabel = myfont.render(fnumbers[i], 1, (255, 140, 0))
-			
-			# draw marker
-			
-			screen.blit(posorange, (fxs[i] - 7, fys[i] - 3))
-			
-			#draw distance to next aircraft
+		#if (fselected[i] == "t"):
+		#	ilabel = myfont.render(fnumbers[i], 1, (rcircler / 2, 255, rcircler / 2))
+		#	if (sel == 1): ilabel = myfont.render(fnumbers[i], 1, (255, rcircler / 2, rcircler / 2))
+
 			
 		screen.blit(ilabel, (newx, newy))
-		
+		screen.blit(dislabel, (newx, newy + 15))
 		#print fnumbers[i], ": ", fxs[i], " / ", fys[i], " - ", pointsx[0], " / ", pointsy[0] 
 
 
