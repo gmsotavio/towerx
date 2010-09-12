@@ -223,8 +223,10 @@ stime = 0
 calcinterval = int(tact) / 5
 gecalced = 0
 
-rcircler = 0
-rcircler2 = 0
+rcircler = 125
+rcircler2 = 125
+rcup = True
+rcup2 = True
 
 def main():
 	global nplanes
@@ -448,6 +450,19 @@ def checkalarm():
 	
 def drawfixies():
 	
+	#passed / failes screen
+	if (mission == "passed"):
+		lab = pg.image.load(os.path.join("images/passed.png"))
+		labscaled = pg.transform.scale(lab, (sw, sh))
+		screen.blit(labscaled, (0,0))
+	if (mission == "failed"):
+		lab = pg.image.load(os.path.join("images/failed.png"))
+		labscaled = pg.transform.scale(lab, (sw, sh))
+		screen.blit(labscaled, (0,0))
+		#scale map to resolution
+	
+	
+	
 	#lbottom bar
 	screen.blit(bottomimg, (0, (resy - 20)))
 	screen.blit(topimg, (0, 0))
@@ -482,9 +497,7 @@ def drawfixies():
 	screen.blit(infolabel2, (10, 25))
 
 		
-	
-	
-	
+
 	
 def createplanes(n):
 	for i in range(n):
@@ -542,12 +555,28 @@ def updateplanes():
 	global linterval
 	global rcircler
 	global rcircler2
+	global rcup
+	global rcup2
 	
-	rcircler = rcircler + 11
-	if (rcircler > 225): rcircler = 150
+	#circle "glowing"
+	if (rcup == True):
+		rcircler = rcircler + 12
+		if (rcircler > 225):
+			rcup = False
+	else:
+		rcircler = rcircler - 12
+		if (rcircler < 125):
+			rcup = True
 
-	rcircler2 = rcircler2 + 50
-	if (rcircler2 > 250): rcircler2 = 150
+	if (rcup2 == True):
+		rcircler2 = rcircler2 + 30
+		if (rcircler2 > 240):
+			rcup2 = False
+	else:
+		rcircler2 = rcircler2 - 30
+		if (rcircler2 < 125):
+			rcup2 = True	
+		
 
 	if (gecalced == calcinterval and spause == False):linterval = linterval - 1
 	#print linterval
@@ -633,8 +662,8 @@ def updateplanes():
 			pg.draw.circle(screen, (rcircler,0,0), (fxs[i],fys[i]), warndis, 1) #warning circle
 			if (sel == i): #if this plane is selected 
 				pg.draw.circle(screen, (rcircler2,0,0), (fxs[i],fys[i]), warndis, 2) #ibigger warning crcle
-				dislabel = myfont.render("DIS " + str(int(fnearest[i])), 1, (255, rcircler / 2, rcircler / 2))
-				ilabel = myfont.render(fnumbers[i], 1, (255, rcircler / 2, rcircler / 2))
+				dislabel = myfont.render("DIS " + str(int(fnearest[i])), 1, (255, rcircler, rcircler))
+				ilabel = myfont.render(fnumbers[i], 1, (255, rcircler, rcircler))
 		if (fstates[i] == "nop"): 
 			ilabel = myfont.render(fnumbers[i], 1, (0, 255, 0))
 			
@@ -647,8 +676,8 @@ def updateplanes():
 			
 			if (sel == i): #if this plane is selected 
 				pg.draw.circle(screen, (0,rcircler,0), (fxs[i],fys[i]), warndis, 2) #info crcle
-				dislabel = myfont.render("ALT " + str(falt[i]), 1, (rcircler / 2, 255, rcircler / 2))
-				ilabel = myfont.render(fnumbers[i], 1, (rcircler / 2, 255, rcircler / 2))
+				dislabel = myfont.render("ALT " + str(falt[i]), 1, (rcircler, 255, rcircler))
+				ilabel = myfont.render(fnumbers[i], 1, (rcircler, 255, rcircler))
 			elif (altcheck(falt[i],falt[sel]) == True): #or has a similar altitude
 				pg.draw.circle(screen, (0,200,0), (fxs[i],fys[i]), warndis, 1) #info crcle
 				
@@ -750,15 +779,6 @@ def drawmap():
 	#mapscaled = pg.transform.scale(mapstoload[lastmap], (sw, sh)) #maps are scaled in game load now
 	screen.blit(mapstoload[lastmap], (0,0))
 	lab = 0
-	if (mission == "passed"):
-		lab = pg.image.load(os.path.join("images/passed.png"))
-		labscaled = pg.transform.scale(lab, (sw, sh))
-		screen.blit(labscaled, (0,0))
-	if (mission == "failed"):
-		lab = pg.image.load(os.path.join("images/failed.png"))
-		labscaled = pg.transform.scale(lab, (sw, sh))
-		screen.blit(labscaled, (0,0))
-		#scale map to resolution
 
 	
 	

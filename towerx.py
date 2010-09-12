@@ -163,7 +163,7 @@ def update(movetext, menuco):
 	ilabel = myfont.render("Towerx - Version 0.1.5 Beta - developed by Julian Wienand", 1, (100, 100, 100))
 	screen.blit(ilabel, (10, 415))
 	
-def updatecustom()
+def updatecustom():
 	print "not implementet yet"
 	
 		
