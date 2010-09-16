@@ -141,7 +141,7 @@ textl7 = cfg.get("messages", "l4")
 
 drawprogress("Loading data from level configuration...Environment", 57)
 print "Loading level variables..."
-speed = int(float(cfg.get("game", "speed")) * 7) #speed correction
+speed = int(float(cfg.get("game", "speed")) * 5) #speed correction
 nspeed = speed #variable to save normal speed
 nplanes = int(cfg.get("game", "nplanes"))
 warndis = int(cfg.get("game", "warndis"))
@@ -384,11 +384,11 @@ def main():
 		#zeit = float(counter) * speed
 		#print zeit
 		drawmap()
-		drawinfobox()
-		drawconsole()
 		updateplanes()
 		dologpoints()
 		drawfixies()
+		drawinfobox()
+		drawconsole()
 
 		#screen.blit(background, backgroundRect)
 		if (spause == False):
