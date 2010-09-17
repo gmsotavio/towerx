@@ -659,7 +659,7 @@ def updateplanes():
 			pg.draw.line(screen, (150, 150, 150), (fxs[i], fys[i]), (fxs[fan[i]], fys[fan[i]])) #connect line
 			pg.draw.line(screen, (220,0,0), (fxs[i],fys[i]), (flx,fly)) # front line
 			
-			pg.draw.circle(screen, (rcircler,0,0), (fxs[i],fys[i]), warndis, 1) #warning circle
+			pg.draw.circle(screen, (rcircler2,0,0), (fxs[i],fys[i]), warndis, 1) #warning circle
 			if (sel == i): #if this plane is selected 
 				pg.draw.circle(screen, (rcircler2,0,0), (fxs[i],fys[i]), warndis, 2) #ibigger warning crcle
 				dislabel = myfont.render("DIS " + str(int(fnearest[i])), 1, (255, rcircler, rcircler))
