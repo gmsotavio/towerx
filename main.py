@@ -215,7 +215,7 @@ logsy1 = list()
 logsx2 = list()
 logsy2 = list()
 logsx3 = list()
-logsy3 = list()
+#lepository, changing 1 files ogsy3 = list()
 
 stime = int()
 stime = 0
@@ -659,9 +659,9 @@ def updateplanes():
 			pg.draw.line(screen, (150, 150, 150), (fxs[i], fys[i]), (fxs[fan[i]], fys[fan[i]])) #connect line
 			pg.draw.line(screen, (220,0,0), (fxs[i],fys[i]), (flx,fly)) # front line
 			
-			pg.draw.circle(screen, (rcircler2,0,0), (fxs[i],fys[i]), warndis, 1) #warning circle
+			pg.draw.circle(screen, (rcircler2,0,0), (int(fxs[i]),int(fys[i])), int(warndis), 1) #warning circle
 			if (sel == i): #if this plane is selected 
-				pg.draw.circle(screen, (rcircler2,0,0), (fxs[i],fys[i]), warndis, 2) #ibigger warning crcle
+				pg.draw.circle(screen, (rcircler2,0,0), (int(fxs[i]),int(fys[i])), int(warndis), 2) #ibigger warning crcle
 				dislabel = myfont.render("DIS " + str(int(fnearest[i])), 1, (255, rcircler, rcircler))
 				ilabel = myfont.render(fnumbers[i], 1, (255, rcircler, rcircler))
 		if (fstates[i] == "nop"): 
@@ -675,11 +675,11 @@ def updateplanes():
 			dislabel = myfont.render("ALT " + str(falt[i]), 1, (0, 255, 0))
 			
 			if (sel == i): #if this plane is selected 
-				pg.draw.circle(screen, (0,rcircler,0), (fxs[i],fys[i]), warndis, 2) #info crcle
+				pg.draw.circle(screen, (0,rcircler,0), (int(fxs[i]),int(fys[i])), warndis, 2) #info crcle
 				dislabel = myfont.render("ALT " + str(falt[i]), 1, (rcircler, 255, rcircler))
 				ilabel = myfont.render(fnumbers[i], 1, (rcircler, 255, rcircler))
 			elif (altcheck(falt[i],falt[sel]) == True): #or has a similar altitude
-				pg.draw.circle(screen, (0,200,0), (fxs[i],fys[i]), warndis, 1) #info crcle
+				pg.draw.circle(screen, (0,200,0), (int(fxs[i]),int(fys[i])), int(warndis), 1) #info crcle
 				
 
 		if (fstates[i] == "dead"): 
