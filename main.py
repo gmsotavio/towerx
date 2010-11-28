@@ -106,6 +106,7 @@ ftags = list()
 fan = list()
 fselected = list()
 fspeed = list()
+fspeedf = list()
 falt = list()
 faltf = list()
 sel = int()
@@ -313,23 +314,23 @@ def main():
 			elif keyinput[pg.K_a]:
 				fheadings[sel] = 8
 			elif keyinput[pg.K_1]:
-				fspeed[sel] = 0.8
+				fspeedf[sel] = 0.8
 			elif keyinput[pg.K_2]:
-				fspeed[sel] = 0.9
+				fspeedf[sel] = 0.9
 			elif keyinput[pg.K_3]:
-				fspeed[sel] = 1
+				fspeedf[sel] = 1
 			elif keyinput[pg.K_4]:
-				fspeed[sel] = 1.1
+				fspeedf[sel] = 1.1
 			elif keyinput[pg.K_5]:
-				fspeed[sel] = 1.2			
+				fspeedf[sel] = 1.2			
 			elif keyinput[pg.K_6]:
-				fspeed[sel] = 1.3			
+				fspeedf[sel] = 1.3			
 			elif keyinput[pg.K_7]:
-				fspeed[sel] = 1.4			
+				fspeedf[sel] = 1.4			
 			elif keyinput[pg.K_8]:
-				fspeed[sel] = 1.5
+				fspeedf[sel] = 1.5
 			elif keyinput[pg.K_9]:
-				fspeed[sel] = 1.6
+				fspeedf[sel] = 1.6
 			elif keyinput[pg.K_PLUS]:
 				faltf[sel] = int(faltf[sel]) + 50
 			elif keyinput[pg.K_MINUS]:
@@ -527,6 +528,7 @@ def createplanes(n):
 		sp2 = float(sp) / float(10)
 		#print sp2
 		fspeed.append(sp2)
+		fspeedf.append(sp2)
 		fan.append("-")
 		talt = random.randint((int(int(cfg.get("map", "ground")) / 100) + 3), (int(int(cfg.get("map", "ground")) / 100) + 3) + 15) * 100
 		falt.append(talt)
@@ -1037,7 +1039,11 @@ def log(ltext):
 		
 def adjust():
 	for i in range(len(falt)):
+		#altitude
 		if (int(falt[i]) < int(faltf[i])): falt[i] = int(falt[i]) + 5
 		if (int(falt[i]) > int(faltf[i])): falt[i] = int(falt[i]) - 5
+		#speed
+		if (float(fspeed[i]) < float(fspeedf[i])): fspeed[i] = float(fspeed[i]) + 0.025
+		if (float(fspeed[i]) > float(fspeedf[i])): fspeed[i] = float(fspeed[i]) - 0.025
 
 if __name__ == '__main__': main()
