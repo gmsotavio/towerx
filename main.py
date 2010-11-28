@@ -107,6 +107,7 @@ fan = list()
 fselected = list()
 fspeed = list()
 falt = list()
+faltf = list()
 sel = int()
 
 
@@ -237,6 +238,7 @@ def main():
 	global linterval
 	global speed
 	global alarm
+	global faltf
 	
 	drawprogress("Creating planes...", 95)
 	#pg.init()
@@ -329,9 +331,9 @@ def main():
 			elif keyinput[pg.K_9]:
 				fspeed[sel] = 1.6
 			elif keyinput[pg.K_PLUS]:
-				falt[sel] = int(falt[sel]) + 50
+				faltf[sel] = int(faltf[sel]) + 50
 			elif keyinput[pg.K_MINUS]:
-				falt[sel] = int(falt[sel]) - 50
+				faltf[sel] = int(faltf[sel]) - 50
 			elif keyinput[pg.K_b]:
 				time.sleep(0.1)
 				start2.play()
@@ -525,7 +527,9 @@ def createplanes(n):
 		#print sp2
 		fspeed.append(sp2)
 		fan.append("-")
-		falt.append(random.randint((int(int(cfg.get("map", "ground")) / 100) + 3), (int(int(cfg.get("map", "ground")) / 100) + 3) + 15) * 100)
+		talt = random.randint((int(int(cfg.get("map", "ground")) / 100) + 3), (int(int(cfg.get("map", "ground")) / 100) + 3) + 15) * 100
+		falt.append(talt)
+		faltf.append(talt)
 		fselected.append("f")
 		
 	if (cfg.get("splanes", "planex") != ""):
@@ -582,6 +586,10 @@ def updateplanes():
 	#print linterval
 	
 	for i in range(nplanes):
+		
+		#altitude
+		if (falt[i] < faltf[i]): falt[i] = falt[i] + 5
+		if (falt[i] > faltf[i]): falt[i] = falt[i] - 5
 		#print fspeed[i]
 		newx = fxs[i] #create new coordinates depending on heading
 		newy = fys[i]
@@ -647,6 +655,8 @@ def updateplanes():
 			flx = int(fxs[i]) - leng
 			fly = int(fys[i]) - leng
 		
+		sffx = ""
+		if (int(falt[i]) != int(faltf[i])): sffx = str("->" + str(faltf[i]))
 		
 		if (fstates[i] == "danger"): 
 			ilabel = myfont.render(fnumbers[i], 1, (255, 50, 50))
@@ -672,11 +682,11 @@ def updateplanes():
 			screen.blit(posgreen, (fxs[i] - 7, fys[i] - 3))
 			
 			#draw distance to next aircraft
-			dislabel = myfont.render("ALT " + str(falt[i]), 1, (0, 255, 0))
+			dislabel = myfont.render("ALT " + str(falt[i]) + sffx, 1, (0, 255, 0))
 			
 			if (sel == i): #if this plane is selected 
 				pg.draw.circle(screen, (0,rcircler,0), (int(fxs[i]),int(fys[i])), warndis, 2) #info crcle
-				dislabel = myfont.render("ALT " + str(falt[i]), 1, (rcircler, 255, rcircler))
+				dislabel = myfont.render("ALT " + str(falt[i]) + sffx, 1, (rcircler, 255, rcircler))
 				ilabel = myfont.render(fnumbers[i], 1, (rcircler, 255, rcircler))
 			elif (altcheck(falt[i],falt[sel]) == True): #or has a similar altitude
 				pg.draw.circle(screen, (0,200,0), (int(fxs[i]),int(fys[i])), int(warndis), 1) #info crcle
