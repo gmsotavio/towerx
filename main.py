@@ -394,7 +394,7 @@ def main():
 
 		#screen.blit(background, backgroundRect)
 		if (spause == False):
-				
+			adjust()
 			stime = int(stime) + 1 #time update
 			
 			checkcollision()
@@ -402,6 +402,7 @@ def main():
 			checkpoints()
 			checkalarm()
 			checkmission()
+			
 		
 		pg.display.update()
 		clock.tick(int(tact))
@@ -588,8 +589,6 @@ def updateplanes():
 	for i in range(nplanes):
 		
 		#altitude
-		if (falt[i] < faltf[i]): falt[i] = falt[i] + 5
-		if (falt[i] > faltf[i]): falt[i] = falt[i] - 5
 		#print fspeed[i]
 		newx = fxs[i] #create new coordinates depending on heading
 		newy = fys[i]
@@ -1036,6 +1035,9 @@ def log(ltext):
 	cline1 = str(ltext)
 	print str(str(elt2) + ": " + ltext)
 		
-
+def adjust():
+	for i in range(len(falt)):
+		if (int(falt[i]) < int(faltf[i])): falt[i] = int(falt[i]) + 5
+		if (int(falt[i]) > int(faltf[i])): falt[i] = int(falt[i]) - 5
 
 if __name__ == '__main__': main()
