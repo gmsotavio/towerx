@@ -5,7 +5,7 @@ towerx requires the following things:
 python 2.x (not 3.x), (a working) pygame
 
 CONFIGURATION
-Settings are stored in towerx.conf.
+Settings are saved in towerx.conf.
 
 HOW TO RUN
 To run the game start towerx.py with python.
