@@ -68,7 +68,7 @@ print "Setting up window..."
 #VARIABLEN
 black = (0,0,0)
 pg.init()	
-pg.display.set_caption('Towerx ATC Game') 
+pg.display.set_caption('Towerx loading...') 
 sw = resx
 sh = resy
 
@@ -254,7 +254,7 @@ def main():
 	createplanes(nplanes)
 	print "Resizing maps and points...."
 	drawprogress("Almost done...", 100)
-	
+	pg.display.set_caption('Towerx') 
 	resize()
 	
 	#playmusic("music/ambience.mp3")
@@ -828,13 +828,13 @@ def checkmission():
 			lost.stop()
 			land.stop()
 			msoundp = 1
-			log("Mission passed")
+			log("Level passed")
 			passed.play()
 	if (miss.ispassed(fnumbers, fxs, fys, fstates, falt, ftags, fheadings, fspeed, fan, fselected, fnearest, planes_dead, planes_lost, planes_landed, stime) == "no"):
 		mission = "failed"
 		if (msoundp == 0):
 			msoundp = 1
-			log("Mission failed")
+			log("Level failed")
 			failed.play()
 	
 	
