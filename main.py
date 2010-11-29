@@ -386,28 +386,25 @@ def main():
 		
 		#zeit = float(counter) * speed
 		#print zeit
+
+		#screen.blit(background, backgroundRect)
+		if (spause == False):
+			stime = int(stime) + 1 #time update
+			adjust()
+			checkcollision()
+			checklost()
+			checkpoints()
+			checkalarm()
+			checkmission()
+		
 		drawmap()
 		updateplanes()
 		dologpoints()
 		drawfixies()
 		drawinfobox()
 		drawconsole()
-
-		#screen.blit(background, backgroundRect)
-		if (spause == False):
-			adjust()
-			stime = int(stime) + 1 #time update
-			
-			checkcollision()
-			checklost()
-			checkpoints()
-			checkalarm()
-			checkmission()
-			
-		
 		pg.display.update()
 		clock.tick(int(tact))
-		
 	
 def resize():
 	#scale points to resolution
@@ -496,7 +493,7 @@ def drawfixies():
 	screen.blit(infolabel, (10, 5))
 	
 	#line 2
-	textl2 = "lost: " + str(planes_lost) + " // dead: " + str(planes_dead) + " // completed: " +  str(planes_landed) + " // Ground at " + cfg.get("map", "ground") + "ft"
+	textl2 = "lost: " + str(planes_lost) + " // failed: " + str(planes_dead) + " // completed: " +  str(planes_landed) + " // Ground at " + cfg.get("map", "ground") + "ft"
 	infolabel2 = myfont2.render(textl2, 1, (255, 255, 255))
 	screen.blit(infolabel2, (10, 25))
 
@@ -657,6 +654,7 @@ def updateplanes():
 			fly = int(fys[i]) - leng
 		
 		sffx = ""
+		
 		if (int(falt[i]) != int(faltf[i])): sffx = str("->" + str(faltf[i]))
 		
 		if (fstates[i] == "danger"): 
@@ -1038,6 +1036,11 @@ def log(ltext):
 	print str(str(elt2) + ": " + ltext)
 		
 def adjust():
+	if (len(falt) != len(faltf)):#wenn flugezeug durch levelscript hinzugefuegt, ergaenze werte um fehler zu verhindern
+		print "Plane started."
+		faltf.append(int(ground) + 600)
+	if (len(fspeed) != len(fspeedf)):
+		fspeedf.append(1.2)
 	for i in range(len(falt)):
 		#altitude
 		if (int(falt[i]) < int(faltf[i])): falt[i] = int(falt[i]) + 5
@@ -1045,5 +1048,7 @@ def adjust():
 		#speed
 		if (float(fspeed[i]) < float(fspeedf[i])): fspeed[i] = float(fspeed[i]) + 0.015
 		if (float(fspeed[i]) > float(fspeedf[i])): fspeed[i] = float(fspeed[i]) - 0.015
+		
+
 
 if __name__ == '__main__': main()

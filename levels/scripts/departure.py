@@ -83,7 +83,7 @@ class mission:
 				if (fys[3] > (resy - 20)): planes_landed = planes_landed + 1
 
 		except IndexError:
-			print "Departure"
+			whatever = 0
 		
 			
 							
