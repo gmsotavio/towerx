@@ -1037,7 +1037,7 @@ def log(ltext):
 		
 def adjust():
 	if (len(falt) != len(faltf)):#wenn flugezeug durch levelscript hinzugefuegt, ergaenze werte um fehler zu verhindern
-		print "Plane started."
+		log("Plane started.")
 		faltf.append(int(ground) + 600)
 	if (len(fspeed) != len(fspeedf)):
 		fspeedf.append(1.2)
