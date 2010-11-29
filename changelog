@@ -1,6 +1,8 @@
 0.1.7
 - dynamic aircraft attributes (altitude, speed)
 - level "Dead engines" added
+- level manager improved (displayed text)
+- some text phrases improved
 
 0.1.6
 - effects added
