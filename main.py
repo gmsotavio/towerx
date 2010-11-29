@@ -1043,7 +1043,7 @@ def adjust():
 		if (int(falt[i]) < int(faltf[i])): falt[i] = int(falt[i]) + 5
 		if (int(falt[i]) > int(faltf[i])): falt[i] = int(falt[i]) - 5
 		#speed
-		if (float(fspeed[i]) < float(fspeedf[i])): fspeed[i] = float(fspeed[i]) + 0.025
-		if (float(fspeed[i]) > float(fspeedf[i])): fspeed[i] = float(fspeed[i]) - 0.025
+		if (float(fspeed[i]) < float(fspeedf[i])): fspeed[i] = float(fspeed[i]) + 0.015
+		if (float(fspeed[i]) > float(fspeedf[i])): fspeed[i] = float(fspeed[i]) - 0.015
 
 if __name__ == '__main__': main()

@@ -160,7 +160,7 @@ def update(movetext, menuco):
 
 	# infolabel
 	myfont = pg.font.SysFont("Courier New", 12)
-	ilabel = myfont.render("Towerx - Version 0.1.5 Beta - developed by Julian Wienand", 1, (100, 100, 100))
+	ilabel = myfont.render("Towerx - Version 0.1.7 - developed by Julian Wienand", 1, (100, 100, 100))
 	screen.blit(ilabel, (10, 415))
 	
 def updatecustom():
