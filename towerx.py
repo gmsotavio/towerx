@@ -131,7 +131,7 @@ def update(movetext, menuco):
 	screen.blit(menu, (10, 100))
 	
 	myfont = pg.font.SysFont("Arial Black", 40)
-	menu = myfont.render(levdis, 1, (0,0,255))
+	menu = myfont.render(cfg.get("level","name"), 1, (0,0,255))
 	screen.blit(menu, (10, 130))
 	
 	myfont = pg.font.SysFont("Arial", 12)
