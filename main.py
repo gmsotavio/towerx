@@ -121,7 +121,11 @@ planes_landed = 0
 
 mission = ""
 
-level = sys.argv[1]
+try:
+	level = sys.argv[1]
+except IndexError:
+	print "I don't know which level you want to play."
+	raise SystemExit
 print "Level to load: ", level
 drawprogress("Loading data from level configuration...", 50)
 
