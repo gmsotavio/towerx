@@ -597,6 +597,7 @@ def updateplanes():
 		newy = fys[i]
 		xfaktor = float(sw) / 1000.0
 		yfaktor = float(sh) / 780.0
+		#if (spause == False):
 		if (spause == False):
 			 #for logpoints interval
 			#if (gecalced == calcinterval and fstates[i] != "dead"):
