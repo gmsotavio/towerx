@@ -2,7 +2,7 @@ TOWERX README
 =====================================================
 REQUIREMENTS 
 towerx requires the following things:
-python 2.x (not 3.x), (a working) pygame
+python 2.x (not 3.x), pygame
 
 CONFIGURATION
 Settings are saved in towerx.conf.
