@@ -31,6 +31,7 @@ London-Stage:
 Island-Stage:
 	island
 	deadengines
+	vulcanicash
 
 KNOWN PROBLEMS (Help to fix them):
 * In Windows main.py can only import modules (level modules) that are in the same directory (not in the level/scripts subdirectory)
