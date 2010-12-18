@@ -53,11 +53,13 @@ print "[Start]"
 print "Preparing...."
 shutil.copy("towerx.conf", os.path.join("levels", "scripts", "towerx.conf"))
 
+
 print "Reading towerx configuration..."
 cfgg = ConfigParser.ConfigParser()
 cfgg.read(os.path.join("towerx.conf"))
 
-
+version = cfgg.get("config", "version")
+print "You're using Version ", version
 fs = int(cfgg.get("config", "fullscreen"))
 print "    Fullscreen is set to ", fs
 resx = int(cfgg.get("config", "resx"))
@@ -476,14 +478,14 @@ def drawfixies():
 	screen.blit(topimg, (0, 0))
 	#things that are not displayed at the end
 	if (mission == ""):		
-	#speed label
+	#version label
 		sfont = pg.font.SysFont("Arial Black", 13)
 		
-		if (int(speed) == int(nspeed)): speedlabel = sfont.render("             Speed normal", 1, (0, 0, 255))
-		if (int(speed) > int(nspeed)): speedlabel = sfont.render("Speed increased (+" + str(speed - nspeed) + ")", 1, (255, 20, 20))
+		if (int(speed) == int(nspeed)): versionlabel = sfont.render(version, 1, (180, 180, 180))
+		#if (int(speed) > int(nspeed)): speedlabel = sfont.render("Speed increased (+" + str(speed - nspeed) + ")", 1, (255, 20, 20))
 		#if (int(speed) < int(nspeed)): speedlabel = sfont.render("SPEED DECREASED (" + str(speed - nspeed) + ")", 1, (255, 50, 20))
 		
-		screen.blit(speedlabel, (sw - 170, sh - 21))
+		screen.blit(versionlabel, (sw - 40, sh - 21))
 		
 		
 	#elapsed time

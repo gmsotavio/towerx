@@ -22,6 +22,10 @@ import os
 import ConfigParser
 import time
 
+cfgg = ConfigParser.ConfigParser()
+cfgg.read(os.path.join("towerx.conf"))
+
+version = cfgg.get("config", "version")
 
 black = (0,0,0)
 white = (255,255,255)
@@ -160,7 +164,7 @@ def update(movetext, menuco):
 
 	# infolabel
 	myfont = pg.font.SysFont("Courier New", 12)
-	ilabel = myfont.render("Towerx - Version 0.1.8 - developed by Julian Wienand", 1, (100, 100, 100))
+	ilabel = myfont.render("Towerx - Version " + version + " - developed by Julian Wienand", 1, (100, 100, 100))
 	screen.blit(ilabel, (10, 415))
 	
 def updatecustom():
