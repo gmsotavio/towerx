@@ -41,7 +41,7 @@ def drawprogress(ltext, progressi):
 	
 	con = pg.font.SysFont("Arial Black", 20)
 	
-	pbc = TextProgress(con, "||||||||||||||||||||||||||||||||||||||||||||||||", (0,0,255), (255,255,255))
+	pbc = TextProgress(con, "===============================================", (0,0,255), (255,255,255))
 	pb = pbc.render(progressi)
 	screen.blit(pb, (10,30))
 	pg.display.update()
@@ -79,7 +79,6 @@ drawprogress("Creating window...", 10)
 if (fs == 1):
 	print "Enabling fullscreen..."
 	pg.display.set_mode((resx, resy), pg.FULLSCREEN) #fullscreen
-
 
 
 spause = True
@@ -929,8 +928,10 @@ def drawinfobox():
 	global textl7
 	if (spause == True):#
 		tit = "Game Paused"
+		titc = (200, 200, 255)
 		if (mission == "passed"):
 			tit = "Level Passed"
+			titc = (50, 255, 50)
 			textl3 = "Press R to continue."
 			textl4 = ""
 			textl5 = ""
@@ -938,6 +939,7 @@ def drawinfobox():
 			textl7 = ""
 		if (mission == "failed"):
 			tit = "Level Failed"
+			titc = (255, 0, 0)
 			textl3 = "Press R to try again."
 			textl4 = ""
 			textl5 = ""
@@ -948,7 +950,7 @@ def drawinfobox():
 		font2 = pg.font.SysFont("Arial", 16) # draw aircrafts
 		font3 = pg.font.SysFont("Arial", 18) # draw aircrafts
 		
-		pauset = font1.render(tit, 1, (200, 200, 255))
+		pauset = font1.render(tit, 1, titc)
 		screen.blit(pauset, (10, 50))
 		
 		desc = font2.render(textl3, 1, (220, 220, 255))
