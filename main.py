@@ -167,6 +167,7 @@ pointsdir = cfg.get("map", "pdir").split(",")
 pointsdis = cfg.get("map", "pdis").split(",")
 pointsalt = cfg.get("map", "palt").split(",")
 
+
 drawprogress("Loading data from level configuration...Maps", 65)
 print "Loading maps and images..."
 maps = str(cfg.get("game", "map")).split(",")
@@ -232,6 +233,8 @@ rcircler = 125
 rcircler2 = 125
 rcup = True
 rcup2 = True
+
+cscroll = 15
 
 def main():
 	global nplanes
@@ -408,6 +411,7 @@ def main():
 		drawconsole()
 		pg.display.update()
 		clock.tick(int(tact))
+		scrollconsole()
 	
 def resize():
 	#scale points to resolution
@@ -1002,25 +1006,25 @@ def dologpoints():
 def drawconsole():
 	con = pg.font.SysFont("Courier New", 14) 
 	cl1 = con.render(cline1, 1, (255, 255, 255))
-	screen.blit(cl1, (10, sh - 50))		
+	screen.blit(cl1, (10, sh - 50 + cscroll))		
 		
 	cl2 = con.render(cline2, 1, (220, 220, 220))
-	screen.blit(cl2, (10, sh - 65))		
+	screen.blit(cl2, (10, sh - 65 + cscroll))		
 	
 	cl3 = con.render(cline3, 1, (190, 190, 190))
-	screen.blit(cl3, (10, sh - 80))		
+	screen.blit(cl3, (10, sh - 80 + cscroll))		
 		
 	cl4 = con.render(cline4, 1, (160, 160, 160))
-	screen.blit(cl4, (10, sh - 95))		
+	screen.blit(cl4, (10, sh - 95 + cscroll))		
 	
 	cl5 = con.render(cline5, 1, (130, 130, 130))
-	screen.blit(cl5, (10, sh - 110))		
+	screen.blit(cl5, (10, sh - 110 + cscroll))		
 	
 	cl6 = con.render(cline6, 1, (100, 100, 100))
-	screen.blit(cl6, (10, sh - 125))
+	screen.blit(cl6, (10, sh - 125 + cscroll))
 	
 	cl7 = con.render(cline7, 1, (70, 70, 70))
-	screen.blit(cl7, (10, sh - 140))
+	screen.blit(cl7, (10, sh - 140 + cscroll))
 		
 def log(ltext):
 	global cline1
@@ -1030,6 +1034,7 @@ def log(ltext):
 	global cline5
 	global cline6
 	global cline7
+	global cscroll
 	cline7 = cline6
 	cline6 = cline5
 	cline5 = cline4
@@ -1041,6 +1046,7 @@ def log(ltext):
 	#cline1 = str("[" + str(elt) + "] " + ltext)
 	cline1 = str(ltext)
 	print str(str(elt2) + ": " + ltext)
+	cscroll = 15
 		
 def adjust():
 	if (len(falt) != len(faltf)):#wenn flugezeug durch levelscript hinzugefuegt, ergaenze werte um fehler zu verhindern
@@ -1056,6 +1062,8 @@ def adjust():
 		if (float(fspeed[i]) < float(fspeedf[i])): fspeed[i] = float(fspeed[i]) + 0.015
 		if (float(fspeed[i]) > float(fspeedf[i])): fspeed[i] = float(fspeed[i]) - 0.015
 		
-
-
+def scrollconsole():
+	global cscroll
+	if (cscroll > 0): cscroll = cscroll - 4
+	
 if __name__ == '__main__': main()
