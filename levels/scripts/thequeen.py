@@ -19,7 +19,7 @@ class mission:
 			toreturn = "yes"
 		#if ((int(planes_landed) == 1) and (fstates[2] != "dead")):
 		#	toreturn = "no"
-		elif (int(planes_lost + planes_dead) > 0):
+		elif (int(planes_lost + planes_dead) > 1):
 			toreturn = "no"
 			
 		return toreturn

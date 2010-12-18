@@ -477,13 +477,13 @@ def drawfixies():
 	#things that are not displayed at the end
 	if (mission == ""):		
 	#speed label
-		sfont = pg.font.SysFont("Arial", 14)
+		sfont = pg.font.SysFont("Arial Black", 13)
 		
-		if (int(speed) == int(nspeed)): speedlabel = sfont.render("          Speed normal", 1, (0, 0, 255))
+		if (int(speed) == int(nspeed)): speedlabel = sfont.render("             Speed normal", 1, (0, 0, 255))
 		if (int(speed) > int(nspeed)): speedlabel = sfont.render("Speed increased (+" + str(speed - nspeed) + ")", 1, (255, 20, 20))
 		#if (int(speed) < int(nspeed)): speedlabel = sfont.render("SPEED DECREASED (" + str(speed - nspeed) + ")", 1, (255, 50, 20))
 		
-		screen.blit(speedlabel, (sw - 160, sh - 17))
+		screen.blit(speedlabel, (sw - 170, sh - 21))
 		
 		
 	#elapsed time
