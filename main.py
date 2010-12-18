@@ -554,7 +554,9 @@ def createplanes(n):
 			fheadings[i2] = int(dirs[i2])
 			ftags[i2] = tag[i2]
 			fspeed[i2] = spee[i2]
+			fspeedf[i2] = spee[i2]
 			falt[i2] = alt[i2]
+			faltf[i2] = alt[i2]
 	
 			
 		
