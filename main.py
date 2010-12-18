@@ -41,7 +41,7 @@ def drawprogress(ltext, progressi):
 	
 	con = pg.font.SysFont("Arial Black", 20)
 	
-	pbc = TextProgress(con, "===============================================", (0,0,255), (255,255,255))
+	pbc = TextProgress(con, "==========================", (0,0,255), (255,255,255))
 	pb = pbc.render(progressi)
 	screen.blit(pb, (10,30))
 	pg.display.update()
