@@ -27,8 +27,8 @@ class mission:
 		cd = CollDetec()
 			
 		if (cd.getdistance(fxs[0], fys[0], fxs[1], fys[1]) < 80):
-			if (int(falt[1]) > int(falt[0])): falt[0] = int(falt[0]) + 5
-			if (int(falt[1]) < int(falt[0])): falt[0] = int(falt[0]) - 5
+			if (int(falt[1]) > int(falt[0])): falt[0] = int(falt[0]) + 7
+			if (int(falt[1]) < int(falt[0])): falt[0] = int(falt[0]) - 7
 			
 		
 		if (cd.getdistance(fxs[0], fys[0], fxs[1], fys[1]) < 70):
