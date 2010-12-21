@@ -39,6 +39,9 @@ levdis = "tutorial"
 #lastlevel = "tutorial"
 fcount = 1
 levels = list()
+
+l_level_move = 10
+
 for i in range(100):
 	levels.append("tutorial")
 
@@ -51,6 +54,7 @@ def main():
 	global sellevel
 	global levdis
 	global fcount
+	global l_level_move
 	
 	pg.init()
 	ocoord = 10
@@ -95,14 +99,11 @@ def main():
 			#raise SystemExit
 			#pg.mixer.music.play()
 		elif keyinput[pg.K_RIGHT]:
-			cfg = ConfigParser.ConfigParser()
-			cfg.read(os.path.join("levels/" + sellevel + ".cfg"))
-			newlevel = str(cfg.get("level","unlocks"))
-			levdis = cfg.get("level", "unlocks")
-			sellevel = newlevel
 			fcount = fcount + 1
 			levels[fcount] = sellevel
 			time.sleep(0.2)
+			#animation
+			l_level_move = 9
 		elif keyinput[pg.K_LEFT]:
 			#levdis = "tutorial"
 			#sellevel = "tutorial"
@@ -117,6 +118,7 @@ def main():
 		screen.blit(background, backgroundRect)
 		if (mode == "mission"): update(ocoord, menuco)
 		#pg.display.flip()
+		llevelmove()
 		pg.display.update()
 		clock.tick(30)
 		
@@ -136,7 +138,7 @@ def update(movetext, menuco):
 	
 	myfont = pg.font.SysFont("Arial Black", 40)
 	menu = myfont.render(cfg.get("level","name"), 1, (0,0,255))
-	screen.blit(menu, (10, 130))
+	screen.blit(menu, (l_level_move, 130))
 	
 	myfont = pg.font.SysFont("Arial", 12)
 	il1 = myfont.render(cfg.get("level","description"), 1, (10,10,255))
@@ -185,8 +187,19 @@ def playmusic(soundfile):
     pg.mixer.music.play()
     #while pg.mixer.music.get_busy():
     #    clock.tick(30)
-
-		
+    
+def llevelmove():
+	global sellevel
+	global l_level_move
+	if (l_level_move < 10 and not l_level_move < -300): l_level_move = l_level_move - 30
+	if (l_level_move < -300):
+		l_level_move = 500	
+		cfg = ConfigParser.ConfigParser()
+		cfg.read(os.path.join("levels/" + sellevel + ".cfg"))
+		newlevel = str(cfg.get("level","unlocks"))
+		levdis = cfg.get("level", "unlocks")
+		sellevel = newlevel
+	if (l_level_move > 40): l_level_move = l_level_move - 30
 
 
 if __name__ == '__main__': main()
