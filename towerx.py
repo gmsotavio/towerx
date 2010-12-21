@@ -41,6 +41,7 @@ fcount = 1
 levels = list()
 
 l_level_move = 10
+r_level_move = 10
 
 for i in range(100):
 	levels.append("tutorial")
@@ -55,7 +56,7 @@ def main():
 	global levdis
 	global fcount
 	global l_level_move
-	
+	global r_level_move
 	pg.init()
 	ocoord = 10
 	menuco = 430
@@ -107,11 +108,8 @@ def main():
 		elif keyinput[pg.K_LEFT]:
 			#levdis = "tutorial"
 			#sellevel = "tutorial"
-			fcount = fcount - 1
-			levdis = levels[fcount]
-			sellevel = levels[fcount]
 			time.sleep(0.2)
-		
+			r_level_move = 11
 
 		
 		screen.fill(white)
@@ -119,6 +117,7 @@ def main():
 		if (mode == "mission"): update(ocoord, menuco)
 		#pg.display.flip()
 		llevelmove()
+		rlevelmove()
 		pg.display.update()
 		clock.tick(30)
 		
@@ -138,7 +137,7 @@ def update(movetext, menuco):
 	
 	myfont = pg.font.SysFont("Arial Black", 40)
 	menu = myfont.render(cfg.get("level","name"), 1, (0,0,255))
-	screen.blit(menu, (l_level_move, 130))
+	screen.blit(menu, (l_level_move + r_level_move, 130))
 	
 	myfont = pg.font.SysFont("Arial", 12)
 	il1 = myfont.render(cfg.get("level","description"), 1, (10,10,255))
@@ -200,6 +199,20 @@ def llevelmove():
 		levdis = cfg.get("level", "unlocks")
 		sellevel = newlevel
 	if (l_level_move > 40): l_level_move = l_level_move - 30
-
+	#if (l_level_move > 20 and l_level_move > 10): l_level_move = 10
+	
+def rlevelmove():
+	global sellevel
+	global r_level_move
+	global levdis
+	global fcount
+	if (r_level_move > 10 and not r_level_move > 500): r_level_move = r_level_move + 30
+	if (r_level_move > 500):
+		r_level_move = -300	
+		fcount = fcount - 1
+		levdis = levels[fcount]
+		sellevel = levels[fcount]
+	if (r_level_move < -20): r_level_move = r_level_move + 30
+	#if (r_level_move < -20 and r_level_move < 9): r_level_move = 10
 
 if __name__ == '__main__': main()
