@@ -240,7 +240,7 @@ cscroll = 15 #console scroll anim
 
 #level intro anim
 l_intro_color = 255
-l_intro_wait = 25
+l_intro_wait = 40
 
 def main():
 	global nplanes
@@ -464,52 +464,52 @@ def checkalarm():
 	
 	
 def drawfixies():
-	
-	#passed / failes screen
-	if (mission == "passed"):
-		lab = pg.image.load(os.path.join("images/passed.png"))
-		labscaled = pg.transform.scale(lab, (sw, sh))
-		screen.blit(labscaled, (0,0))
-	if (mission == "failed"):
-		lab = pg.image.load(os.path.join("images/failed.png"))
-		labscaled = pg.transform.scale(lab, (sw, sh))
-		screen.blit(labscaled, (0,0))
-		#scale map to resolution
-	
-	
-	
-	#lbottom bar
-	screen.blit(bottomimg, (0, (resy - 20)))
-	screen.blit(topimg, (0, 0))
-	#things that are not displayed at the end
-	if (mission == ""):		
-	#version label
-		sfont = pg.font.SysFont("Arial Black", 13)
-		
-		if (int(speed) == int(nspeed)): versionlabel = sfont.render(version, 1, (180, 180, 180))
-		#if (int(speed) > int(nspeed)): speedlabel = sfont.render("Speed increased (+" + str(speed - nspeed) + ")", 1, (255, 20, 20))
-		#if (int(speed) < int(nspeed)): speedlabel = sfont.render("SPEED DECREASED (" + str(speed - nspeed) + ")", 1, (255, 50, 20))
-		
-		screen.blit(versionlabel, (sw - 40, sh - 21))
+	if (int(l_intro_wait) < 0): #if intro is over
+		#passed / failes screen
+		if (mission == "passed"):
+			lab = pg.image.load(os.path.join("images/passed.png"))
+			labscaled = pg.transform.scale(lab, (sw, sh))
+			screen.blit(labscaled, (0,0))
+		if (mission == "failed"):
+			lab = pg.image.load(os.path.join("images/failed.png"))
+			labscaled = pg.transform.scale(lab, (sw, sh))
+			screen.blit(labscaled, (0,0))
+			#scale map to resolution
 		
 		
-	#elapsed time
-	sfont = pg.font.SysFont("Arial", 14)
-	elt = int((time.time() - starttime))
-	timelabel = sfont.render("Elapsed time: " + str(elt) + "s", 1, (255, 255, 255))
-	screen.blit(timelabel, (10, sh - 17))
-	
-	
-	myfont1 = pg.font.SysFont("Arial", 20) 
-	myfont2 = pg.font.SysFont("Arial", 16) 
-	
-	infolabel = myfont1.render(textl1, 1, (255, 255, 255))
-	screen.blit(infolabel, (10, 5))
-	
-	#line 2
-	textl2 = "lost: " + str(planes_lost) + " // failed: " + str(planes_dead) + " // completed: " +  str(planes_landed) + " // Ground at " + cfg.get("map", "ground") + "ft"
-	infolabel2 = myfont2.render(textl2, 1, (255, 255, 255))
-	screen.blit(infolabel2, (10, 25))
+		
+		#lbottom bar
+		screen.blit(bottomimg, (0, (resy - 20)))
+		screen.blit(topimg, (0, 0))
+		#things that are not displayed at the end
+		if (mission == ""):		
+		#version label
+			sfont = pg.font.SysFont("Arial Black", 13)
+			
+			if (int(speed) == int(nspeed)): versionlabel = sfont.render(version, 1, (180, 180, 180))
+			#if (int(speed) > int(nspeed)): speedlabel = sfont.render("Speed increased (+" + str(speed - nspeed) + ")", 1, (255, 20, 20))
+			#if (int(speed) < int(nspeed)): speedlabel = sfont.render("SPEED DECREASED (" + str(speed - nspeed) + ")", 1, (255, 50, 20))
+			
+			screen.blit(versionlabel, (sw - 40, sh - 21))
+			
+			
+		#elapsed time
+		sfont = pg.font.SysFont("Arial", 14)
+		elt = int((time.time() - starttime))
+		timelabel = sfont.render("Elapsed time: " + str(elt) + "s", 1, (255, 255, 255))
+		screen.blit(timelabel, (10, sh - 17))
+		
+		
+		myfont1 = pg.font.SysFont("Arial", 20) 
+		myfont2 = pg.font.SysFont("Arial", 16) 
+		
+		infolabel = myfont1.render(textl1, 1, (255, 255, 255))
+		screen.blit(infolabel, (10, 5))
+		
+		#line 2
+		textl2 = "lost: " + str(planes_lost) + " // failed: " + str(planes_dead) + " // completed: " +  str(planes_landed) + " // Ground at " + cfg.get("map", "ground") + "ft"
+		infolabel2 = myfont2.render(textl2, 1, (255, 255, 255))
+		screen.blit(infolabel2, (10, 25))
 
 		
 
@@ -941,6 +941,7 @@ def drawinfobox():
 	global textl7
 	if (spause == True):#
 		tit = "Game Paused"
+		if (int(l_intro_wait) > 0): tit = "Press B to start!"#if intro is NOT over
 		titc = (200, 200, 255)
 		if (mission == "passed"):
 			tit = "Level Passed"
@@ -1013,27 +1014,28 @@ def dologpoints():
 			screen.blit(drawer, (int(logsx3[i3]), int(logsy3[i3])))
 
 def drawconsole():
-	con = pg.font.SysFont("Courier New", 14) 
-	cl1 = con.render(cline1, 1, (255, 255, 255))
-	screen.blit(cl1, (10, sh - 50 + cscroll))		
+	if (int(l_intro_wait) < 0):
+		con = pg.font.SysFont("Courier New", 14) 
+		cl1 = con.render(cline1, 1, (255, 255, 255))
+		screen.blit(cl1, (10, sh - 50 + cscroll))		
+			
+		cl2 = con.render(cline2, 1, (220, 220, 220))
+		screen.blit(cl2, (10, sh - 65 + cscroll))		
 		
-	cl2 = con.render(cline2, 1, (220, 220, 220))
-	screen.blit(cl2, (10, sh - 65 + cscroll))		
-	
-	cl3 = con.render(cline3, 1, (190, 190, 190))
-	screen.blit(cl3, (10, sh - 80 + cscroll))		
+		cl3 = con.render(cline3, 1, (190, 190, 190))
+		screen.blit(cl3, (10, sh - 80 + cscroll))		
+			
+		cl4 = con.render(cline4, 1, (160, 160, 160))
+		screen.blit(cl4, (10, sh - 95 + cscroll))		
 		
-	cl4 = con.render(cline4, 1, (160, 160, 160))
-	screen.blit(cl4, (10, sh - 95 + cscroll))		
-	
-	cl5 = con.render(cline5, 1, (130, 130, 130))
-	screen.blit(cl5, (10, sh - 110 + cscroll))		
-	
-	cl6 = con.render(cline6, 1, (100, 100, 100))
-	screen.blit(cl6, (10, sh - 125 + cscroll))
-	
-	cl7 = con.render(cline7, 1, (70, 70, 70))
-	screen.blit(cl7, (10, sh - 140 + cscroll))
+		cl5 = con.render(cline5, 1, (130, 130, 130))
+		screen.blit(cl5, (10, sh - 110 + cscroll))		
+		
+		cl6 = con.render(cline6, 1, (100, 100, 100))
+		screen.blit(cl6, (10, sh - 125 + cscroll))
+		
+		cl7 = con.render(cline7, 1, (70, 70, 70))
+		screen.blit(cl7, (10, sh - 140 + cscroll))
 		
 def log(ltext):
 	global cline1
@@ -1078,16 +1080,18 @@ def scrollconsole():
 def drawintro():
 	global l_intro_color
 	global l_intro_wait
+	global spause
 	
-	l_intro_wait = l_intro_wait - 1
-	l_intro_color = l_intro_color -10
-	print "hallO", l_intro_wait
+	if (spause == False): 
+		l_intro_wait = l_intro_wait - 2
+		l_intro_color = l_intro_color -10
 	if (int(l_intro_wait) > 0):
-		print "yes"
 		#draw intro text
 		bigfont = pg.font.SysFont("Arial Black", 60) 
 		bigtext = bigfont.render(textl1, 1, (l_intro_color, l_intro_color, l_intro_color))
-		screen.blit(bigtext, (20, (sh / 2)))
+		screen.blit(bigtext, (20, (sh - 100)))
+	#if (int(l_intro_wait) == 0):
+	#	spause = False
 	
 		
 	
