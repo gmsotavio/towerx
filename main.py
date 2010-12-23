@@ -236,7 +236,11 @@ rcircler2 = 125
 rcup = True
 rcup2 = True
 
-cscroll = 15
+cscroll = 15 #console scroll anim
+
+#level intro anim
+l_intro_color = 255
+l_intro_wait = 25
 
 def main():
 	global nplanes
@@ -411,6 +415,7 @@ def main():
 		drawfixies()
 		drawinfobox()
 		drawconsole()
+		drawintro()
 		pg.display.update()
 		clock.tick(int(tact))
 		scrollconsole()
@@ -1069,5 +1074,24 @@ def adjust():
 def scrollconsole():
 	global cscroll
 	if (cscroll > 0): cscroll = cscroll - 4
+	
+def drawintro():
+	global l_intro_color
+	global l_intro_wait
+	
+	l_intro_wait = l_intro_wait - 1
+	l_intro_color = l_intro_color -10
+	print "hallO", l_intro_wait
+	if (int(l_intro_wait) > 0):
+		print "yes"
+		#draw intro text
+		bigfont = pg.font.SysFont("Arial Black", 60) 
+		bigtext = bigfont.render(textl1, 1, (l_intro_color, l_intro_color, l_intro_color))
+		screen.blit(bigtext, (20, (sh / 2)))
+	
+		
+	
+	
+	
 	
 if __name__ == '__main__': main()
