@@ -199,6 +199,7 @@ topimg = topbarscaled
 
 #passedimgy = 0
 print "Loading sound..."
+psound = True
 drawprogress("Loading Sound...", 80)
 #sound
 explosion = pg.mixer.Sound(os.path.join("sound/explosion.wav"))
@@ -252,6 +253,7 @@ def main():
 	global speed
 	global alarm
 	global faltf
+	global psound
 	
 	drawprogress("Creating planes...", 95)
 	#pg.init()
@@ -365,8 +367,9 @@ def main():
 			elif keyinput[pg.K_F11]:
 				speed = speed - 0.5
 				if (int(speed) < int(nspeed)): speed = nspeed
-				
-
+			elif keyinput[pg.K_n]: #sound option
+				if (psound == True): psound = False
+				elif (psound == False): psound = True
 												
 		if keyinput[pg.K_r]:
 			restart_program()
@@ -419,6 +422,7 @@ def main():
 		pg.display.update()
 		clock.tick(int(tact))
 		scrollconsole()
+		soundcontrol()
 	
 def resize():
 	#scale points to resolution
@@ -1094,7 +1098,9 @@ def drawintro():
 	#	spause = False
 	
 		
-	
+def soundcontrol():
+	if (psound == False):
+		print "not implemented"
 	
 	
 	
