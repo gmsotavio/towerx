@@ -830,7 +830,7 @@ def checkmission():
 	global fnearest
 	
 	#FIXME: import command does not run in windows
-	lev = __import__(os.path.join(str("levels/" + cfg.get("mission","script"))))
+	lev = __import__(os.path.join("levels", cfg.get("mission","script")))
 	miss = lev.mission()
 	
 	#update variables

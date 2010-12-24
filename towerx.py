@@ -100,8 +100,6 @@ def main():
 			#raise SystemExit
 			#pg.mixer.music.play()
 		elif keyinput[pg.K_RIGHT]:
-			fcount = fcount + 1
-			levels[fcount] = sellevel
 			time.sleep(0.2)
 			#animation
 			l_level_move = 9
@@ -137,7 +135,7 @@ def update(movetext, menuco):
 	
 	myfont = pg.font.SysFont("Arial Black", 40)
 	menu = myfont.render(cfg.get("level","name"), 1, (0,0,255))
-	screen.blit(menu, (l_level_move + r_level_move, 130))
+	screen.blit(menu, (l_level_move + r_level_move - 10, 130))
 	
 	myfont = pg.font.SysFont("Arial", 12)
 	il1 = myfont.render(cfg.get("level","description"), 1, (10,10,255))
@@ -190,6 +188,8 @@ def playmusic(soundfile):
 def llevelmove():
 	global sellevel
 	global l_level_move
+	global levels
+	global fcount
 	if (l_level_move < 10 and not l_level_move < -300): l_level_move = l_level_move - 30
 	if (l_level_move < -300):
 		l_level_move = 500	
@@ -198,6 +198,9 @@ def llevelmove():
 		newlevel = str(cfg.get("level","unlocks"))
 		levdis = cfg.get("level", "unlocks")
 		sellevel = newlevel
+		fcount = fcount + 1
+		levels[fcount] = sellevel
+		#l_level_move = 10
 	if (l_level_move > 40): l_level_move = l_level_move - 30
 	#if (l_level_move > 20 and l_level_move > 10): l_level_move = 10
 	
@@ -212,6 +215,7 @@ def rlevelmove():
 		fcount = fcount - 1
 		levdis = levels[fcount]
 		sellevel = levels[fcount]
+		#r_level_move = 10
 	if (r_level_move < -20): r_level_move = r_level_move + 30
 	#if (r_level_move < -20 and r_level_move < 9): r_level_move = 10
 
