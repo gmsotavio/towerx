@@ -368,8 +368,14 @@ def main():
 				speed = speed - 0.5
 				if (int(speed) < int(nspeed)): speed = nspeed
 			elif keyinput[pg.K_n]: #sound option
-				if (psound == True): psound = False
-				elif (psound == False): psound = True
+				if (psound == True):
+					psound = False
+					soundoff()
+					log("Sound off")
+				elif (psound == False):
+					psound = True
+					soundon()
+					log("Sound on")
 												
 		if keyinput[pg.K_r]:
 			restart_program()
@@ -422,7 +428,6 @@ def main():
 		pg.display.update()
 		clock.tick(int(tact))
 		scrollconsole()
-		soundcontrol()
 	
 def resize():
 	#scale points to resolution
@@ -498,11 +503,16 @@ def drawfixies():
 			
 			
 		#elapsed time
-		sfont = pg.font.SysFont("Arial", 14)
-		elt = int((time.time() - starttime))
-		timelabel = sfont.render("Elapsed time: " + str(elt) + "s", 1, (255, 255, 255))
-		screen.blit(timelabel, (10, sh - 17))
+		#sfont = pg.font.SysFont("Arial", 14)
+		#elt = int((time.time() - starttime))
+		#timelabel = sfont.render("Elapsed time: " + str(elt) + "s", 1, (255, 255, 255))
+		#screen.blit(timelabel, (10, sh - 17))
 		
+		#sound label
+		sfont = pg.font.SysFont("Arial", 14)
+		if (psound == True): timelabel = sfont.render("Sound: on", 1, (255, 255, 255))
+		if (psound == False): timelabel = sfont.render("Sound: off", 1, (255, 255, 255))
+		screen.blit(timelabel, (10, sh - 17))
 		
 		myfont1 = pg.font.SysFont("Arial", 20) 
 		myfont2 = pg.font.SysFont("Arial", 16) 
@@ -1098,10 +1108,46 @@ def drawintro():
 	#	spause = False
 	
 		
-def soundcontrol():
-	if (psound == False):
-		print "not implemented"
+def soundoff():
+	global explosion
+	global lost
+	global failed
+	global passed
+	global land
+	global start
+	global start2
 	
+	#load silence in all sound variables
+	explosion = pg.mixer.Sound(os.path.join("sound/silence.wav"))
+	lost = pg.mixer.Sound(os.path.join("sound/silence.wav"))
+	failed = pg.mixer.Sound(os.path.join("sound/silence.wav"))
+	passed = pg.mixer.Sound(os.path.join("sound/silence.wav"))
+	land = pg.mixer.Sound(os.path.join("sound/silence.wav"))
+	start = pg.mixer.Sound(os.path.join("sound/silence.wav"))
+	start2 = pg.mixer.Sound(os.path.join("sound/silence.wav"))
+	pg.mixer.music.load(os.path.join("sound/silence.wav"))
 	
+	time.sleep(0.1)
+
+def soundon():
+	global explosion
+	global lost
+	global failed
+	global passed
+	global land
+	global start
+	global start2
+	
+	#reload all sound
+	explosion = pg.mixer.Sound(os.path.join("sound/explosion.wav"))
+	lost = pg.mixer.Sound(os.path.join("sound/lost.wav"))
+	failed = pg.mixer.Sound(os.path.join("sound/failed.wav"))
+	passed = pg.mixer.Sound(os.path.join("sound/passed.wav"))
+	land = pg.mixer.Sound(os.path.join("sound/land.wav"))
+	start = pg.mixer.Sound(os.path.join("sound/start.wav"))
+	start2 = pg.mixer.Sound(os.path.join("sound/start2.wav"))
+	pg.mixer.music.load(os.path.join("sound/alert.wav"))
+	
+	time.sleep(0.1)
 	
 if __name__ == '__main__': main()
