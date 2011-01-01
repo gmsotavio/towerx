@@ -7,12 +7,16 @@ python 2.x (not 3.x), pygame
 CONFIGURATION
 Settings are saved in towerx.conf.
 
-HOW TO RUN
+GET STARTED
 To run the game start towerx.py with python.
 CL: python towerx.py
 
 To run a single level run
 CL: python main.py <level>
+
+
+KEYS
+are listed in the "keys" file
 
 LEVELS:
 Currently there are the following levels:
@@ -31,7 +35,7 @@ London-Stage:
 Island-Stage:
 	island
 	deadengines
-	vulcanicash
+	volcanicash
 
 KNOWN PROBLEMS (Help to fix them):
 * In Windows main.py only imports modules (level modules) that are in the same directory (not in the level/scripts subdirectory)
