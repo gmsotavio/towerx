@@ -11,7 +11,7 @@ This program is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
-
+ 
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>
 """
@@ -243,6 +243,8 @@ cscroll = 15 #console scroll anim
 l_intro_color = 255
 l_intro_wait = 40
 
+score = 0 #score variable
+
 def main():
 	global nplanes
 	global sel
@@ -428,6 +430,7 @@ def main():
 		pg.display.update()
 		clock.tick(int(tact))
 		scrollconsole()
+		calcscore()
 	
 def resize():
 	#scale points to resolution
@@ -513,6 +516,11 @@ def drawfixies():
 		if (psound == True): timelabel = sfont.render("Sound: on", 1, (255, 255, 255))
 		if (psound == False): timelabel = sfont.render("Sound: off", 1, (255, 255, 255))
 		screen.blit(timelabel, (10, sh - 17))
+		
+		#score label
+		sfont = pg.font.SysFont("Arial", 14)
+		scorelabel = sfont.render("Score: " + str(score), 1, (255, 255, 255))
+		screen.blit(scorelabel, ((sw / 2) - 20, sh - 17))
 		
 		myfont1 = pg.font.SysFont("Arial", 20) 
 		myfont2 = pg.font.SysFont("Arial", 16) 
@@ -1118,6 +1126,7 @@ def soundoff():
 	global start2
 	
 	#load silence in all sound variables
+	#FIXME this code is a mess
 	explosion = pg.mixer.Sound(os.path.join("sound/silence.wav"))
 	lost = pg.mixer.Sound(os.path.join("sound/silence.wav"))
 	failed = pg.mixer.Sound(os.path.join("sound/silence.wav"))
@@ -1139,6 +1148,7 @@ def soundon():
 	global start2
 	
 	#reload all sound
+	#FIXME this code is a mess
 	explosion = pg.mixer.Sound(os.path.join("sound/explosion.wav"))
 	lost = pg.mixer.Sound(os.path.join("sound/lost.wav"))
 	failed = pg.mixer.Sound(os.path.join("sound/failed.wav"))
@@ -1149,5 +1159,6 @@ def soundon():
 	pg.mixer.music.load(os.path.join("sound/alert.wav"))
 	
 	time.sleep(0.1)
+	
 	
 if __name__ == '__main__': main()
