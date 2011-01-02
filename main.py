@@ -30,6 +30,7 @@ import time
 import imp
 import shutil
 from progress import TextProgress
+from score import score as scoremod
 
 def drawprogress(ltext, progressi):
 	screen.fill(black)
@@ -430,7 +431,7 @@ def main():
 		pg.display.update()
 		clock.tick(int(tact))
 		scrollconsole()
-		calcscore()
+		doscore()
 	
 def resize():
 	#scale points to resolution
@@ -519,7 +520,7 @@ def drawfixies():
 		
 		#score label
 		sfont = pg.font.SysFont("Arial", 14)
-		scorelabel = sfont.render("Score: " + str(score), 1, (255, 255, 255))
+		scorelabel = sfont.render("Score: " + str(int(score)), 1, (255, 255, 255))
 		screen.blit(scorelabel, ((sw / 2) - 20, sh - 17))
 		
 		myfont1 = pg.font.SysFont("Arial", 20) 
@@ -1159,6 +1160,17 @@ def soundon():
 	pg.mixer.music.load(os.path.join("sound/alert.wav"))
 	
 	time.sleep(0.1)
+	
+def doscore():
+	global score
+	calcer = scoremod()
+	calcer.done = planes_landed
+	calcer.failed = planes_dead + planes_lost
+	calcer.ptime = stime
+	calced_score = calcer.calc()
+	print calced_score
+	score = calced_score
+	
 	
 	
 if __name__ == '__main__': main()
