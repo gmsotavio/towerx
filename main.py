@@ -209,7 +209,6 @@ lost = pg.mixer.Sound(os.path.join("sound/lost.wav"))
 failed = pg.mixer.Sound(os.path.join("sound/failed.wav"))
 passed = pg.mixer.Sound(os.path.join("sound/passed.wav"))
 land = pg.mixer.Sound(os.path.join("sound/land.wav"))
-start = pg.mixer.Sound(os.path.join("sound/start.wav"))
 start2 = pg.mixer.Sound(os.path.join("sound/start2.wav"))
 pg.mixer.music.load(os.path.join("sound/alert.wav"))
 
@@ -1165,7 +1164,6 @@ def soundon():
 	failed = pg.mixer.Sound(os.path.join("sound/failed.wav"))
 	passed = pg.mixer.Sound(os.path.join("sound/passed.wav"))
 	land = pg.mixer.Sound(os.path.join("sound/land.wav"))
-	start = pg.mixer.Sound(os.path.join("sound/start.wav"))
 	start2 = pg.mixer.Sound(os.path.join("sound/start2.wav"))
 	pg.mixer.music.load(os.path.join("sound/alert.wav"))
 	
