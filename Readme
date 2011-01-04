@@ -36,6 +36,8 @@ Island-Stage:
 	island
 	deadengines
 	volcanicash
+Montreal-Stage:
+	montreal
 
 KNOWN PROBLEMS (Help to fix them):
 * In Windows main.py only imports modules (level modules) that are in the same directory (not in the level/scripts subdirectory) -> FATAL
