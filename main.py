@@ -31,6 +31,7 @@ import imp
 import shutil
 from progress import TextProgress
 from score import score as scoremod
+import urllib
 
 def drawprogress(ltext, progressi):
 	screen.fill(black)
@@ -213,6 +214,12 @@ start2 = pg.mixer.Sound(os.path.join("sound/start2.wav"))
 pg.mixer.music.load(os.path.join("sound/alert.wav"))
 
 print "Loading time management..."
+
+def counter():
+	urllib.urlopen("http://julianibus.kilu.de/towerx/count.php?text=" + level)
+	
+counter()
+
 drawprogress("Loading time...", 90)
 msoundp = 0
 alarm = 0
@@ -245,6 +252,7 @@ l_intro_color = 255
 l_intro_wait = 40
 
 score = 0 #score variable
+
 
 def main():
 	global nplanes
@@ -1100,6 +1108,8 @@ def scrollconsole():
 	global cscroll
 	if (cscroll > 0): cscroll = cscroll - 4
 	
+
+	
 def drawintro():
 	global l_intro_color
 	global l_intro_wait
@@ -1168,8 +1178,9 @@ def doscore():
 	calcer.failed = planes_dead + planes_lost
 	calcer.ptime = stime
 	calced_score = calcer.calc()
-	print calced_score
 	score = calced_score
+	
+
 	
 	
 	

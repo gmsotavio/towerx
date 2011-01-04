@@ -21,6 +21,8 @@ import pygame as pg
 import os 
 import ConfigParser
 import time
+screen = pg.display.set_mode((100, 100))
+pg.display.set_caption('Towerx')
 
 cfgg = ConfigParser.ConfigParser()
 cfgg.read(os.path.join("towerx.conf"))

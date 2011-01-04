@@ -29,7 +29,7 @@ class score():
 		
 		self.doit = True
 		self.points_done = 100
-		self.points_failed = -50
+		self.points_failed = 150
 		self.second_point = 0.1
 		self.gold_time = 300
 
@@ -37,7 +37,7 @@ class score():
  
 	def calc(self):
 		if (self.doit == True):	
-			score = int(self.done) * self.points_done
+			score = int(self.done) * self.points_done - int(self.failed) * self.points_failed
 			timebonus = 300 - (self.ptime * self.second_point)
 			score = score + timebonus
 			return score
