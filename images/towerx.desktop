@@ -1,9 +1,0 @@
-[Desktop Entry]
-Name=Towerx
-Comment=Air Traffic Control Game
-Exec=towerx
-Icon=towerx
-Terminal=false
-Type=Application
-Categories=GNOME;Game;
-StartupNotify=false

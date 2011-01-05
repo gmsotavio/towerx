@@ -215,7 +215,10 @@ pg.mixer.music.load(os.path.join("sound/alert.wav"))
 print "Loading time management..."
 
 def counter():
-	urllib.urlopen("http://julianibus.kilu.de/towerx/count.php?text=" + version + ": " + level)
+	try:
+		urllib.urlopen("http://julianibus.kilu.de/towerx/count.php?text=" + version + ": " + level)
+	except: 
+		whatever = 0
 	
 counter()
 
