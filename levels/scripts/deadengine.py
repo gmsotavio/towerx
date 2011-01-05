@@ -18,7 +18,7 @@ class mission:
 		return toreturn
 		
 	def doupdate(self, fnumbers, fxs, fys, fstates, falt, ftags, fheadings, fspeed, fan, fselected, fnearest, planes_dead, planes_lost, planes_landed, stime):
-		falt[0] = falt[0] - 5.1
+		falt[0] = float(falt[0]) - 5.1
 		
 		return fnumbers, fxs, fys, fstates, falt, ftags, fheadings, fspeed, fan, fselected, fnearest, planes_dead, planes_lost, planes_landed, stime
 		
