@@ -40,7 +40,7 @@ Montreal-Stage:
 	montreal
 
 KNOWN PROBLEMS (Help to fix them):
-* In Windows main.py only imports modules (level modules) that are in the same directory (not in the level/scripts subdirectory) -> FATAL
+* In Windows main.py only imports modules (level modules) that are in the same directory (not in the level/scripts subdirectory) -> FATAL ERROR
 ======================================================
 Licence: GPL Version 3 (gpl.txt)
 (C) 2010 Julian Wienand
