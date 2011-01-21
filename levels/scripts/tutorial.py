@@ -10,9 +10,9 @@ class mission:
 	
 	def ispassed(self, fnumbers, fxs, fys, fstates, falt, ftags, fheadings, fspeed, fan, fselected, fnearest, planes_dead, planes_lost, planes_landed, stime):
 		toreturn = "n"
-		if (planes_landed >= 2):
+		if (planes_landed >= 1):
 			toreturn = "yes"
-		elif ((planes_lost + planes_dead) >= 1):
+		elif ((planes_lost + planes_dead) > 0):
 			toreturn = "no"
 			
 		return toreturn
