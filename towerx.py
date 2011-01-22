@@ -36,7 +36,7 @@ sw = 430
 sh = 430
 screen = pg.display.set_mode((sw, sh))
 
-sellevel = "tutorial"
+sellevel = cfgg.get("config", "level")
 levdis = "tutorial"
 #lastlevel = "tutorial"
 fcount = 1
@@ -85,8 +85,14 @@ def main():
 		event = pg.event.poll()
 		keyinput = pg.key.get_pressed()
 		if keyinput[pg.K_ESCAPE]:
+			cfgg.set("config", "level", sellevel)
+			wo = open("towerx.conf", 'w+')
+			cfgg.write(wo)
 			raise SystemExit
 		elif event.type == pg.QUIT:
+			cfgg.set("config", "level", sellevel)
+			wo = open("towerx.conf", 'w+')
+			cfgg.write(wo)
 			running = False
 		elif keyinput[pg.K_SPACE]:
 			#pg.mixer.music.stop()
