@@ -166,7 +166,7 @@ def update(movetext, menuco):
 	screen.blit(il4, (10, 300))
 	
 	myfont = pg.font.SysFont("Arial", 18)
-	menu = myfont.render("Then hit SPACE to start!", 1, (30, 30, 30))
+	menu = myfont.render("Then hit SPACE to start! (or ESC to quit)", 1, (30, 30, 30))
 	screen.blit(menu, (10, 370))
 
 	# infolabel
