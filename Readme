@@ -2,7 +2,15 @@ TOWERX README
 =====================================================
 REQUIREMENTS 
 towerx requires the following things:
-python 3.x, pygame (installed via uv: `uv sync`)
+python 3.13, pygame
+Both are installed automatically by uv (https://docs.astral.sh/uv/).
+
+INSTALLATION
+Inside the project folder run once:
+CL: uv sync
+This downloads Python 3.13 (pinned in .python-version), creates the
+virtual environment in .venv and installs pygame into it.
+Run it again after moving the folder or changing dependencies.
 
 CONFIGURATION
 Settings are saved in towerx.conf.
