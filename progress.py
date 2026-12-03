@@ -26,7 +26,7 @@ class TextProgress:
         self.bar = pygame.Surface(self.text.get_size())
         self.bar.fill(self.offcolor)
         width, height = self.text.get_size()
-        stripe = Rect(0, height/2, width, height/4)
+        stripe = Rect(0, height//2, width, height//4)
         self.bar.fill(color, stripe)
         self.ratio = width / 100.0
 
@@ -88,7 +88,7 @@ if __name__ == '__main__':
         for event in pygame.event.get():
             if event.type is KEYDOWN and event.key == K_s: #save it
                 name = os.path.splitext(sys.argv[0])[0] + '.bmp'
-                print 'Saving image to:', name
+                print('Saving image to:', name)
                 pygame.image.save(win, name)
             elif event.type in (QUIT,KEYDOWN,MOUSEBUTTONDOWN):
                 finished = 1

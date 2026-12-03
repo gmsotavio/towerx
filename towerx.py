@@ -19,12 +19,13 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 import pygame as pg
 import os 
-import ConfigParser
+import configparser
 import time
+import sys
 screen = pg.display.set_mode((100, 100))
 pg.display.set_caption('Towerx')
 
-cfgg = ConfigParser.ConfigParser()
+cfgg = configparser.ConfigParser()
 cfgg.read(os.path.join("towerx.conf"))
 
 version = cfgg.get("config", "version")
@@ -104,7 +105,7 @@ def main():
 			screen.blit(infol, (10, 10))
 			pg.display.update()
 			
-			os.system(str("python main.py " + sellevel))
+			os.system(str(sys.executable + " main.py " + sellevel))
 			#raise SystemExit
 			#pg.mixer.music.play()
 		elif keyinput[pg.K_RIGHT]:
@@ -131,7 +132,7 @@ def update(movetext, menuco):
 	top = pg.image.load(os.path.join('images/top.png'))
 	screen.blit(top, (-1,-1))
 	
-	cfg = ConfigParser.ConfigParser()
+	cfg = configparser.ConfigParser()
 	cfg.read(os.path.join("levels/" + sellevel + ".cfg"))
 	
 	#print "lol"
@@ -175,7 +176,7 @@ def update(movetext, menuco):
 	screen.blit(ilabel, (10, 415))
 	
 def updatecustom():
-	print "not implementet yet"
+	print("not implementet yet")
 	
 		
 def createtitle(stext, xpos, ypos, color):
@@ -201,7 +202,7 @@ def llevelmove():
 	if (l_level_move < 10 and not l_level_move < -300): l_level_move = l_level_move - 30
 	if (l_level_move < -300):
 		l_level_move = 500	
-		cfg = ConfigParser.ConfigParser()
+		cfg = configparser.ConfigParser()
 		cfg.read(os.path.join("levels/" + sellevel + ".cfg"))
 		newlevel = str(cfg.get("level","unlocks"))
 		levdis = cfg.get("level", "unlocks")

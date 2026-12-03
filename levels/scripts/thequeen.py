@@ -5,7 +5,7 @@
 #from graphics import *
 import pygame as pg
 import os
-import ConfigParser
+import configparser
 
 class mission:
 	
@@ -24,7 +24,7 @@ class mission:
 			
 		return toreturn
 	def doupdate(self, fnumbers, fxs, fys, fstates, falt, ftags, fheadings, fspeed, fan, fselected, fnearest, planes_dead, planes_lost, planes_landed, stime):
-		cfgg = ConfigParser.ConfigParser()
+		cfgg = configparser.ConfigParser()
 		cfgg.read(os.path.join("towerx.conf"))
 		resx = int(cfgg.get("config", "resx"))
 		resy = int(cfgg.get("config", "resy"))
@@ -36,7 +36,7 @@ class mission:
 			if (fstates[i] != "dead"):
 				falt[i] = 800
 			
-				r, g, b, t = pixel.get_at([fxs[i],fys[i]] )
+				r, g, b, t = pixel.get_at([int(fxs[i]),int(fys[i])] )
 				if (r < 245 or g < 245 or b < 245):
 					fstates[i] = "dead"
 					planes_dead = planes_dead + 1

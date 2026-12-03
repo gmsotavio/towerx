@@ -15,9 +15,9 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>
 """
-print ""
-print "TOWERX ATC GAME"
-print 'Please report bugs and give feedbacks at https://sourceforge.net/projects/towerx/ or send them to <jwienand@aol.com>.'
+print("")
+print("TOWERX ATC GAME")
+print('Please report bugs and give feedbacks at https://sourceforge.net/projects/towerx/ or send them to <jwienand@aol.com>.')
 
 import pygame as pg
 import os 
@@ -25,13 +25,13 @@ from collisiondetection import CollDetec
 from namecreator import rname
 import random
 import sys
-import ConfigParser
+import configparser
 import time
-import imp
+import importlib.util
 import shutil
 from progress import TextProgress
 from score import score as scoremod
-import urllib
+import urllib.request
 
 def drawprogress(ltext, progressi):
 	screen.fill(black)
@@ -50,25 +50,25 @@ def drawprogress(ltext, progressi):
 	#time.sleep(1)
 
 starttime = time.time()
-print "[Start]"
+print("[Start]")
 
-print "Preparing...."
+print("Preparing....")
 shutil.copy("towerx.conf", os.path.join("levels", "scripts", "towerx.conf"))
 
 
-print "Reading towerx configuration..."
-cfgg = ConfigParser.ConfigParser()
+print("Reading towerx configuration...")
+cfgg = configparser.ConfigParser()
 cfgg.read(os.path.join("towerx.conf"))
 
 version = cfgg.get("config", "version")
-print "You're using Version ", version
+print("You're using Version ", version)
 fs = int(cfgg.get("config", "fullscreen"))
-print "    Fullscreen is set to ", fs
+print("    Fullscreen is set to ", fs)
 resx = int(cfgg.get("config", "resx"))
 resy = int(cfgg.get("config", "resy"))
-print "    Resolution is set to ", resx, "x", resy
+print("    Resolution is set to ", resx, "x", resy)
 
-print "Setting up window..."
+print("Setting up window...")
 #VARIABLEN
 black = (0,0,0)
 pg.init()	
@@ -81,7 +81,7 @@ icon = pg.image.load(os.path.join('images/icon.png'))
 pg.display.set_icon(icon)
 drawprogress("Creating window...", 10)
 if (fs == 1):
-	print "Enabling fullscreen..."
+	print("Enabling fullscreen...")
 	pg.display.set_mode((resx, resy), pg.FULLSCREEN) #fullscreen
 
 
@@ -96,7 +96,7 @@ cline5 = ""
 cline6 = ""
 cline7 = ""
 
-print "Preparing aircrafts..."
+print("Preparing aircrafts...")
 #variables for aircraft data
 drawprogress("Preparing...", 30)
 fnumbers = list()
@@ -115,7 +115,7 @@ faltf = list()
 sel = int()
 
 
-print "Preparing mission..."
+print("Preparing mission...")
 #MISSION VARIABLES
 
 planes_lost = 0
@@ -127,21 +127,21 @@ mission = ""
 try:
 	level = sys.argv[1]
 except IndexError:
-	print "I don't know which level you want to play."
+	print("I don't know which level you want to play.")
 	raise SystemExit
-print "Level to load: ", level
+print("Level to load: ", level)
 drawprogress("Loading data from level configuration...", 50)
 
-print "Reading data from level configuration..."
+print("Reading data from level configuration...")
 #READ FROM LEVEL CONFIG
 
-cfg = ConfigParser.ConfigParser()
+cfg = configparser.ConfigParser()
 cfg.read(os.path.join("levels/" + level + ".cfg"))
 
 drawprogress("Loading data from level configuration...Messages", 54)
 textl1 = cfg.get("level", "name")
 textl2 = "lost: " + str(planes_lost) + " // dead: " + str(planes_dead) + " // completed: " +  str(planes_landed)
-print "Loading messages..."
+print("Loading messages...")
 textl3 = cfg.get("level", "description")
 textl4 = cfg.get("messages", "l1")
 textl5 = cfg.get("messages", "l2")
@@ -149,7 +149,7 @@ textl6 = cfg.get("messages", "l3")
 textl7 = cfg.get("messages", "l4")
 
 drawprogress("Loading data from level configuration...Environment", 57)
-print "Loading level variables..."
+print("Loading level variables...")
 speed = int(float(cfg.get("game", "speed")) * 5) #speed correction
 nspeed = speed #variable to save normal speed
 nplanes = int(cfg.get("game", "nplanes"))
@@ -157,7 +157,7 @@ warndis = int(cfg.get("game", "warndis"))
 tact = int(cfg.get("game", "tact"))
 
 drawprogress("Loading data from level configuration...Points", 62)
-print "Loading points..."
+print("Loading points...")
 #SPECIAL POINTS
 pointsx = list()
 pointsy = list()
@@ -173,7 +173,7 @@ pointsalt = cfg.get("map", "palt").split(",")
 
 
 drawprogress("Loading data from level configuration...Maps", 65)
-print "Loading maps and images..."
+print("Loading maps and images...")
 maps = str(cfg.get("game", "map")).split(",")
 lastmap = 0
 mapstoload = list()
@@ -200,7 +200,7 @@ topbarscaled = pg.transform.scale(barbottomimg, (resx, 50))
 topimg = topbarscaled
 
 #passedimgy = 0
-print "Loading sound..."
+print("Loading sound...")
 psound = True
 drawprogress("Loading Sound...", 80)
 #sound
@@ -212,11 +212,11 @@ land = pg.mixer.Sound(os.path.join("sound/land.wav"))
 start2 = pg.mixer.Sound(os.path.join("sound/start2.wav"))
 pg.mixer.music.load(os.path.join("sound/alert.wav"))
 
-print "Loading time management..."
+print("Loading time management...")
 
 def counter():
 	try:
-		urllib.urlopen("http://julianibus.kilu.de/towerx/count.php?text=" + version + ": " + level)
+		urllib.request.urlopen("http://julianibus.kilu.de/towerx/count.php?text=" + version + ": " + level, timeout=2)
 	except: 
 		whatever = 0
 	
@@ -227,7 +227,7 @@ msoundp = 0
 alarm = 0
 
 #logpoint 
-linterval = int(tact) / 8
+linterval = int(tact) // 8
 
 logsx1 = list()
 logsy1 = list()
@@ -239,7 +239,7 @@ logsx3 = list()
 stime = int()
 stime = 0
 
-calcinterval = int(tact) / 5
+calcinterval = int(tact) // 5
 gecalced = 0
 
 rcircler = 125
@@ -277,9 +277,9 @@ def main():
 	#play start sound################################
 	#start.play()
 	#############################################
-	print "Creating planes..."
+	print("Creating planes...")
 	createplanes(nplanes)
-	print "Resizing maps and points...."
+	print("Resizing maps and points....")
 	drawprogress("Almost done...", 100)
 	pg.display.set_caption('Towerx') 
 	resize()
@@ -291,8 +291,8 @@ def main():
 	
 	running = True
 	counter = 0
-	print "[Game loaded in ",str(time.time() - starttime)," seconds.]"
-	print "Starting mainloop..."
+	print("[Game loaded in ",str(time.time() - starttime)," seconds.]")
+	print("Starting mainloop...")
 	log("Game started")
 	while running:
 		if (gecalced == calcinterval): gecalced = 0
@@ -319,10 +319,10 @@ def main():
 		
 		if (ftags[sel] != "dummy"):
 			if keyinput[pg.K_ESCAPE]:
-				print "[End]"
+				print("[End]")
 				raise SystemExit
 			elif keyinput[pg.K_q]:
-				print "[End]"
+				print("[End]")
 				raise SystemExit
 			elif keyinput[pg.K_UP]:
 				fheadings[sel] = 1
@@ -649,25 +649,25 @@ def updateplanes():
 			if (fstates[i] != "dead"):
 				
 				if (fheadings[i] == 1): #north
-					newy = newy - speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval / 2)
+					newy = newy - speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval // 2)
 				elif (fheadings[i] == 2): #east
-					newx = newx + speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval / 2)
+					newx = newx + speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval // 2)
 				elif (fheadings[i] == 3): #south
-					newy = newy + speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval / 2)	
+					newy = newy + speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval // 2)	
 				elif (fheadings[i] == 4): #west
-					newx = newx - speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval / 2)
+					newx = newx - speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval // 2)
 				elif (fheadings[i] == 5): #north-east
-					newy = newy - speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval / 2)
-					newx = newx + speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval / 2)
+					newy = newy - speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval // 2)
+					newx = newx + speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval // 2)
 				elif (fheadings[i] == 6): #south-east
-					newx = newx + speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval / 2)
-					newy = newy + speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval / 2)
+					newx = newx + speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval // 2)
+					newy = newy + speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval // 2)
 				elif (fheadings[i] == 7): #south-west
-					newy = newy + speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval / 2)
-					newx = newx - speed	* float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval / 2)
+					newy = newy + speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval // 2)
+					newx = newx - speed	* float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval // 2)
 				elif (fheadings[i] == 8): #north-west
-					newx = newx - speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval / 2)
-					newy = newy - speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval / 2)
+					newx = newx - speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval // 2)
+					newy = newy - speed * float(fspeed[i]) * ((xfaktor * yfaktor) / 2.0) * (calcinterval // 2)
 			
 		myfont = pg.font.SysFont("Courier New", 16) # draw aircrafts
 		
@@ -812,7 +812,7 @@ def checkcollision():
 						planes_dead = deaths + 2
 						explosion.play()
 						log(fnumbers[i] + " collided with " + fnumbers[nearest])
-				if(falt[i] <= ground): #ground collision
+				if(float(falt[i]) <= ground): #ground collision
 					if (fstates[i] != "dead"): #wenn nicht tot	
 						fstates[i] = "dead" #auf tot stellen
 						deaths = planes_dead
@@ -895,35 +895,35 @@ def checkpoints():
 	global planes_dead
 	global planes_lost
 	for i in range(nplanes): #jedes flugzeug ueberpruefen, ob es einen sonderpunkt erwischt hat
-	 if (fstates[i] != "dead"):
-		#print len(pointsx)	
-		for i2 in range(len(pointsx)): #fuer jeden punkt
-			cd = CollDetec()
-			#print fnumbers[i], ": ", fxs[i], " / " , fys[i], " ---- " , pointsx[i2], " / " , pointsy[i2], " // ",pointsdis[i2], " // ",pointsdir[i2], " / ",fheadings[i]
-			#print cd.getdistance(int(fxs[i]), int(fys[i]), int(pointsx[i2]), int(pointsy[i2]))
-			if (float(cd.getdistance(int(fxs[i]), int(fys[i]), int(pointsx[i2]), int(pointsy[i2]))) <= float(pointsdis[i2])):
-				if (pointstag[i2] == "l" and altcheck(int(falt[i]),int(pointsalt[i2])) and (int(fheadings[i]) == int(pointsdir[i2]))):#wenn landepunkt
-					fstates[i] = "dead"
-					planes_landed = planes_landed + 1
-					land.play()
-					log(fnumbers[i] + " reached its destination")
-				elif (pointstag[i2] == "d" and int(falt[i]) <= int(pointsalt[i2])): #wenn totpunkt
-					print falt[i], " - ", pointsalt[i2]
-					fstates[i] = "dead"
-					planes_dead = planes_dead + 1
-					explosion.play()
-					log(fnumbers[i] + " crashed into something")
+		if (fstates[i] != "dead"):
+			#print len(pointsx)	
+			for i2 in range(len(pointsx)): #fuer jeden punkt
+				cd = CollDetec()
+				#print fnumbers[i], ": ", fxs[i], " / " , fys[i], " ---- " , pointsx[i2], " / " , pointsy[i2], " // ",pointsdis[i2], " // ",pointsdir[i2], " / ",fheadings[i]
+				#print cd.getdistance(int(fxs[i]), int(fys[i]), int(pointsx[i2]), int(pointsy[i2]))
+				if (float(cd.getdistance(int(fxs[i]), int(fys[i]), int(pointsx[i2]), int(pointsy[i2]))) <= float(pointsdis[i2])):
+					if (pointstag[i2] == "l" and altcheck(int(falt[i]),int(pointsalt[i2])) and (int(fheadings[i]) == int(pointsdir[i2]))):#wenn landepunkt
+						fstates[i] = "dead"
+						planes_landed = planes_landed + 1
+						land.play()
+						log(fnumbers[i] + " reached its destination")
+					elif (pointstag[i2] == "d" and int(falt[i]) <= int(pointsalt[i2])): #wenn totpunkt
+						print(falt[i], " - ", pointsalt[i2])
+						fstates[i] = "dead"
+						planes_dead = planes_dead + 1
+						explosion.play()
+						log(fnumbers[i] + " crashed into something")
 						
 
 def checklost():
 	for i in range(nplanes):
-	  if (fstates[i] != "dead"):
-		global planes_lost
-		if ((fxs[i] < -60) or (fxs[i] > sw + 50) or (fys[i] < -20) or (fys[i] > sh + 20)):
-			fstates[i] = "dead"
-			planes_lost = planes_lost + 1	
-			lost.play()
-			log(fnumbers[i] + " got lost")
+		if (fstates[i] != "dead"):
+			global planes_lost
+			if ((fxs[i] < -60) or (fxs[i] > sw + 50) or (fys[i] < -20) or (fys[i] > sh + 20)):
+				fstates[i] = "dead"
+				planes_lost = planes_lost + 1	
+				lost.play()
+				log(fnumbers[i] + " got lost")
 			
 def killallplanes():
 	global spause
@@ -937,7 +937,7 @@ def killallplanes():
 
 	
 def restart_program():
-	print "[End]"
+	print("[End]")
 	if (mission == "passed"):
 		python = sys.executable
 		os.execl(python, python, "main.py", cfg.get("level","unlocks"))		
@@ -951,13 +951,11 @@ def __import__(name, globals=None, locals=None, fromlist=None):
 	except KeyError:
 		pass
 
-	fp, pathname, description = imp.find_module(name)
-
-	try:
-		return imp.load_module(name, fp, pathname, description)
-	finally:
-		if fp:
-			fp.close()
+	spec = importlib.util.spec_from_file_location(name, name + ".py")
+	module = importlib.util.module_from_spec(spec)
+	sys.modules[name] = module
+	spec.loader.exec_module(module)
+	return module
 			
 def altcheck(a1,a2):
 	diff = int(a1) - int(a2)
@@ -1089,7 +1087,7 @@ def log(ltext):
 	elt2 = float(time.time() - starttime)
 	#cline1 = str("[" + str(elt) + "] " + ltext)
 	cline1 = str(ltext)
-	print str(str(elt2) + ": " + ltext)
+	print(str(str(elt2) + ": " + ltext))
 	cscroll = 15
 		
 def adjust():

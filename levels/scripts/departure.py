@@ -3,7 +3,7 @@
 #Licence: GPL
 
 import random
-import ConfigParser
+import configparser
 import os
 
 class mission:
@@ -24,7 +24,7 @@ class mission:
 		return toreturn
 			
 	def doupdate(self, fnumbers, fxs, fys, fstates, falt, ftags, fheadings, fspeed, fan, fselected, fnearest, planes_dead, planes_lost, planes_landed, stime):
-		cfgg = ConfigParser.ConfigParser()
+		cfgg = configparser.ConfigParser()
 		cfgg.read(os.path.join("towerx.conf"))
 		resx = int(cfgg.get("config", "resx"))
 		resy = int(cfgg.get("config", "resy"))

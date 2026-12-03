@@ -1,3 +1,3 @@
 #!/bin/bash
 
-python towerx.py
+uv run python towerx.py

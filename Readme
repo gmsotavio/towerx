@@ -2,17 +2,17 @@ TOWERX README
 =====================================================
 REQUIREMENTS 
 towerx requires the following things:
-python 2.x (not 3.x), pygame
+python 3.x, pygame (installed via uv: `uv sync`)
 
 CONFIGURATION
 Settings are saved in towerx.conf.
 
 GET STARTED
 To run the game start towerx.py with python.
-CL: python towerx.py
+CL: uv run python towerx.py
 
 To run a single level run
-CL: python main.py <level>
+CL: uv run python main.py <level>
 
 
 KEYS
