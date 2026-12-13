@@ -154,7 +154,6 @@ function Game.new(app, level)
 	self.glow1, self.glow1up = 125, true
 	self.glow2, self.glow2up = 125, true
 	self.acc = 0
-	self.events = {}
 
 	-- level script
 	local scriptPath = "levels/" .. get("mission", "script", "scripts/dummy") .. ".lua"
@@ -449,9 +448,6 @@ function Game:tick()
 	self.gecalced = self.gecalced + 1
 
 	self:handleControls()
-	if table.remove(self.events, 1) == "motion" then
-		self:selectAt(love.mouse.getPosition())
-	end
 
 	if not self.paused then
 		self.stime = self.stime + 1
@@ -530,15 +526,8 @@ function Game:toVirtual(x, y)
 	return x * VW / w, y * VH / h
 end
 
--- Like the original game, which handled a single event per frame with
--- pygame.event.poll(): mouse moves are queued and one is handled per
--- tick, with the pointer position of that moment.
-function Game:mousemoved()
-	self.events[#self.events + 1] = "motion"
-end
-
 -- The plane nearest to the mouse pointer gets selected.
-function Game:selectAt(x, y)
+function Game:mousemoved(x, y)
 	local mx, my = self:toVirtual(x, y)
 	local best, nearest = 1000, 1
 	for i, p in ipairs(self.planes) do
