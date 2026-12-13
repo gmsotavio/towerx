@@ -55,6 +55,12 @@ local function blink(hz)
 	return math.floor(love.timer.getTime() * (hz or 2) * 2) % 2 == 0
 end
 
+-- Heading in degrees, three digits ("HLD" for a plane standing still).
+local function heading(game, p)
+	local d = game.HEADING_DEGREES[p.heading]
+	return d and string.format("%03d", d) or "HLD"
+end
+
 local function hundreds(ft)
 	return string.format("%03d", math.floor(ft / 100 + 0.5))
 end
@@ -426,7 +432,7 @@ local function drawTarget(game, i, p)
 	if hundreds(target) ~= line2 then
 		line2 = line2 .. (target > alt and "↑" or "↓") .. hundreds(target)
 	end
-	line2 = line2 .. " " .. string.format("%02d", math.floor(p.speed * 10 + 0.5))
+	line2 = line2 .. " " .. string.format("%02d", math.floor(p.speed * 10 + 0.5)) .. " " .. heading(game, p)
 	local lines = { p.num, line2 }
 	if conflict then lines[3] = "CA" end
 	if p.tag == "dummy" then lines[#lines + 1] = "NORDO" end
@@ -562,7 +568,7 @@ local function drawPreview(game, x, y)
 	local p = game:selected()
 	if p and p.state ~= "dead" then
 		local line = string.format("%s HDG %s ALT %d", p.num,
-			game.HEADING_NAMES[p.heading] or "?", math.floor(p.alt))
+			heading(game, p), math.floor(p.alt))
 		if math.floor(p.altTarget) ~= math.floor(p.alt) then
 			line = line .. "→" .. math.floor(p.altTarget)
 		end

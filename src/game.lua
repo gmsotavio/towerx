@@ -32,7 +32,8 @@ Game.HEADINGS = {
 	[1] = { 0, -1 }, [2] = { 1, 0 }, [3] = { 0, 1 }, [4] = { -1, 0 },
 	[5] = { 1, -1 }, [6] = { 1, 1 }, [7] = { -1, 1 }, [8] = { -1, -1 },
 }
-Game.HEADING_NAMES = { "N", "E", "S", "W", "NE", "SE", "SW", "NW", [0] = "HOLD" }
+-- Magnetic headings in degrees, as a controller says them (north is 360).
+Game.HEADING_DEGREES = { 360, 90, 180, 270, 45, 135, 225, 315 }
 local HEADINGS = Game.HEADINGS
 
 local HEADING_KEYS = {

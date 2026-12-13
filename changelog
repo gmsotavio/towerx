@@ -11,6 +11,8 @@
 - Resizable window, high-DPI support, ALT+ENTER fullscreen
 - Click or TAB to select planes, mouse wheel for altitude, 100ft steps
 - Readout of the selected plane's heading, altitude and speed
+- Headings shown in degrees (360, 045, 090...) in the data blocks and
+  the readout, like on a real scope
 - Widescreen: the scope fills the window; 1280x720 by default and the
   window size is remembered
 
