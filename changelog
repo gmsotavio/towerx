@@ -32,7 +32,9 @@
   colours for alerts and radio failure, history dots instead of a
   sweep, a sans serif font and the text areas in titled windows
 - Gamepad support: stick or D-pad for heading, A/B or triggers for
-  altitude, Y/X for speed, shoulder buttons to select planes
+  altitude, Y/X for speed, shoulder buttons to select planes; the help
+  uses the button names of the controller connected (Xbox,
+  PlayStation, Nintendo)
 - Gamepad rumble: crashes, landings, lost planes, the end of a level and
   pulses while the conflict alarm sounds
 - Pressure sensitive triggers: a light pull steps the altitude slowly,

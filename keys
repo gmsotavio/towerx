@@ -12,14 +12,15 @@ ALT+ENTER - toggle fullscreen
 F10,F11,F12 - reset, decrease, increase game speed
 ESC,Q - quit
 
-Gamepad (Xbox, PlayStation and other controllers):
+Gamepad (button names for Xbox / PlayStation / Nintendo controllers):
 Left stick or D-pad: set new heading (two D-pad arrows for a diagonal)
-A,B: increase or decrease altitude (hold to repeat)
-Right/left trigger: increase or decrease altitude, faster the harder you pull
-Y,X: increase or decrease speed
-RB,LB: select the next or previous plane
-START: start / pause
-BACK/SELECT: restart level or go to next level
+A,B / CROSS,CIRCLE / A,B: increase or decrease altitude (hold to repeat)
+RT,LT / R2,L2 / ZR,ZL: increase or decrease altitude, faster the harder
+  you pull
+Y,X / TRIANGLE,SQUARE / Y,X: increase or decrease speed
+RB,LB / R1,L1 / R,L: select the next or previous plane
+START / OPTIONS / +: start / pause
+BACK / SHARE (CREATE) / -: restart level or go to next level
 
 
 Note: Levels can have some special keys.

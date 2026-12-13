@@ -670,10 +670,37 @@ local HELP = {
 	"N ,.  AUDIO/VOLUME  ESC   QUIT",
 }
 
+-- Gamepad help, with the button names of the connected controller (SDL
+-- maps buttons by their labels, so Nintendo's A is the "a" button too).
 local PAD_HELP = {
-	"PAD   STICK/DPAD HEADING   A/B RT/LT ALTITUDE",
-	"      Y/X SPEED   LB/RB ACFT   START PAUSE",
+	xbox = {
+		"STICK/DPAD HEADING  A/B   ALTITUDE",
+		"RT/LT ALTITUDE      Y/X   SPEED",
+		"LB/RB SELECT ACFT   START PAUSE",
+	},
+	playstation = {
+		"STICK/DPAD HEADING  ✕/○   ALTITUDE",
+		"R2/L2 ALTITUDE      △/□   SPEED",
+		"L1/R1 SELECT ACFT   OPTIONS PAUSE",
+	},
+	nintendo = {
+		"STICK/DPAD HEADING  A/B   ALTITUDE",
+		"ZR/ZL ALTITUDE      Y/X   SPEED",
+		"L/R   SELECT ACFT   +     PAUSE",
+	},
 }
+local PAD_VENDORS = { [0x054C] = "playstation", [0x057E] = "nintendo" } -- USB vendor ids
+
+-- The help lines for the first gamepad connected, if any (Xbox names for
+-- every other make).
+local function padHelp()
+	for _, j in ipairs(love.joystick.getJoysticks()) do
+		if j:isGamepad() then
+			local vendor = j:getDeviceInfo()
+			return PAD_HELP[PAD_VENDORS[vendor] or "xbox"]
+		end
+	end
+end
 
 -- General information area: briefing, pause and end of level.
 local function drawGeneralInfo(game, x, y, width)
@@ -715,9 +742,10 @@ local function drawGeneralInfo(game, x, y, width)
 			say(l, x, y, TEXT, DIM)
 			y = y + lh
 		end
-		if love.joystick and love.joystick.getJoystickCount() > 0 then
+		local pad = love.joystick and padHelp()
+		if pad then
 			y = y + lh * 0.4
-			for _, l in ipairs(PAD_HELP) do
+			for _, l in ipairs(pad) do
 				say(l, x, y, TEXT, DIM)
 				y = y + lh
 			end

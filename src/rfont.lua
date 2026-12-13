@@ -3,7 +3,7 @@ Raster font for the modern console theme: LÖVE's built-in sans serif
 font, rendered at the screen's pixel size so it stays sharp, with each
 character centred in a fixed cell. It has the same metrics as the stroke
 font (src/vfont.lua), so columns and layouts line up the same; the arrows
-the built-in font lacks are drawn with the stroke font.
+and button symbols the built-in font lacks are drawn with the stroke font.
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -20,7 +20,10 @@ local CAP = 0.73     -- cap height of the built-in font, in ems
 local scale = 1      -- pixels per unit of the current transform
 local fonts = {}
 
-local STROKE = { ["↑"] = true, ["↓"] = true, ["→"] = true }
+local STROKE = {
+	["↑"] = true, ["↓"] = true, ["→"] = true,
+	["✕"] = true, ["○"] = true, ["□"] = true, ["△"] = true,
+}
 
 local function fontFor(px)
 	px = math.max(6, math.floor(px + 0.5))
