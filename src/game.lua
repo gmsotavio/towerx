@@ -21,6 +21,7 @@ planes move smoothly, and scales to any window size.
 local ini = require("src.ini")
 local util = require("src.util")
 local radar = require("src.radar")
+local dualsense = require("src.dualsense")
 
 local Game = {}
 Game.__index = Game
@@ -74,6 +75,12 @@ local RUMBLE = {
 	alarm = { 0.3, 0.3, 0.12 },    -- pulse while planes are in conflict
 }
 local ALARM_PULSE = 0.6 -- s between rumble pulses during a conflict
+
+-- DualSense adaptive triggers (R2 climbs, L2 descends)
+local TRIGGER_FEEL = dualsense.resistance(40)       -- a plane can take commands
+local TRIGGER_FLOOR = dualsense.resistance(220)     -- L2 near the ground or an obstacle
+local TRIGGER_CONFLICT = dualsense.vibration(20, 63, 40)
+local FLOOR_MARGIN = 300 -- ft above the ground or an obstacle where L2 stiffens
 
 local ALT_STEP = 100     -- feet per +/- press or wheel notch
 local STCA_TIME = 10     -- s: how far ahead conflicts are predicted
@@ -549,6 +556,8 @@ function Game:update(dt)
 		end
 	end
 
+	self:updatePads()
+
 	local hold = self.padHold
 	if hold and love.timer.getTime() >= hold.next then
 		self:changeAltitude(hold.dir)
@@ -791,6 +800,39 @@ function Game:gamepadaxis(joystick, axis, value)
 	end
 end
 
+-- The lowest safe altitude under a plane: the ground, or an obstacle it
+-- is over or close to.
+function Game:floorUnder(p)
+	local floor = self.ground
+	for _, pt in ipairs(self.points) do
+		if pt.tag == "d" and util.distance(p.x, p.y, pt.x, pt.y) <= pt.dis + 60 then
+			floor = math.max(floor, pt.alt)
+		end
+	end
+	return floor
+end
+
+-- Trigger effects on DualSense controllers, following the game: free
+-- when there is nothing to command, a light feel otherwise, L2 stiff
+-- close to the floor, both vibrating while the selected plane is in
+-- conflict.
+function Game:updatePads()
+	if not love.joystick then return end
+	local left, right = dualsense.OFF, dualsense.OFF
+	local p = self:controllable()
+	if p and not self.paused then
+		if p.state == "danger" then
+			left, right = TRIGGER_CONFLICT, TRIGGER_CONFLICT
+		else
+			right = TRIGGER_FEEL
+			left = (p.altTarget - self:floorUnder(p) <= FLOOR_MARGIN) and TRIGGER_FLOOR or TRIGGER_FEEL
+		end
+	end
+	for _, j in ipairs(love.joystick.getJoysticks()) do
+		if j:isGamepad() then dualsense.setTriggers(j, left, right) end
+	end
+end
+
 -- Shakes every connected gamepad that can vibrate.
 function Game:rumble(event)
 	local r = RUMBLE[event]
@@ -802,6 +844,11 @@ end
 
 function Game:quit()
 	sounds.alarm:stop()
+	if love.joystick then
+		for _, j in ipairs(love.joystick.getJoysticks()) do
+			if j:isGamepad() then dualsense.reset(j) end
+		end
+	end
 end
 
 function Game:draw()

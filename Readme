@@ -40,6 +40,7 @@ src/radar.lua          radar scope display
 src/themes/*.lua       display themes (arts, ppi, modern)
 src/vfont.lua          stroke font for the scope
 src/rfont.lua          raster font for the modern theme
+src/dualsense.lua      PS5 controller extras (adaptive triggers) via SDL
 src/ini.lua            config file reader/writer
 src/util.lua           helpers (distances, flight names, score)
 levels/*.cfg           level definitions
