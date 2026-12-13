@@ -45,6 +45,20 @@ local SPEED_KEYS = {
 	["1"] = 0.8, ["2"] = 0.9, ["3"] = 1.0, ["4"] = 1.1, ["5"] = 1.2,
 	["6"] = 1.3, ["7"] = 1.4, ["8"] = 1.5, ["9"] = 1.6,
 }
+local SPEEDS = { 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6 }
+
+-- Gamepad: heading from the d-pad (two arrows for a diagonal) or the left
+-- stick, pointing where the plane should fly.
+local DPAD = { dpup = { 0, -1 }, dpdown = { 0, 1 }, dpleft = { -1, 0 }, dpright = { 1, 0 } }
+local DIRECTION = { -- [dx][dy] -> heading
+	[-1] = { [-1] = 8, [0] = 4, [1] = 7 },
+	[0] = { [-1] = 1, [1] = 3 },
+	[1] = { [-1] = 5, [0] = 2, [1] = 6 },
+}
+local STICK_SECTORS = { 2, 6, 3, 7, 4, 8, 1, 5 } -- 45° sectors clockwise from east
+local STICK_ON, STICK_OFF = 0.6, 0.3            -- stick deflection thresholds
+local TRIGGER_ON, TRIGGER_OFF = 0.5, 0.2
+local PAD_DELAY, PAD_REPEAT = 0.4, 0.12         -- s: altitude buttons auto-repeat
 
 local ALT_STEP = 100     -- feet per +/- press or wheel notch
 local STCA_TIME = 10     -- s: how far ahead conflicts are predicted
@@ -154,6 +168,8 @@ function Game.new(app, level)
 	self.console = {}
 	self.acc = 0
 	self.alpha = 1         -- interpolation between the last two ticks
+	self.padHold = nil     -- held gamepad altitude button: { dir, next repeat }
+	self.triggers = {}
 
 	-- level script
 	local scriptPath = "levels/" .. get("mission", "script", "scripts/dummy") .. ".lua"
@@ -494,6 +510,12 @@ function Game:update(dt)
 		self:tick()
 	end
 	self.alpha = self.paused and 1 or self.acc / step
+
+	local hold = self.padHold
+	if hold and love.timer.getTime() >= hold.next then
+		self:changeAltitude(hold.dir)
+		hold.next = hold.next + PAD_REPEAT
+	end
 end
 
 ---------------------------------------------------------------------------
@@ -555,6 +577,28 @@ function Game:changeAltitude(dir)
 	self:radio(p, "altitude", text)
 end
 
+-- Moves the assigned speed one step up or down.
+function Game:stepSpeed(dir)
+	local p = self:controllable()
+	if not p then self:commandable() return end
+	local v
+	for _, s in ipairs(SPEEDS) do
+		if dir > 0 and s > p.speedTarget + 0.001 and not v then v = s end
+		if dir < 0 and s < p.speedTarget - 0.001 then v = s end
+	end
+	if v then self:setSpeed(v) end
+end
+
+-- Restarts the level, or goes to the next one once it is passed.
+function Game:restart()
+	sounds.alarm:stop()
+	if self.mission == "passed" and self.app.levelExists(self.unlocks) then
+		self.app.playLevel(self.unlocks)
+	else
+		self.app.playLevel(self.level)
+	end
+end
+
 -- Selects the next (or previous) plane still flying.
 function Game:cycleSelection(dir)
 	local n = #self.planes
@@ -601,12 +645,7 @@ function Game:keypressed(key, _, isrepeat)
 		sounds.alarm:stop()
 		love.event.quit()
 	elseif key == "r" then
-		sounds.alarm:stop()
-		if self.mission == "passed" and self.app.levelExists(self.unlocks) then
-			self.app.playLevel(self.unlocks)
-		else
-			self.app.playLevel(self.level)
-		end
+		self:restart()
 	elseif key == "space" or key == "b" then
 		self:togglePause()
 	elseif key == "n" or key == "m" then
@@ -640,6 +679,68 @@ end
 
 function Game:wheelmoved(_, y)
 	if y > 0 then self:changeAltitude(1) elseif y < 0 then self:changeAltitude(-1) end
+end
+
+function Game:padAltitude(dir)
+	self:changeAltitude(dir)
+	self.padHold = { dir = dir, next = love.timer.getTime() + PAD_DELAY }
+end
+
+function Game:gamepadpressed(joystick, button)
+	if DPAD[button] then
+		local dx, dy = 0, 0
+		for b, d in pairs(DPAD) do
+			if joystick:isGamepadDown(b) then dx, dy = dx + d[1], dy + d[2] end
+		end
+		local h = DIRECTION[dx] and DIRECTION[dx][dy]
+		if h then self:setHeading(h) end
+	elseif button == "a" then
+		self:padAltitude(1)
+	elseif button == "b" then
+		self:padAltitude(-1)
+	elseif button == "y" then
+		self:stepSpeed(1)
+	elseif button == "x" then
+		self:stepSpeed(-1)
+	elseif button == "rightshoulder" then
+		self:cycleSelection(1)
+	elseif button == "leftshoulder" then
+		self:cycleSelection(-1)
+	elseif button == "start" then
+		self:togglePause()
+	elseif button == "back" then
+		self:restart()
+	end
+end
+
+function Game:gamepadreleased(_, button)
+	if (button == "a" or button == "b") and self.padHold then self.padHold = nil end
+end
+
+function Game:gamepadaxis(joystick, axis, value)
+	if axis == "leftx" or axis == "lefty" then
+		local x, y = joystick:getGamepadAxis("leftx"), joystick:getGamepadAxis("lefty")
+		local m = math.sqrt(x * x + y * y)
+		if m < STICK_OFF then
+			self.stick = nil
+		elseif m > STICK_ON then
+			local a = math.atan2(y, x) % (2 * math.pi)
+			local h = STICK_SECTORS[math.floor((a + math.pi / 8) / (math.pi / 4)) % 8 + 1]
+			if h ~= self.stick then
+				self.stick = h
+				self:setHeading(h)
+			end
+		end
+	elseif axis == "triggerright" or axis == "triggerleft" then
+		local dir = axis == "triggerright" and 1 or -1
+		if value > TRIGGER_ON and not self.triggers[axis] then
+			self.triggers[axis] = true
+			self:padAltitude(dir)
+		elseif value < TRIGGER_OFF and self.triggers[axis] then
+			self.triggers[axis] = nil
+			if self.padHold and self.padHold.dir == dir then self.padHold = nil end
+		end
+	end
 end
 
 function Game:quit()

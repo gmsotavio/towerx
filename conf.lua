@@ -13,7 +13,6 @@ function love.conf(t)
 	t.window.minwidth = 640
 	t.window.minheight = 500
 
-	t.modules.joystick = false
 	t.modules.physics = false
 	t.modules.video = false
 	t.modules.touch = false

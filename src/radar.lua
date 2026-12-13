@@ -526,6 +526,11 @@ local HELP = {
 	"N     AUDIO         ESC   QUIT",
 }
 
+local PAD_HELP = {
+	"PAD   STICK/DPAD HEADING   A/B RT/LT ALTITUDE",
+	"      Y/X SPEED   LB/RB ACFT   START PAUSE",
+}
+
 -- General information area: briefing, pause and end of level.
 local function drawGeneralInfo(game, x, y, width)
 	if not game.paused then return end
@@ -563,6 +568,13 @@ local function drawGeneralInfo(game, x, y, width)
 		for _, l in ipairs(HELP) do
 			say(l, x, y, TEXT, DIM)
 			y = y + lh
+		end
+		if love.joystick and love.joystick.getJoystickCount() > 0 then
+			y = y + lh * 0.4
+			for _, l in ipairs(PAD_HELP) do
+				say(l, x, y, TEXT, DIM)
+				y = y + lh
+			end
 		end
 	end
 	y = y + lh * 0.4

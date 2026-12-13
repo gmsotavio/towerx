@@ -195,6 +195,19 @@ function love.wheelmoved(x, y)
 	if app.state and app.state.wheelmoved then app.state:wheelmoved(x, y) end
 end
 
+-- Game controllers (anything SDL knows as a gamepad: Xbox, PlayStation...)
+function love.gamepadpressed(joystick, button)
+	if app.state and app.state.gamepadpressed then app.state:gamepadpressed(joystick, button) end
+end
+
+function love.gamepadreleased(joystick, button)
+	if app.state and app.state.gamepadreleased then app.state:gamepadreleased(joystick, button) end
+end
+
+function love.gamepadaxis(joystick, axis, value)
+	if app.state and app.state.gamepadaxis then app.state:gamepadaxis(joystick, axis, value) end
+end
+
 -- Remember the window size for the next start.
 function love.resize(w, h)
 	local c = app.config and app.config.config

@@ -22,6 +22,8 @@
   10 seconds on their current headings show STCA before the alarm
 - Best score per level, kept in towerx.conf and shown in the briefing
   and when the level is passed
+- Gamepad support: stick or D-pad for heading, A/B or triggers for
+  altitude, Y/X for speed, shoulder buttons to select planes
 - Widescreen: the scope fills the window; 1280x720 by default and the
   window size is remembered
 
