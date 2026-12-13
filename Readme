@@ -7,13 +7,17 @@ GET STARTED
 Inside the project folder run:
 CL: love .
 (or ./towerx.sh)
+This continues with the last level you played (the tutorial at first).
+Passing a level goes to the next one with R.
 
-To run a single level run
-CL: love . <level>
+Other commands:
+CL: love . <level>     play a level, e.g. love . lago
+CL: love . --list      list the levels in campaign order
+CL: love . --help      show the usage
 
 CONFIGURATION
 Default settings are in towerx.conf (fullscreen, resx, resy, level).
-The game saves your settings (last selected level) to LÖVE's save
+The game saves your settings (last level played) to LÖVE's save
 directory, e.g. ~/.local/share/love/towerx/towerx.conf on Linux.
 Edit that copy to change resolution or fullscreen.
 
@@ -22,7 +26,6 @@ are listed in the "keys" file
 
 PROJECT LAYOUT
 main.lua, conf.lua     LÖVE entry point and window configuration
-src/menu.lua           level manager
 src/game.lua           the game itself
 src/ini.lua            config file reader/writer
 src/util.lua           helpers (fonts, flight names, score)

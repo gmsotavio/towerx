@@ -7,7 +7,7 @@ B - Toggle break (start/pause)
 R - restart level or go to next level
 N - Turn on/off sound
 F10,F11,F12 - reset, decrease, increase game speed
-ESC,Q - back to the level manager
+ESC,Q - quit
 
 
 Note: Levels can have some special keys.

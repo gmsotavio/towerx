@@ -484,7 +484,7 @@ end
 
 function Game:leave()
 	res.sound.alarm:stop()
-	self.app.openMenu()
+	love.event.quit()
 end
 
 function Game:keypressed(key)
@@ -492,7 +492,7 @@ function Game:keypressed(key)
 		self:leave()
 	elseif key == "r" then
 		res.sound.alarm:stop()
-		if self.mission == "passed" and love.filesystem.getInfo("levels/" .. self.unlocks .. ".cfg") then
+		if self.mission == "passed" and self.app.levelExists(self.unlocks) then
 			self.app.playLevel(self.unlocks)
 		else
 			self.app.playLevel(self.level)

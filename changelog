@@ -1,6 +1,7 @@
 0.2.0
 - Ported from Python/pygame to Lua/LÖVE
 - Level scripts rewritten in Lua
+- Level manager screen replaced by the command line (love . <level>, --list)
 
 0.1.10
 - New simplified tutorial

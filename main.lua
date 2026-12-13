@@ -16,19 +16,19 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 Usage:
-  love .            -> level manager
-  love . <level>    -> play a single level (e.g. love . tutorial)
+  love .              continue with the last level played (tutorial at first)
+  love . <level>      play a level (e.g. love . tutorial)
+  love . --list       list the levels in campaign order
+  love . --help       show this help
 ]]
 
 local ini = require("src.ini")
-local Menu = require("src.menu")
 local Game = require("src.game")
 
 local app = {
 	version = "0.2.0",
 	config = nil,   -- towerx.conf contents
-	state = nil,    -- current screen (menu or game)
-	single = false, -- started with a level argument: quit instead of returning to the menu
+	state = nil,    -- the running game
 	sound = true,   -- sound on/off, kept between levels
 }
 
@@ -41,17 +41,59 @@ function app.setState(state)
 	if state.enter then state:enter() end
 end
 
-function app.openMenu()
-	if app.single then
-		love.event.quit()
-		return
-	end
-	app.setState(Menu.new(app))
+local function levelExists(name)
+	return love.filesystem.getInfo("levels/" .. name .. ".cfg") ~= nil
 end
+app.levelExists = levelExists
 
+-- Starts a level and remembers it, so the next start continues there.
 function app.playLevel(name)
 	print("Level to load: ", name)
+	app.config.config.level = name
+	app.saveConfig()
 	app.setState(Game.new(app, name))
+end
+
+-- Levels in campaign order (following "unlocks" from the tutorial), then
+-- any level outside the campaign.
+local function campaign()
+	local list, seen = {}, {}
+	local name = "tutorial"
+	while name and levelExists(name) and not seen[name] do
+		seen[name] = true
+		local cfg = ini.load("levels/" .. name .. ".cfg")
+		list[#list + 1] = { id = name, cfg = cfg }
+		name = ini.get(cfg, "level", "unlocks")
+	end
+	local others = {}
+	for _, file in ipairs(love.filesystem.getDirectoryItems("levels")) do
+		local id = file:match("^(.+)%.cfg$")
+		if id and not seen[id] then others[#others + 1] = id end
+	end
+	table.sort(others)
+	for _, id in ipairs(others) do
+		list[#list + 1] = { id = id, cfg = ini.load("levels/" .. id .. ".cfg") }
+	end
+	return list
+end
+
+local function printLevels()
+	print("Levels:")
+	for _, l in ipairs(campaign()) do
+		print(string.format("  %-16s %-20s %s", l.id, ini.get(l.cfg, "level", "name", ""),
+			ini.get(l.cfg, "level", "description", "")))
+	end
+end
+
+local function printHelp()
+	print([[
+Usage:
+  love .              continue with the last level played (tutorial at first)
+  love . <level>      play a level (e.g. love . tutorial)
+  love . --list       list the levels in campaign order
+  love . --help       show this help
+
+Keys are listed in the "keys" file.]])
 end
 
 function love.load(args)
@@ -68,18 +110,28 @@ function love.load(args)
 	c.version = nil -- older saves stored it; the version lives in main.lua now
 	print("You're using Version ", app.version)
 
-	local level = args and args[1]
-	if level and level ~= "" then
-		if not love.filesystem.getInfo("levels/" .. level .. ".cfg") then
+	local arg1 = args and args[1]
+	if arg1 == "--list" or arg1 == "-l" then
+		printLevels()
+		love.event.quit()
+		return
+	elseif arg1 == "--help" or arg1 == "-h" then
+		printHelp()
+		love.event.quit()
+		return
+	end
+
+	local level = (arg1 and arg1 ~= "") and arg1 or c.level
+	if not levelExists(level) then
+		if arg1 then
 			print("Unknown level: " .. level)
+			printLevels()
 			love.event.quit(1)
 			return
 		end
-		app.single = true
-		app.playLevel(level)
-	else
-		app.openMenu()
+		level = "tutorial"
 	end
+	app.playLevel(level)
 end
 
 function love.update(dt)
