@@ -1,11 +1,12 @@
+Mouse click, TAB, SHIFT+TAB: select a plane
 UP,DOWN,LEFT,RIGHT: Set new heading
-W,A,S,D: Set new heading
-+,-: increase or decrease altitude
+W,A,S,D: Set new diagonal heading (NE, SE, SW, NW)
++,- or mouse wheel: increase or decrease altitude (100ft per step)
 1,2,3,4,5,6,7,8,9: set new speed
-Mouse: select the nearest plane
-B - Toggle break (start/pause)
+SPACE or B - start / pause
 R - restart level or go to next level
-N - Turn on/off sound
+N or M - Turn on/off sound
+ALT+ENTER - toggle fullscreen
 F10,F11,F12 - reset, decrease, increase game speed
 ESC,Q - quit
 

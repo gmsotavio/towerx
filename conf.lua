@@ -6,9 +6,12 @@ function love.conf(t)
 
 	t.window.title = "Towerx"
 	t.window.icon = "images/icon.png"
-	t.window.width = 1000
-	t.window.height = 780
-	t.window.resizable = false
+	t.window.width = 1280
+	t.window.height = 720
+	t.window.resizable = true
+	t.window.highdpi = true
+	t.window.minwidth = 640
+	t.window.minheight = 500
 
 	t.modules.joystick = false
 	t.modules.physics = false

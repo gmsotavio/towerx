@@ -19,9 +19,7 @@ return function(g)
 		if p.state ~= "dead" then
 			p.alt = 800
 			if not onTaxiway(p.x, p.y) then
-				p.state = "dead"
-				g.dead = g.dead + 1
-				g:log(p.num .. " left the taxiway")
+				g:killPlane(p, "dead", "explosion", "left the taxiway")
 			end
 		end
 	end

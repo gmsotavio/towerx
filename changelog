@@ -2,6 +2,17 @@
 - Ported from Python/pygame to Lua/LÖVE
 - Level scripts rewritten in Lua
 - Level manager screen replaced by the command line (love . <level>, --list)
+- New radar scope display in the style of an old ATC console: green
+  phosphor, line-drawn video map with the sector boundary, range rings,
+  rotating sweep painting fading returns, ARTS-style data blocks,
+  system data area, aircraft list, general information and message
+  areas, stroke font
+- Smooth plane movement (drawing interpolated between game ticks)
+- Resizable window, high-DPI support, ALT+ENTER fullscreen
+- Click or TAB to select planes, mouse wheel for altitude, 100ft steps
+- Readout of the selected plane's heading, altitude and speed
+- Widescreen: the scope fills the window; 1280x720 by default and the
+  window size is remembered
 
 0.1.10
 - New simplified tutorial

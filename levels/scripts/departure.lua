@@ -20,8 +20,7 @@ return {
 		for i, exit in ipairs(EXITS) do
 			local p = g.planes[i]
 			if p and p.state ~= "dead" and exit(p, g) then
-				p.state = "dead"
-				g.landed = g.landed + 1
+				g:killPlane(p, "landed", "land", "left the sector")
 			end
 		end
 	end,

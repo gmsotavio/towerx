@@ -13,12 +13,14 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 
 All game logic runs in a virtual 1000x780 space (the size the levels were
-designed for) at a fixed rate of `tact` ticks per second; drawing is scaled
-to the configured window resolution.
+designed for) at a fixed rate of `tact` ticks per second, like the original
+game. Drawing lives in src/radar.lua: it interpolates between ticks so
+planes move smoothly, and scales to any window size.
 ]]
 
 local ini = require("src.ini")
 local util = require("src.util")
+local radar = require("src.radar")
 
 local Game = {}
 Game.__index = Game
@@ -26,57 +28,53 @@ Game.__index = Game
 local VW, VH = 1000, 780
 
 -- Heading numbers: 1 N, 2 E, 3 S, 4 W, 5 NE, 6 SE, 7 SW, 8 NW (0 = stand still)
-local HEADINGS = {
+Game.HEADINGS = {
 	[1] = { 0, -1 }, [2] = { 1, 0 }, [3] = { 0, 1 }, [4] = { -1, 0 },
 	[5] = { 1, -1 }, [6] = { 1, 1 }, [7] = { -1, 1 }, [8] = { -1, -1 },
 }
+Game.HEADING_NAMES = { "N", "E", "S", "W", "NE", "SE", "SW", "NW", [0] = "HOLD" }
+local HEADINGS = Game.HEADINGS
 
 local HEADING_KEYS = {
-	{ "up", 1 }, { "right", 2 }, { "down", 3 }, { "left", 4 },
-	{ "w", 5 }, { "d", 6 }, { "s", 7 }, { "a", 8 },
+	up = 1, right = 2, down = 3, left = 4,
+	w = 5, d = 6, s = 7, a = 8,
 }
 
 local SPEED_KEYS = {
-	{ "1", 0.8 }, { "2", 0.9 }, { "3", 1.0 }, { "4", 1.1 }, { "5", 1.2 },
-	{ "6", 1.3 }, { "7", 1.4 }, { "8", 1.5 }, { "9", 1.6 },
+	["1"] = 0.8, ["2"] = 0.9, ["3"] = 1.0, ["4"] = 1.1, ["5"] = 1.2,
+	["6"] = 1.3, ["7"] = 1.4, ["8"] = 1.5, ["9"] = 1.6,
 }
 
--- Shared resources, loaded once.
-local res
+local ALT_STEP = 100     -- feet per +/- press or wheel notch
+local SELECT_RADIUS = 60 -- how close a click must be to a plane
+local TRAIL_LENGTH = 5   -- old positions kept per plane
 
-local function loadResources()
-	if res then return res end
-	local img = love.graphics.newImage
+-- Sounds, loaded once.
+local sounds
+
+local function loadSounds()
+	if sounds then return sounds end
 	local snd = function(p) return love.audio.newSource(p, "static") end
-	res = {
-		posgreen = img("images/posgreen.png"),
-		posred = img("images/posred.png"),
-		posorange = img("images/posorange.png"),
-		point = img("images/point.png"),
-		dead = img("images/dead.png"),
-		bar = img("images/barbottom.png"),
-		passed = img("images/passed.png"),
-		failed = img("images/failed.png"),
-		maps = {},
-		sound = {
-			explosion = snd("sound/explosion.wav"),
-			lost = snd("sound/lost.wav"),
-			failed = snd("sound/failed.wav"),
-			passed = snd("sound/passed.wav"),
-			land = snd("sound/land.wav"),
-			start = snd("sound/start2.wav"),
-			alarm = snd("sound/alert.wav"),
-		},
+	sounds = {
+		explosion = snd("sound/explosion.wav"),
+		lost = snd("sound/lost.wav"),
+		failed = snd("sound/failed.wav"),
+		passed = snd("sound/passed.wav"),
+		land = snd("sound/land.wav"),
+		start = snd("sound/start2.wav"),
+		alarm = snd("sound/alert.wav"),
 	}
-	res.sound.alarm:setLooping(true)
-	return res
+	sounds.alarm:setLooping(true)
+	return sounds
 end
 
+local mapCache = {}
+
 local function mapImage(name)
-	if not res.maps[name] then
-		res.maps[name] = love.graphics.newImage("levels/" .. name)
+	if not mapCache[name] then
+		mapCache[name] = love.graphics.newImage("levels/" .. name)
 	end
-	return res.maps[name]
+	return mapCache[name]
 end
 
 local function num(v, default)
@@ -89,7 +87,7 @@ end
 
 function Game.new(app, level)
 	local self = setmetatable({}, Game)
-	loadResources()
+	loadSounds()
 	self.app = app
 	self.level = level
 	self.starttime = love.timer.getTime()
@@ -102,11 +100,12 @@ function Game.new(app, level)
 	-- texts
 	self.title = get("level", "name", level)
 	self.unlocks = get("level", "unlocks", level)
-	self.info = {
-		get("level", "description", ""),
-		get("messages", "l1", ""), get("messages", "l2", ""),
-		get("messages", "l3", ""), get("messages", "l4", ""),
-	}
+	self.description = get("level", "description", "")
+	self.messages = {}
+	for i = 1, 4 do
+		local m = get("messages", "l" .. i, "")
+		if m ~= "" then self.messages[#self.messages + 1] = m end
+	end
 
 	-- environment
 	self.nspeed = math.floor(num(get("game", "speed"), 0.5) * 5) -- normal speed
@@ -131,9 +130,10 @@ function Game.new(app, level)
 	end
 
 	-- map animation frames
-	self.maps = {}
+	self.maps, self.mapNames = {}, {}
 	for _, name in ipairs(ini.list(get("game", "map"))) do
 		self.maps[#self.maps + 1] = mapImage(name)
+		self.mapNames[#self.mapNames + 1] = name
 	end
 	self.mapframe = 1
 
@@ -143,17 +143,14 @@ function Game.new(app, level)
 	self.dead, self.lost, self.landed = 0, 0, 0
 	self.stime = 0
 	self.mission = ""      -- "", "passed" or "failed"
+	self.started = false   -- false while the briefing is shown
 	self.paused = true
 	self.alarm = false
 	self.score = 0
-	self.trail = { {}, {}, {} }
+	self.trail = {}
 	self.console = {}
-	self.cscroll = 15
-	self.introColor = 255
-	self.introWait = 40
-	self.glow1, self.glow1up = 125, true
-	self.glow2, self.glow2up = 125, true
 	self.acc = 0
+	self.alpha = 1         -- interpolation between the last two ticks
 
 	-- level script
 	local scriptPath = "levels/" .. get("mission", "script", "scripts/dummy") .. ".lua"
@@ -165,30 +162,36 @@ function Game.new(app, level)
 end
 
 function Game:enter()
-	local c = self.app.config.config
-	local w, h = num(c.resx, VW), num(c.resy, VH)
-	love.window.setMode(w, h, { fullscreen = c.fullscreen == "1", resizable = false })
-	love.window.setTitle("Towerx")
+	love.window.setTitle("Towerx - " .. self.title)
 	love.audio.setVolume(self.app.sound and 1 or 0)
+	love.keyboard.setKeyRepeat(true)
 	print("[Game loaded in " .. string.format("%.3f", love.timer.getTime() - self.starttime) .. " seconds.]")
 	self:log("Game started")
+end
+
+local function newPlane(t)
+	return {
+		num = t.num or util.flightname(),
+		x = t.x or 0, y = t.y or 0,
+		heading = t.heading or 1,
+		state = "nop", tag = t.tag or "none",
+		speed = t.speed or 1.2, speedTarget = t.speedTarget or t.speed or 1.2,
+		alt = t.alt, altTarget = t.altTarget or t.alt,
+		nearest = nil, nearestDist = 0,
+	}
 end
 
 function Game:createPlanes(n)
 	local g100 = math.floor(self.ground / 100)
 	for _ = 1, n do
-		local sp = love.math.random(8, 17) / 10
 		local alt = love.math.random(g100 + 3, g100 + 18) * 100
-		self.planes[#self.planes + 1] = {
-			num = util.flightname(),
+		self.planes[#self.planes + 1] = newPlane({
 			heading = love.math.random(1, 8),
 			x = love.math.random(50, VW - 50),
 			y = love.math.random(50, VH - 30),
-			state = "nop", tag = "none",
-			speed = sp, speedTarget = sp,
-			alt = alt, altTarget = alt,
-			nearest = nil, nearestDist = 0,
-		}
+			speed = love.math.random(8, 17) / 10,
+			alt = alt,
+		})
 	end
 
 	-- special planes defined by the level override the first random ones
@@ -196,14 +199,10 @@ function Game:createPlanes(n)
 	local xs, ys, dirs, nums = get("planex"), get("planey"), get("planedir"), get("planenum")
 	local tags, speeds, alts = get("planetag"), get("planespeed"), get("planealt")
 	for i = 1, #xs do
-		local p = self.planes[i]
-		if not p then
-			p = { state = "nop", nearestDist = 0, speed = 1, speedTarget = 1,
-				alt = self.ground + 600, altTarget = self.ground + 600, num = util.flightname() }
-			self.planes[i] = p
-		end
-		p.x, p.y = num(xs[i], p.x or 0), num(ys[i], p.y or 0)
-		p.heading = num(dirs[i], p.heading or 0)
+		local p = self.planes[i] or newPlane({ alt = self.ground + 600, speed = 1 })
+		self.planes[i] = p
+		p.x, p.y = num(xs[i], p.x), num(ys[i], p.y)
+		p.heading = num(dirs[i], p.heading)
 		p.num = nums[i] or p.num
 		p.tag = tags[i] or "none"
 		p.speed = num(speeds[i], p.speed)
@@ -218,17 +217,14 @@ end
 ---------------------------------------------------------------------------
 
 -- Adds a plane during the game. Fields: num, x, y, heading, speed, alt, tag.
+-- Like the original game it then climbs to ground+600ft at speed 1.2.
 function Game:addPlane(t)
-	self.planes[#self.planes + 1] = {
-		num = t.num or util.flightname(),
-		x = t.x or 0, y = t.y or 0,
-		heading = t.heading or 1,
-		state = "nop", tag = t.tag or "none",
-		speed = t.speed or 1.2, speedTarget = t.speedTarget or 1.2,
-		alt = t.alt or self.ground + 600, altTarget = t.altTarget or self.ground + 600,
-		nearestDist = 0,
-	}
-	self:log("Plane started.")
+	local p = newPlane(t)
+	p.alt = t.alt or self.ground + 600
+	p.altTarget = t.altTarget or self.ground + 600
+	p.speedTarget = t.speedTarget or 1.2
+	self.planes[#self.planes + 1] = p
+	self:log((p.num) .. " started")
 end
 
 function Game:selected()
@@ -239,32 +235,33 @@ function Game:keyDown(...)
 	return love.keyboard.isDown(...)
 end
 
+-- Removes a plane from play. counter: "landed", "lost" or "dead".
+function Game:killPlane(p, counter, sound, message)
+	p.state = "dead"
+	p.fate = ({ landed = "landed", lost = "lost", dead = "crashed" })[counter]
+	self[counter] = self[counter] + 1
+	if sound then self:play(sound) end
+	if message then self:log(p.num .. " " .. message) end
+end
+
+function Game:log(text)
+	table.insert(self.console, 1, { text = text, time = love.timer.getTime() })
+	self.console[8] = nil
+	print(string.format("%.2f: %s", love.timer.getTime() - self.starttime, text))
+end
+
+function Game:play(name)
+	local s = sounds[name]
+	s:stop()
+	s:play()
+end
+
 Game.distance = function(_, a, b) return util.distance(a.x, a.y, b.x, b.y) end
 Game.width, Game.height = VW, VH
 
 ---------------------------------------------------------------------------
 -- Logic
 ---------------------------------------------------------------------------
-
-function Game:log(text)
-	table.insert(self.console, 1, text)
-	self.console[8] = nil
-	self.cscroll = 15
-	print(string.format("%.2f: %s", love.timer.getTime() - self.starttime, text))
-end
-
-function Game:play(name)
-	local s = res.sound[name]
-	s:stop()
-	s:play()
-end
-
-function Game:killPlane(p, counter, sound, message)
-	p.state = "dead"
-	self[counter] = self[counter] + 1
-	self:play(sound)
-	self:log(p.num .. " " .. message)
-end
 
 -- Altitude and speed move slowly towards their targets.
 function Game:adjust()
@@ -295,6 +292,7 @@ function Game:checkCollision()
 				p.state = (best < self.warndis and similar) and "danger" or "nop"
 				if best < 8 and similar then
 					p.state, q.state = "dead", "dead"
+					p.fate, q.fate = "crashed", "crashed"
 					self.dead = self.dead + 2
 					self:play("explosion")
 					self:log(p.num .. " collided with " .. q.num)
@@ -344,13 +342,11 @@ function Game:checkAlarm()
 		if p.state == "danger" then danger = true break end
 	end
 	if not danger and self.alarm then
-		res.sound.alarm:stop()
+		sounds.alarm:stop()
 		self.alarm = false
-		self:log("Alarm OFF")
 	elseif danger and not self.alarm then
-		res.sound.alarm:play()
+		sounds.alarm:play()
 		self.alarm = true
-		self:log("Alarm ON")
 	end
 end
 
@@ -358,9 +354,9 @@ function Game:endMission(result)
 	self.mission = result
 	self.paused = true
 	self.alarm = false
-	res.sound.alarm:stop()
+	sounds.alarm:stop()
 	if result == "passed" then
-		for _, s in ipairs({ "explosion", "lost", "land" }) do res.sound[s]:stop() end
+		for _, s in ipairs({ "explosion", "lost", "land" }) do sounds[s]:stop() end
 		self:log("Level passed")
 		self:play("passed")
 	else
@@ -379,8 +375,13 @@ function Game:checkMission()
 	end
 end
 
+-- Distance a plane with speed factor 1 moves in one tick.
+function Game:tickStep()
+	return self.speed * 0.5 * math.floor(self.calcinterval / 2)
+end
+
 function Game:movePlanes()
-	local step = self.speed * 0.5 * math.floor(self.calcinterval / 2)
+	local step = self:tickStep()
 	for _, p in ipairs(self.planes) do
 		local h = HEADINGS[p.heading]
 		if p.state ~= "dead" and h then
@@ -390,64 +391,23 @@ function Game:movePlanes()
 	end
 end
 
--- Keeps three old positions of every plane to draw a trail.
+-- Keeps old positions of every plane to draw a trail.
 function Game:logPoints()
 	if self.linterval <= 0 and not self.paused then
 		local snap = {}
 		for i, p in ipairs(self.planes) do snap[i] = { p.x, p.y } end
 		table.insert(self.trail, 1, snap)
-		self.trail[4] = nil
+		self.trail[TRAIL_LENGTH + 1] = nil
 		self.linterval = math.floor(self.tact / 2)
 	end
 end
 
-function Game:animate()
-	if self.glow1up then
-		self.glow1 = self.glow1 + 12
-		if self.glow1 > 225 then self.glow1up = false end
-	else
-		self.glow1 = self.glow1 - 12
-		if self.glow1 < 125 then self.glow1up = true end
-	end
-	if self.glow2up then
-		self.glow2 = self.glow2 + 30
-		if self.glow2 > 240 then self.glow2up = false end
-	else
-		self.glow2 = self.glow2 - 30
-		if self.glow2 < 125 then self.glow2up = true end
-	end
-
-	self.mapframe = self.mapframe % math.max(#self.maps, 1) + 1
-	if self.cscroll > 0 then self.cscroll = self.cscroll - 4 end
-	if not self.paused then
-		self.introWait = self.introWait - 2
-		self.introColor = math.max(self.introColor - 10, 0)
-	end
-end
-
--- Plane commands work while the key is held, like the original game.
-function Game:handleControls()
-	local p = self:selected()
-	if not p or p.tag == "dummy" then return end
-	local down = love.keyboard.isDown
-	for _, k in ipairs(HEADING_KEYS) do
-		if down(k[1]) then p.heading = k[2] return end
-	end
-	for _, k in ipairs(SPEED_KEYS) do
-		if down(k[1], "kp" .. k[1]) then p.speedTarget = k[2] return end
-	end
-	if down("=", "+", "kp+") then
-		p.altTarget = math.floor(p.altTarget) + 50
-	elseif down("-", "kp-") then
-		p.altTarget = math.floor(p.altTarget) - 50
-	end
-end
-
 function Game:tick()
+	-- remember positions for interpolation
+	for _, p in ipairs(self.planes) do p.px, p.py = p.x, p.y end
+
 	if self.gecalced == self.calcinterval then self.gecalced = 0 end
 	self.gecalced = self.gecalced + 1
-
-	self:handleControls()
 
 	if not self.paused then
 		self.stime = self.stime + 1
@@ -464,7 +424,7 @@ function Game:tick()
 	end
 	if not self.paused then self:movePlanes() end
 	self:logPoints()
-	self:animate()
+	self.mapframe = self.mapframe % math.max(#self.maps, 1) + 1
 
 	self.score = util.score(self.landed, self.dead + self.lost, self.stime)
 end
@@ -476,42 +436,92 @@ function Game:update(dt)
 		self.acc = self.acc - step
 		self:tick()
 	end
+	self.alpha = self.paused and 1 or self.acc / step
 end
 
 ---------------------------------------------------------------------------
 -- Input
 ---------------------------------------------------------------------------
 
-function Game:leave()
-	res.sound.alarm:stop()
-	love.event.quit()
+-- The selected plane, if it can take commands.
+function Game:controllable()
+	local p = self:selected()
+	if p and p.state ~= "dead" and p.tag ~= "dummy" then return p end
 end
 
-function Game:keypressed(key)
-	if key == "escape" or key == "q" then
-		self:leave()
+function Game:changeAltitude(dir)
+	local p = self:controllable()
+	if not p then return end
+	local t = p.altTarget
+	if dir > 0 then
+		p.altTarget = math.floor(t / ALT_STEP) * ALT_STEP + ALT_STEP
+	else
+		p.altTarget = math.ceil(t / ALT_STEP) * ALT_STEP - ALT_STEP
+	end
+end
+
+-- Selects the next (or previous) plane still flying.
+function Game:cycleSelection(dir)
+	local n = #self.planes
+	for k = 1, n do
+		local i = (self.sel - 1 + dir * k) % n + 1
+		if self.planes[i].state ~= "dead" then
+			self.sel = i
+			return
+		end
+	end
+end
+
+function Game:togglePause()
+	if self.mission ~= "" then return end
+	self:play("start")
+	self.paused = not self.paused
+	if not self.started then
+		self.started = true
+		self.startedAt = love.timer.getTime()
+	elseif self.paused then
+		sounds.alarm:stop()
+		self.alarm = false
+		self:log("Game paused")
+	else
+		self:log("Game continued")
+	end
+end
+
+function Game:keypressed(key, _, isrepeat)
+	local p = self:controllable()
+
+	if key == "=" or key == "+" or key == "kp+" then
+		self:changeAltitude(1)
+	elseif key == "-" or key == "kp-" then
+		self:changeAltitude(-1)
+	elseif key == "tab" then
+		local shift = love.keyboard.isDown("lshift", "rshift")
+		self:cycleSelection(shift and -1 or 1)
+	elseif isrepeat then
+		return -- everything below reacts once per key press
+	elseif HEADING_KEYS[key] then
+		if p then p.heading = HEADING_KEYS[key] end
+	elseif SPEED_KEYS[key] or SPEED_KEYS[key:match("^kp(%d)$") or ""] then
+		if p then p.speedTarget = SPEED_KEYS[key] or SPEED_KEYS[key:sub(3)] end
+	elseif key == "escape" or key == "q" then
+		sounds.alarm:stop()
+		love.event.quit()
 	elseif key == "r" then
-		res.sound.alarm:stop()
+		sounds.alarm:stop()
 		if self.mission == "passed" and self.app.levelExists(self.unlocks) then
 			self.app.playLevel(self.unlocks)
 		else
 			self.app.playLevel(self.level)
 		end
-	elseif key == "b" then
-		if self.mission ~= "" then return end
-		self:play("start")
-		self.paused = not self.paused
-		if self.paused then
-			res.sound.alarm:stop()
-			self.alarm = false
-			self:log("Game paused")
-		else
-			self:log("Game continued")
-		end
-	elseif key == "n" then
+	elseif key == "space" or key == "b" then
+		self:togglePause()
+	elseif key == "n" or key == "m" then
 		self.app.sound = not self.app.sound
 		love.audio.setVolume(self.app.sound and 1 or 0)
 		self:log(self.app.sound and "Sound on" or "Sound off")
+	elseif key == "return" and love.keyboard.isDown("lalt", "ralt") then
+		self.app.toggleFullscreen()
 	elseif key == "f10" then
 		self.speed = self.nspeed
 	elseif key == "f12" then
@@ -521,194 +531,30 @@ function Game:keypressed(key)
 	end
 end
 
-function Game:toVirtual(x, y)
-	local w, h = love.graphics.getDimensions()
-	return x * VW / w, y * VH / h
-end
-
--- The plane nearest to the mouse pointer gets selected.
-function Game:mousemoved(x, y)
-	local mx, my = self:toVirtual(x, y)
-	local best, nearest = 1000, 1
+-- A left click selects the nearest flying plane close to the pointer.
+function Game:mousepressed(x, y, button)
+	if button ~= 1 then return end
+	local mx, my = radar.toVirtual(x, y)
+	local best, nearest = SELECT_RADIUS, nil
 	for i, p in ipairs(self.planes) do
 		if p.state ~= "dead" then
 			local d = util.distance(mx, my, p.x, p.y)
 			if d < best then best, nearest = d, i end
 		end
 	end
-	self.sel = nearest
+	if nearest then self.sel = nearest end
+end
+
+function Game:wheelmoved(_, y)
+	if y > 0 then self:changeAltitude(1) elseif y < 0 then self:changeAltitude(-1) end
 end
 
 function Game:quit()
-	res.sound.alarm:stop()
-end
-
----------------------------------------------------------------------------
--- Drawing
----------------------------------------------------------------------------
-
-local lg = love.graphics
-
-local function color(r, g, b)
-	lg.setColor(r / 255, g / 255, b / 255)
-end
-
-function Game:drawPlanes()
-	local sel = self:selected()
-	local mono = 16
-	for i, p in ipairs(self.planes) do
-		local x, y = p.x, p.y
-		local label, labelColor, info, infoColor
-		if p.state == "danger" then
-			labelColor, infoColor = { 255, 50, 50 }, { 255, 50, 50 }
-			info = "DIS " .. math.floor(p.nearestDist)
-			lg.setColor(1, 1, 1)
-			lg.draw(res.posred, x - 7, y - 3)
-			local q = p.nearest and self.planes[p.nearest]
-			if q then
-				color(150, 150, 150)
-				lg.line(x, y, q.x, q.y)
-			end
-			local h = HEADINGS[p.heading]
-			if h then
-				local len = math.floor(self.warndis * 1.5)
-				color(220, 0, 0)
-				lg.line(x, y, x + h[1] * len, y + h[2] * len)
-			end
-			color(self.glow2, 0, 0)
-			lg.setLineWidth(i == self.sel and 2 or 1)
-			lg.circle("line", x, y, self.warndis)
-			lg.setLineWidth(1)
-			if i == self.sel then
-				labelColor = { 255, self.glow1, self.glow1 }
-				infoColor = labelColor
-			end
-		elseif p.state == "nop" then
-			labelColor, infoColor = { 0, 255, 0 }, { 0, 255, 0 }
-			local alt, target = math.floor(p.alt), math.floor(p.altTarget)
-			info = "ALT " .. alt .. (alt ~= target and ("->" .. target) or "")
-			lg.setColor(1, 1, 1)
-			lg.draw(res.posgreen, x - 7, y - 3)
-			if i == self.sel then
-				color(0, self.glow1, 0)
-				lg.setLineWidth(2)
-				lg.circle("line", x, y, self.warndis)
-				lg.setLineWidth(1)
-				labelColor = { self.glow1, 255, self.glow1 }
-				infoColor = labelColor
-			elseif sel and util.altcheck(p.alt, sel.alt) then
-				color(0, 200, 0)
-				lg.circle("line", x, y, self.warndis)
-			end
-		else -- dead
-			labelColor = { 125, 125, 125 }
-			lg.setColor(1, 1, 1)
-			lg.draw(res.dead, x - 7, y - 3)
-		end
-
-		label = p.num
-		util.text(label, mono, labelColor[1], labelColor[2], labelColor[3], x, y)
-		if info then
-			util.text(info, mono, infoColor[1], infoColor[2], infoColor[3], x, y + 15)
-		end
-	end
-end
-
-function Game:drawTrail()
-	lg.setColor(1, 1, 1)
-	for _, snap in ipairs(self.trail) do
-		for i, pos in ipairs(snap) do
-			local p = self.planes[i]
-			if p and p.state ~= "dead" then
-				lg.draw(res.point, math.floor(pos[1]), math.floor(pos[2]))
-			end
-		end
-	end
-end
-
-function Game:drawHud()
-	if self.introWait >= 0 then return end
-	lg.setColor(1, 1, 1)
-	if self.mission == "passed" then lg.draw(res.passed, 0, 0) end
-	if self.mission == "failed" then lg.draw(res.failed, 0, 0) end
-
-	local bw, bh = res.bar:getDimensions()
-	lg.draw(res.bar, 0, VH - 20, 0, VW / bw, 30 / bh)
-	lg.draw(res.bar, 0, 0, 0, VW / bw, 50 / bh)
-
-	if self.mission == "" then
-		if self.speed == self.nspeed then
-			util.text(self.app.version, 13, 180, 180, 180, VW - 40, VH - 21)
-		else
-			util.text("Speed +" .. (self.speed - self.nspeed), 13, 255, 20, 20, VW - 90, VH - 21)
-		end
-	end
-	util.text(self.app.sound and "Sound: on" or "Sound: off", 14, 255, 255, 255, 10, VH - 17)
-	util.text("Score: " .. math.floor(self.score), 14, 255, 255, 255, VW / 2 - 20, VH - 17)
-	util.text(self.title, 20, 255, 255, 255, 10, 5)
-	util.text(string.format("lost: %d // failed: %d // completed: %d // Ground at %dft",
-		self.lost, self.dead, self.landed, self.ground), 16, 255, 255, 255, 10, 25)
-end
-
-function Game:drawInfoBox()
-	if not self.paused then return end
-	local title, tc = "Game Paused", { 200, 200, 255 }
-	local lines = self.info
-	if self.introWait > 0 then title = "Press B to start!" end
-	if self.mission == "passed" then
-		title, tc, lines = "Level Passed", { 50, 255, 50 }, { "Press R to continue." }
-	elseif self.mission == "failed" then
-		title, tc, lines = "Level Failed", { 255, 0, 0 }, { "Press R to try again." }
-	end
-	util.text(title, 20, tc[1], tc[2], tc[3], 10, 50)
-	for i, line in ipairs(lines) do
-		if i == 1 then
-			util.text(line, 16, 220, 220, 255, 10, 70)
-		else
-			util.text(line, 16, 255, 255, 255, 10, 70 + (i - 1) * 15)
-		end
-	end
-end
-
-function Game:drawConsole()
-	if self.introWait >= 0 then return end
-	local shades = { 255, 220, 190, 160, 130, 100, 70 }
-	for i, line in ipairs(self.console) do
-		if i > 7 then break end
-		local c = shades[i]
-		util.text(line, 14, c, c, c, 10, VH - 50 - (i - 1) * 15 + self.cscroll)
-	end
-end
-
-function Game:drawIntro()
-	if self.introWait > 0 then
-		local c = self.introColor
-		util.text(self.title, 60, c, c, c, 20, VH - 100)
-	end
+	sounds.alarm:stop()
 end
 
 function Game:draw()
-	local w, h = lg.getDimensions()
-	lg.clear(0, 0, 0)
-	lg.push()
-	lg.scale(w / VW, h / VH)
-
-	lg.setColor(1, 1, 1)
-	local map = self.maps[self.mapframe]
-	if map then
-		local mw, mh = map:getDimensions()
-		lg.draw(map, 0, 0, 0, VW / mw, VH / mh)
-	end
-
-	self:drawPlanes()
-	self:drawTrail()
-	self:drawHud()
-	self:drawInfoBox()
-	self:drawConsole()
-	self:drawIntro()
-
-	lg.pop()
-	lg.setColor(1, 1, 1)
+	radar.draw(self)
 end
 
 return Game

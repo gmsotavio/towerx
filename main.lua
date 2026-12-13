@@ -36,6 +36,23 @@ function app.saveConfig()
 	ini.save("towerx.conf", app.config)
 end
 
+-- Applies the window settings from towerx.conf.
+function app.applyWindow()
+	local c = app.config.config
+	local w, h = tonumber(c.width) or 1280, tonumber(c.height) or 720
+	love.window.setMode(w, h, {
+		fullscreen = c.fullscreen == "1", fullscreentype = "desktop",
+		resizable = true, highdpi = true, minwidth = 640, minheight = 500,
+	})
+end
+
+function app.toggleFullscreen()
+	local c = app.config.config
+	c.fullscreen = c.fullscreen == "1" and "0" or "1"
+	love.window.setFullscreen(c.fullscreen == "1", "desktop")
+	app.saveConfig()
+end
+
 function app.setState(state)
 	app.state = state
 	if state.enter then state:enter() end
@@ -98,14 +115,16 @@ end
 
 function love.load(args)
 	love.graphics.setDefaultFilter("linear", "linear")
+	love.graphics.setBackgroundColor(0.01, 0.02, 0.02)
 	print("")
 	print("TOWERX ATC GAME")
 
 	app.config = ini.load("towerx.conf") or ini.parse("[config]\n")
 	local c = app.config.config
 	c.fullscreen = c.fullscreen or "0"
-	c.resx = c.resx or "1000"
-	c.resy = c.resy or "780"
+	c.width = c.width or "1280"
+	c.height = c.height or "720"
+	c.resx, c.resy = nil, nil -- old 4:3 size settings, replaced by width/height
 	c.level = c.level or "tutorial"
 	c.version = nil -- older saves stored it; the version lives in main.lua now
 	print("You're using Version ", app.version)
@@ -120,6 +139,8 @@ function love.load(args)
 		love.event.quit()
 		return
 	end
+
+	app.applyWindow()
 
 	local level = (arg1 and arg1 ~= "") and arg1 or c.level
 	if not levelExists(level) then
@@ -146,8 +167,20 @@ function love.keypressed(key, scancode, isrepeat)
 	if app.state and app.state.keypressed then app.state:keypressed(key, scancode, isrepeat) end
 end
 
-function love.mousemoved(x, y)
-	if app.state and app.state.mousemoved then app.state:mousemoved(x, y) end
+function love.mousepressed(x, y, button)
+	if app.state and app.state.mousepressed then app.state:mousepressed(x, y, button) end
+end
+
+function love.wheelmoved(x, y)
+	if app.state and app.state.wheelmoved then app.state:wheelmoved(x, y) end
+end
+
+-- Remember the window size for the next start.
+function love.resize(w, h)
+	local c = app.config and app.config.config
+	if not c or love.window.getFullscreen() then return end
+	c.width, c.height = tostring(math.floor(w)), tostring(math.floor(h))
+	app.saveConfig()
 end
 
 function love.quit()
