@@ -19,7 +19,8 @@
   (AF1581 TURN LEFT HEADING 270, CLIMB AND MAINTAIN 1500 FT); a plane
   without radio contact gives NO REPLY
 - Short term conflict alert: planes that will come into conflict within
-  10 seconds on their current headings show STCA before the alarm
+  10 seconds on their current headings show STCA before the alarm,
+  with a double beep
 - Best score per level, kept in towerx.conf and shown in the briefing
   and when the level is passed
 - Display themes (--theme, or T while playing), kept in towerx.conf

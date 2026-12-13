@@ -111,6 +111,7 @@ local function loadSounds()
 		alarm = snd("sound/alert.wav"),
 		transmit = sfx.transmit(),
 		readback = sfx.readback(),
+		stca = sfx.stca(),
 	}
 	sounds.alarm:setLooping(true)
 	return sounds
@@ -430,6 +431,7 @@ function Game:predictConflicts()
 							p.stca, q.stca = p.stca or j, q.stca or i
 							if old[i] ~= j and old[j] ~= i then
 								self:log("STCA " .. p.num .. " " .. q.num)
+								self:play("stca")
 							end
 							break
 						end

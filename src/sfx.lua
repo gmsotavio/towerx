@@ -1,6 +1,7 @@
 --[[
 Sound effects made in code instead of sound files: microphone clicks
-for the radio calls and the pilots' answers.
+for the radio calls and the pilots' answers, and the short term
+conflict alert.
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -40,6 +41,19 @@ end
 function sfx.readback()
 	return love.audio.newSource(make(0.17, function(t)
 		return click(t, 1500) + click(t - 0.11, 1400)
+	end), "static")
+end
+
+-- The short term conflict alert: two short beeps, softer and higher
+-- than the conflict alarm, so they tell apart.
+function sfx.stca()
+	local beep, gap, f = 0.07, 0.06, 1250
+	return love.audio.newSource(make(2 * beep + gap, function(t)
+		local u = t < beep and t or t - beep - gap
+		if u < 0 or u > beep then return 0 end
+		local edge = math.min(1, u / 0.005, (beep - u) / 0.005)
+		local w = 2 * math.pi * f * u
+		return (math.sin(w) + math.sin(3 * w) / 4) * 0.35 * edge
 	end), "static")
 end
 
