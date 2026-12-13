@@ -15,6 +15,9 @@
   the readout, like on a real scope
 - Data blocks show the assigned speed while a plane is still speeding
   up or slowing down, like the assigned altitude
+- Every command shows as a radio transmission in standard phraseology
+  (AF1581 TURN LEFT HEADING 270, CLIMB AND MAINTAIN 1500 FT); a plane
+  without radio contact gives NO REPLY
 - Widescreen: the scope fills the window; 1280x720 by default and the
   window size is remembered
 

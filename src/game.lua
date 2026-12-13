@@ -47,6 +47,7 @@ local SPEED_KEYS = {
 }
 
 local ALT_STEP = 100     -- feet per +/- press or wheel notch
+local RADIO_MERGE = 1.5  -- s: repeated clearances for one plane share a line
 local SELECT_RADIUS = 60 -- how close a click must be to a plane
 local TRAIL_LENGTH = 5   -- old positions kept per plane
 
@@ -245,10 +246,24 @@ function Game:killPlane(p, counter, sound, message)
 	if message then self:log(p.num .. " " .. message) end
 end
 
-function Game:log(text)
-	table.insert(self.console, 1, { text = text, time = love.timer.getTime() })
+function Game:log(text, kind)
+	table.insert(self.console, 1, { text = text, time = love.timer.getTime(), kind = kind })
 	self.console[8] = nil
 	print(string.format("%.2f: %s", love.timer.getTime() - self.starttime, text))
+end
+
+-- A radio transmission to a plane, in standard phraseology. A new one of
+-- the same kind for the same plane soon after replaces the last line (when
+-- the altitude is stepped several times, only the final clearance shows).
+function Game:radio(p, kind, text)
+	text = p.num .. " " .. text
+	local last = self.console[1]
+	local key = p.num .. "/" .. kind
+	if last and last.kind == key and love.timer.getTime() - last.time < RADIO_MERGE then
+		last.text, last.time = text, love.timer.getTime()
+		return
+	end
+	self:log(text, key)
 end
 
 function Game:play(name)
@@ -450,8 +465,43 @@ function Game:controllable()
 	if p and p.state ~= "dead" and p.tag ~= "dummy" then return p end
 end
 
-function Game:changeAltitude(dir)
+-- The selected plane, if it can take commands. A plane without radio
+-- contact is called anyway, but does not answer.
+function Game:commandable()
 	local p = self:controllable()
+	if p then return p end
+	p = self:selected()
+	if p and p.state ~= "dead" then self:radio(p, "noreply", "NO REPLY") end
+end
+
+function Game:setHeading(h)
+	local p = self:commandable()
+	if not p or p.heading == h then return end
+	local new, old = Game.HEADING_DEGREES[h], Game.HEADING_DEGREES[p.heading]
+	local text = string.format("HEADING %03d", new)
+	if old then
+		text = (((new - old) % 360 <= 180) and "TURN RIGHT " or "TURN LEFT ") .. text
+	else
+		text = "FLY " .. text
+	end
+	p.heading = h
+	self:radio(p, "heading", text)
+end
+
+function Game:setSpeed(v)
+	local p = self:commandable()
+	if not p or p.speedTarget == v then return end
+	p.speedTarget = v
+	local knots = math.floor(v * 100 + 0.5)
+	if math.abs(v - p.speed) < 0.01 then
+		self:radio(p, "speed", string.format("MAINTAIN %d KNOTS", knots))
+	else
+		self:radio(p, "speed", string.format("%s SPEED %d KNOTS", v > p.speed and "INCREASE" or "REDUCE", knots))
+	end
+end
+
+function Game:changeAltitude(dir)
+	local p = self:commandable()
 	if not p then return end
 	local t = p.altTarget
 	if dir > 0 then
@@ -459,6 +509,9 @@ function Game:changeAltitude(dir)
 	else
 		p.altTarget = math.ceil(t / ALT_STEP) * ALT_STEP - ALT_STEP
 	end
+	local verb = p.altTarget > p.alt and "CLIMB" or p.altTarget < p.alt and "DESCEND" or nil
+	local text = (verb and verb .. " AND " or "") .. string.format("MAINTAIN %d FT", p.altTarget)
+	self:radio(p, "altitude", text)
 end
 
 -- Selects the next (or previous) plane still flying.
@@ -490,8 +543,6 @@ function Game:togglePause()
 end
 
 function Game:keypressed(key, _, isrepeat)
-	local p = self:controllable()
-
 	if key == "=" or key == "+" or key == "kp+" then
 		self:changeAltitude(1)
 	elseif key == "-" or key == "kp-" then
@@ -502,9 +553,9 @@ function Game:keypressed(key, _, isrepeat)
 	elseif isrepeat then
 		return -- everything below reacts once per key press
 	elseif HEADING_KEYS[key] then
-		if p then p.heading = HEADING_KEYS[key] end
+		self:setHeading(HEADING_KEYS[key])
 	elseif SPEED_KEYS[key] or SPEED_KEYS[key:match("^kp(%d)$") or ""] then
-		if p then p.speedTarget = SPEED_KEYS[key] or SPEED_KEYS[key:sub(3)] end
+		self:setSpeed(SPEED_KEYS[key] or SPEED_KEYS[key:sub(3)])
 	elseif key == "escape" or key == "q" then
 		sounds.alarm:stop()
 		love.event.quit()
