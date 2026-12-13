@@ -45,6 +45,8 @@
 - Radio sounds: each call clicks the microphone, and the pilot answers
   with two clicks a moment later (a plane without radio contact stays
   silent); made in code, no new sound files
+- Crashes, landings, lost planes and alerts sound from the side of the
+  sector where they happen
 - Widescreen: the scope fills the window; 1280x720 by default and the
   window size is remembered
 - 4K and bigger screens: lines and strokes grow in whole pixels with the

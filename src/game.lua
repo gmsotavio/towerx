@@ -98,15 +98,20 @@ local TRAIL_LENGTH = 5   -- old positions kept per plane
 -- Sounds, loaded once.
 local sounds
 
+local PAN = 0.8 -- how far to the side the sounds of the sector edges go
+
 local function loadSounds()
 	if sounds then return sounds end
 	local snd = function(p) return love.audio.newSource(p, "static") end
+	-- sounds placed left or right must be mono
+	local mono = function(p) return love.audio.newSource(sfx.mono(love.sound.newSoundData(p)), "static") end
+	love.audio.setDistanceModel("none") -- placing a sound pans it, without making it quieter
 	sounds = {
-		explosion = snd("sound/explosion.wav"),
-		lost = snd("sound/lost.wav"),
+		explosion = mono("sound/explosion.wav"),
+		lost = mono("sound/lost.wav"),
 		failed = snd("sound/failed.wav"),
 		passed = snd("sound/passed.wav"),
-		land = snd("sound/land.wav"),
+		land = mono("sound/land.wav"),
 		start = snd("sound/start2.wav"),
 		alarm = snd("sound/alert.wav"),
 		transmit = sfx.transmit(),
@@ -294,7 +299,7 @@ function Game:killPlane(p, counter, sound, message)
 	p.fate = ({ landed = "landed", lost = "lost", dead = "crashed" })[counter]
 	self[counter] = self[counter] + 1
 	self:rumble(counter)
-	if sound then self:play(sound) end
+	if sound then self:play(sound, p.x) end
 	if message then self:log(p.num .. " " .. message) end
 end
 
@@ -345,9 +350,14 @@ function Game:updateReadbacks()
 	end
 end
 
-function Game:play(name)
+-- Plays a sound; with x (a place in the sector), from that side.
+function Game:play(name, x)
 	local s = sounds[name]
 	s:stop()
+	if s:getChannelCount() == 1 then
+		local pan = x and math.max(-1, math.min(1, x / VW * 2 - 1)) * PAN or 0
+		s:setPosition(pan, 0, -math.sqrt(1 - pan * pan))
+	end
 	s:play()
 end
 
@@ -389,7 +399,7 @@ function Game:checkCollision()
 					p.state, q.state = "dead", "dead"
 					p.fate, q.fate = "crashed", "crashed"
 					self.dead = self.dead + 2
-					self:play("explosion")
+					self:play("explosion", (p.x + q.x) / 2)
 					self:rumble("dead")
 					self:log(p.num .. " collided with " .. q.num)
 				end
@@ -431,7 +441,7 @@ function Game:predictConflicts()
 							p.stca, q.stca = p.stca or j, q.stca or i
 							if old[i] ~= j and old[j] ~= i then
 								self:log("STCA " .. p.num .. " " .. q.num)
-								self:play("stca")
+								self:play("stca", (p.x + q.x) / 2)
 							end
 							break
 						end

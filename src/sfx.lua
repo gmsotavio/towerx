@@ -1,7 +1,7 @@
 --[[
 Sound effects made in code instead of sound files: microphone clicks
-for the radio calls and the pilots' answers, and the short term
-conflict alert.
+for the radio calls and the pilots' answers, the short term conflict
+alert, and a mono mixdown for sounds placed left or right.
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -55,6 +55,17 @@ function sfx.stca()
 		local w = 2 * math.pi * f * u
 		return (math.sin(w) + math.sin(3 * w) / 4) * 0.35 * edge
 	end), "static")
+end
+
+-- A mono copy of a sound (stereo ones are mixed down).
+function sfx.mono(data)
+	if data:getChannelCount() == 1 then return data end
+	local n = data:getSampleCount()
+	local out = love.sound.newSoundData(n, data:getSampleRate(), data:getBitDepth(), 1)
+	for i = 0, n - 1 do
+		out:setSample(i, (data:getSample(i, 1) + data:getSample(i, 2)) / 2)
+	end
+	return out
 end
 
 return sfx
