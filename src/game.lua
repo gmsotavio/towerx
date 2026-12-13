@@ -221,7 +221,7 @@ end
 
 function Game:enter()
 	love.window.setTitle("Towerx - " .. self.title)
-	love.audio.setVolume(self.app.sound and 1 or 0)
+	self.app.applyVolume()
 	love.keyboard.setKeyRepeat(true)
 	print("[Game loaded in " .. string.format("%.3f", love.timer.getTime() - self.starttime) .. " seconds.]")
 	self:log("Game started")
@@ -747,9 +747,12 @@ function Game:keypressed(key, _, isrepeat)
 	elseif key == "space" or key == "b" then
 		self:togglePause()
 	elseif key == "n" or key == "m" then
-		self.app.sound = not self.app.sound
-		love.audio.setVolume(self.app.sound and 1 or 0)
+		self.app.setSound(not self.app.sound)
 		self:log(self.app.sound and "Sound on" or "Sound off")
+	elseif key == "," or key == "." then
+		local app = self.app
+		app.setSound(true, app.volume + (key == "." and 1 or -1))
+		self:log(string.format("Volume %d%%", app.volume * 10))
 	elseif key == "t" then
 		self.app.nextTheme()
 		self:log("Display " .. radar.theme:upper())

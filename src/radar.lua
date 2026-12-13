@@ -667,7 +667,7 @@ local HELP = {
 	"CLICK SELECT ACFT   TAB   NEXT ACFT",
 	"ARROW HEADING       WASD  DIAGONAL",
 	"+/-   ALTITUDE      1-9   SPEED",
-	"N     AUDIO         ESC   QUIT",
+	"N ,.  AUDIO/VOLUME  ESC   QUIT",
 }
 
 local PAD_HELP = {

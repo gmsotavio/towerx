@@ -31,7 +31,8 @@ local app = {
 	version = "0.2.0",
 	config = nil,   -- towerx.conf contents
 	state = nil,    -- the running game
-	sound = true,   -- sound on/off, kept between levels
+	sound = true,   -- sound on/off (towerx.conf: sound = 1 or 0)
+	volume = 10,    -- 0 to 10 (towerx.conf: volume)
 }
 
 function app.saveConfig()
@@ -83,6 +84,22 @@ function app.nextTheme()
 		if t == radar.theme then return app.setTheme(list[i % #list + 1]) end
 	end
 	return app.setTheme(list[1])
+end
+
+-- Applies the volume and mute settings.
+function app.applyVolume()
+	love.audio.setVolume(app.sound and app.volume / 10 or 0)
+end
+
+-- Turns the sound on or off, or (with volume) sets the volume, which also
+-- turns the sound on; both are remembered.
+function app.setSound(on, volume)
+	app.sound = on
+	if volume then app.volume = math.max(0, math.min(10, volume)) end
+	app.config.config.sound = on and "1" or "0"
+	app.config.config.volume = tostring(app.volume)
+	app.applyVolume()
+	app.saveConfig()
 end
 
 function app.toggleFullscreen()
@@ -166,6 +183,8 @@ function love.load(args)
 	c.height = c.height or "720"
 	c.resx, c.resy = nil, nil -- old 4:3 size settings, replaced by width/height
 	c.level = c.level or "tutorial"
+	app.sound = c.sound ~= "0"
+	app.volume = math.max(0, math.min(10, math.floor(tonumber(c.volume) or 10)))
 	c.version = nil -- older saves stored it; the version lives in main.lua now
 	print("You're using Version ", app.version)
 
