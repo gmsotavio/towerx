@@ -27,7 +27,7 @@ local SW, SH = 1000, 780      -- sector size (game coordinates)
 local lg = love.graphics
 
 -- Themes, in the order T cycles through them.
-radar.themes = { "arts", "ppi" }
+radar.themes = { "arts", "ppi", "modern" }
 local T = require("src.themes.arts")
 local font = vfont
 
@@ -58,7 +58,10 @@ local function ink(a, color)
 	lg.setColor(c[1], c[2], c[3], a)
 end
 
+local measuring = false -- true while panels are measured: say draws nothing
+
 local function say(str, x, y, size, a, color)
+	if measuring then return end
 	ink(a or NORMAL, color)
 	font.print(str, x, y, size or TEXT)
 end
@@ -376,7 +379,7 @@ local function drawScope(game)
 	-- video map (first frame only: a video map does not blink)
 	local img, name = game.maps[1], game.mapNames[1]
 	if img then
-		ink(MAP)
+		ink(T.mapLevel or MAP, T.map)
 		lg.draw(videomap(img, name), 0, 0, 0, 1 / view.s, 1 / view.s)
 		local iw, ih = img:getDimensions()
 		for _, r in ipairs(MAP_TEXT[name] or {}) do
@@ -387,18 +390,22 @@ local function drawScope(game)
 	end
 
 	-- sector boundary: planes beyond it are lost
-	ink(DIM * 0.8)
+	ink(DIM * 0.8, T.boundary)
 	lw(1)
 	local x1, y1, x2, y2 = -60, -20, SW + 50, SH + 20
-	dashLine(x1, y1, x2, y1, 10, 6)
-	dashLine(x2, y1, x2, y2, 10, 6)
-	dashLine(x2, y2, x1, y2, 10, 6)
-	dashLine(x1, y2, x1, y1, 10, 6)
+	if T.solidBoundary then
+		lg.rectangle("line", x1, y1, x2 - x1, y2 - y1)
+	else
+		dashLine(x1, y1, x2, y1, 10, 6)
+		dashLine(x2, y1, x2, y2, 10, 6)
+		dashLine(x2, y2, x1, y2, 10, 6)
+		dashLine(x1, y2, x1, y1, 10, 6)
+	end
 
 	-- range rings and bearing ticks around the radar site (a round tube
 	-- has its azimuth scale on the bezel instead)
 	local cx, cy = radarSite(game)
-	ink(RING)
+	ink(T.ringLevel or RING, T.ring)
 	for r = 100, 1500, 100 do lg.circle("line", cx, cy, r, 160) end
 	for deg = 0, T.round and -1 or 350, 10 do
 		local a = math.rad(deg - 90)
@@ -475,11 +482,24 @@ local function drawTarget(game, i, p)
 	local conflict = p.state == "danger"
 	local a = (selected or conflict or p.stca) and BRIGHT or NORMAL
 	local h = game.HEADINGS[p.heading]
+	-- colour: alerts and radio failure stand out where the theme has colours
+	local col = conflict and T.alert or p.stca and T.warn or p.tag == "dummy" and T.nordo or T.track
 	lw(1)
+
+	-- history dots: the last positions of the track
+	if T.history then
+		for n, snap in ipairs(game.trail) do
+			local pos = snap[i]
+			if pos then
+				ink(a * (0.7 - n * 0.11), col)
+				lg.circle("fill", pos[1], pos[2], 1.6 * k, 8)
+			end
+		end
+	end
 
 	-- velocity vector: where the plane will be in 4 seconds
 	if h then
-		ink(a * 0.7)
+		ink(a * 0.7, col)
 		local dist = game:tickStep() * p.speed * game.tact * 4
 		local len = math.sqrt(h[1] * h[1] + h[2] * h[2])
 		lg.line(x, y, x + h[1] / len * dist, y + h[2] / len * dist)
@@ -487,22 +507,22 @@ local function drawTarget(game, i, p)
 
 	-- separation ring ("J-ring")
 	if conflict then
-		ink(BRIGHT)
+		ink(BRIGHT, T.alert)
 		lg.circle("line", x, y, game.warndis, 48)
 	elseif selected then
-		ink(DIM)
+		ink(DIM, T.track)
 		dashCircle(x, y, game.warndis, 36)
 	end
 
 	-- position symbol, European style: square = secondary radar track,
 	-- cross = primary return only (no radio contact)
-	ink(a)
+	ink(a, col)
 	lw(1.3)
 	if p.tag == "dummy" then
 		lg.line(x - 4 * k, y, x + 4 * k, y)
 		lg.line(x, y - 4 * k, x, y + 4 * k)
 	else
-		lg.rectangle("line", x - 3 * k, y - 3 * k, 6 * k, 6 * k)
+		lg.rectangle(T.history and "fill" or "line", x - 3 * k, y - 3 * k, 6 * k, 6 * k)
 	end
 	lw(1)
 
@@ -520,7 +540,7 @@ local function drawTarget(game, i, p)
 	line2 = line2 .. " " .. spd .. " " .. heading(game, p)
 	local lines = { p.num, line2 }
 	if conflict then lines[3] = "CA" elseif p.stca then lines[3] = "STCA" end
-	if p.tag == "dummy" then lines[#lines + 1] = "NORDO" end
+	if p.tag == "dummy" then lines[#lines + 1] = T.nordo and "RCF" or "NORDO" end
 
 	local size = TEXT * k
 	local lh = font.lineHeight(size)
@@ -530,14 +550,23 @@ local function drawTarget(game, i, p)
 	local bx, by = dataBlockPlace(x, y, w, hgt)
 
 	-- leader line
-	ink(a * 0.7)
+	ink(a * 0.7, col)
 	local ax = bx > x and bx - 2 * k or bx + w + 2 * k
 	local ay = by + size / 2
 	lg.line(x + (ax > x and 4 or -4) * k, y + (ay > y and 3 or -3) * k, ax, ay)
 
+	-- the selected label is framed on a modern console
+	if selected and T.panels then
+		local m = 2 * k
+		lg.setColor(T.panel)
+		lg.rectangle("fill", bx - m, by - m, w + m * 2, hgt + m * 2)
+		ink(0.8, T.track)
+		lg.rectangle("line", bx - m, by - m, w + m * 2, hgt + m * 2)
+	end
+
 	if conflict and not blink(2) then return end -- conflict alert: block blinks
-	for k, l in ipairs(lines) do
-		say(l, bx, by + (k - 1) * lh, size, a)
+	for n, l in ipairs(lines) do
+		say(l, bx, by + (n - 1) * lh, size, a, col)
 	end
 end
 
@@ -609,18 +638,22 @@ end
 -- Aircraft list, top right: every aircraft still in the sector.
 local function drawAircraftList(game, x, y)
 	local lh = font.lineHeight(TEXT)
-	say("ACFT", x, y, TEXT, DIM)
-	y = y + lh
+	if not T.panels then
+		say("ACFT", x, y, TEXT, DIM)
+		y = y + lh
+	end
 	for i, p in ipairs(game.planes) do
 		if p.state ~= "dead" then
 			local mark = (i == game.sel) and ">" or " "
 			local line = string.format("%s%-7s %s %s", mark, p.num:sub(1, 7), hundreds(p.alt), tens(p.speed))
 			if p.state == "danger" then line = line .. " CA" elseif p.stca then line = line .. " ST" end
-			say(line, x, y, TEXT, (i == game.sel or p.state == "danger" or p.stca) and BRIGHT or NORMAL)
+			local col = p.state == "danger" and T.alert or p.stca and T.warn or nil
+			say(line, x, y, TEXT, (i == game.sel or p.state == "danger" or p.stca) and BRIGHT or NORMAL, col)
 			y = y + lh
 			if y > view.TH - 80 then break end
 		end
 	end
+	return y
 end
 
 local HELP = {
@@ -659,8 +692,10 @@ local function drawGeneralInfo(game, x, y, width)
 		prompt = game.started and "SPACE TO RESUME" or "SPACE TO START"
 	end
 
-	say("GI", x, y, TEXT, DIM)
-	y = y + lh
+	if not T.panels then
+		say("GI", x, y, TEXT, DIM)
+		y = y + lh
+	end
 	for _, para in ipairs(body) do
 		for _, l in ipairs(font.wrap(para:upper(), TEXT, width)) do
 			say(l, x, y, TEXT, NORMAL)
@@ -684,6 +719,21 @@ local function drawGeneralInfo(game, x, y, width)
 	end
 	y = y + lh * 0.4
 	if game.mission ~= "" or blink(1) then say(prompt, x, y, TEXT, BRIGHT) end
+	return y + TEXT
+end
+
+-- Readout of the selected aircraft: heading, altitude and speed.
+function radar.readout(game, p)
+	local line = string.format("HDG %s ALT %d", heading(game, p), math.floor(p.alt))
+	if math.floor(p.altTarget) ~= math.floor(p.alt) then
+		line = line .. "→" .. math.floor(p.altTarget)
+	end
+	line = line .. string.format(" SPD %.1f", p.speed)
+	if tens(p.speedTarget) ~= tens(p.speed) then
+		line = line .. string.format("→%.1f", p.speedTarget)
+	end
+	if p.tag == "dummy" then line = line .. (T.nordo and " RCF" or " NORDO") end
+	return line
 end
 
 -- Preview area, bottom: system messages (newest last) and the readout
@@ -697,22 +747,72 @@ local function drawPreview(game, x, y)
 
 	local p = game:selected()
 	if p and p.state ~= "dead" then
-		local line = string.format("%s HDG %s ALT %d", p.num,
-			heading(game, p), math.floor(p.alt))
-		if math.floor(p.altTarget) ~= math.floor(p.alt) then
-			line = line .. "→" .. math.floor(p.altTarget)
-		end
-		line = line .. string.format(" SPD %.1f", p.speed)
-		if tens(p.speedTarget) ~= tens(p.speed) then
-			line = line .. string.format("→%.1f", p.speedTarget)
-		end
-		if p.tag == "dummy" then line = line .. " NORDO" end
+		local line = p.num .. " " .. radar.readout(game, p)
 		local right = (view.wide and not T.round) and (view.tgx + SW - 10) or (view.TW - 12)
 		sayRight(line, right, y, TEXT, NORMAL)
 	end
 end
 
+-- Modern console: text areas are windows with a title bar. fn(x, y)
+-- draws the contents and returns where they end; it is run once without
+-- drawing to measure them.
+local function panel(title, x, y, w, fn)
+	local pad, bar = 5, TEXT + 6
+	measuring = true
+	local bottom = fn(x + pad, y + bar + pad)
+	measuring = false
+	if not bottom then return end
+	local h = bottom - y + pad
+	lg.setColor(T.panel)
+	lg.rectangle("fill", x, y, w, h)
+	lg.setColor(T.panelBar)
+	lg.rectangle("fill", x, y, w, bar)
+	lw(1)
+	ink(0.5, T.boundary)
+	lg.rectangle("line", x, y, w, h)
+	say(title, x + pad, y + 3, TEXT, DIM)
+	fn(x + pad, y + bar + pad)
+	return y + h
+end
+
+local function drawPanels(game)
+	local margin = 10
+	local left = margin
+	local y = panel("SYSTEM", left, margin, 130, function(x, y) return drawSystemData(game, x, y) end)
+	panel("TRAFFIC", view.TW - margin - LIST_W - 10, margin, LIST_W + 10,
+		function(x, y) return drawAircraftList(game, x, y) end)
+	local inner = view.wide and math.max(margin, view.tgx + 10) or margin
+	local top = view.wide and view.tgy + 40 or y + 10
+	if game.paused then
+		panel("INFO", inner, top, 390, function(x, y) return drawGeneralInfo(game, x, y, 380) end)
+	end
+	-- messages and the selected aircraft, along the bottom
+	local lh = font.lineHeight(TEXT)
+	local n = math.min(#game.console, 4)
+	if n > 0 then
+		local h = n * lh
+		panel("MESSAGES", inner, view.TH - margin - h - TEXT - 16, 390, function(x, y)
+			for i = n, 1, -1 do
+				local e = game.console[i]
+				say(e.text, x, y + (n - i) * lh, TEXT, i == 1 and NORMAL or DIM)
+			end
+			return y + h - (lh - TEXT)
+		end)
+	end
+	local p = game:selected()
+	if p and p.state ~= "dead" then
+		local line = radar.readout(game, p)
+		local w = font.width(line, TEXT) + 10
+		local right = view.wide and (view.tgx + SW - 10) or (view.TW - margin)
+		panel(p.num, right - w, view.TH - margin - TEXT - 16 - lh, w, function(x, y)
+			say(line, x, y, TEXT, NORMAL)
+			return y + TEXT
+		end)
+	end
+end
+
 local function drawTextAreas(game)
+	if T.panels then return drawPanels(game) end
 	local margin = 12
 	local y = drawSystemData(game, margin, margin)
 	drawAircraftList(game, view.TW - margin - LIST_W, margin)

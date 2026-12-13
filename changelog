@@ -27,6 +27,9 @@
   amber phosphor, raw returns from a slow sweep, plaques with callsign
   and altitude left at each plane's last return, azimuth scale on the
   bezel
+- "modern" theme: today's consoles, with a blue-grey raster display,
+  colours for alerts and radio failure, history dots instead of a
+  sweep, a sans serif font and the text areas in titled windows
 - Gamepad support: stick or D-pad for heading, A/B or triggers for
   altitude, Y/X for speed, shoulder buttons to select planes
 - Widescreen: the scope fills the window; 1280x720 by default and the

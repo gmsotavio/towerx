@@ -22,6 +22,14 @@ directory, e.g. ~/.local/share/love/towerx/towerx.conf on Linux.
 Edit that copy to change the starting window size. The window can be
 resized freely and its size is remembered; ALT+ENTER toggles fullscreen.
 
+DISPLAY THEMES
+  love . --theme arts     ARTS-era console (1970s-1990s), green phosphor
+  love . --theme ppi      round PPI tube (1950s-1970s), amber phosphor,
+                          plaques instead of data blocks
+  love . --theme modern   today's consoles: raster display, colours,
+                          history dots, windows
+T switches the theme while playing; the choice is remembered.
+
 KEYS
 are listed in the "keys" file
 
@@ -29,7 +37,9 @@ PROJECT LAYOUT
 main.lua, conf.lua     LÖVE entry point and window configuration
 src/game.lua           game logic and input
 src/radar.lua          radar scope display
+src/themes/*.lua       display themes (arts, ppi, modern)
 src/vfont.lua          stroke font for the scope
+src/rfont.lua          raster font for the modern theme
 src/ini.lua            config file reader/writer
 src/util.lua           helpers (distances, flight names, score)
 levels/*.cfg           level definitions
