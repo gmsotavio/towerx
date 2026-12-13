@@ -1,10 +1,11 @@
 --[[
-Towerx radar display, drawn like the scope of an old air traffic
-control console: monochrome green phosphor, a line-drawn video map with
-the sector boundary, range rings, a rotating sweep that paints primary
-returns which slowly fade, ARTS-style data blocks and plain text areas
-(system data, aircraft list, general information, messages). Text uses
-the stroke font in src/vfont.lua.
+Towerx radar display, drawn like the scope of an air traffic control
+console: a line-drawn video map with the sector boundary, range rings,
+data blocks and plain text areas (system data, aircraft list, general
+information, messages). How it looks depends on the theme (src/themes):
+the default, "arts", is an old console with monochrome green phosphor, a
+rotating sweep that paints primary returns which slowly fade and the
+stroke font in src/vfont.lua.
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -25,10 +26,22 @@ local radar = {}
 local SW, SH = 1000, 780      -- sector size (game coordinates)
 local lg = love.graphics
 
-local SWEEP_PERIOD = 2.5      -- seconds per antenna turn
-local DECAY = 5.0             -- seconds for a full-intensity return to fade out
-local SWEEP_GLOW = 0.05       -- sweep afterglow intensity (fades in SWEEP_GLOW * DECAY s)
-local GREEN = { 0.40, 1.00, 0.45 }
+-- Themes, in the order T cycles through them.
+radar.themes = { "arts" }
+local T = require("src.themes.arts")
+local font = vfont
+
+function radar.setTheme(name)
+	local known = false
+	for _, t in ipairs(radar.themes) do known = known or t == name end
+	if not known then return false end
+	local theme = require("src.themes." .. name)
+	T = theme
+	font = theme.font == "raster" and require("src.rfont") or vfont
+	radar.theme = name
+	return true
+end
+radar.theme = "arts"
 
 -- Intensity levels
 local MAP, RING, DIM, NORMAL, BRIGHT = 0.24, 0.11, 0.42, 0.75, 1.0
@@ -38,17 +51,20 @@ local LIST_W = 125            -- width of the aircraft list
 
 local TAU = math.pi * 2
 
-local function ink(a)
-	lg.setColor(GREEN[1], GREEN[2], GREEN[3], a)
+-- Sets the drawing colour: the theme's foreground (or color) at
+-- intensity a.
+local function ink(a, color)
+	local c = color or T.fg
+	lg.setColor(c[1], c[2], c[3], a)
 end
 
-local function say(str, x, y, size, a)
-	ink(a or NORMAL)
-	vfont.print(str, x, y, size or TEXT)
+local function say(str, x, y, size, a, color)
+	ink(a or NORMAL, color)
+	font.print(str, x, y, size or TEXT)
 end
 
-local function sayRight(str, x, y, size, a)
-	say(str, x - vfont.width(str, size or TEXT), y, size, a)
+local function sayRight(str, x, y, size, a, color)
+	say(str, x - font.width(str, size or TEXT), y, size, a, color)
 end
 
 local function blink(hz)
@@ -90,6 +106,7 @@ local function updateView()
 	local pixels = math.min(lg.getPixelWidth() * SH / SW, lg.getPixelHeight())
 	view.px = math.max(1, math.floor(pixels / 1080 + 0.5)) / lg.getDPIScale()
 	vfont.stroke = 1.1 * view.px / view.s
+	if font.setScale then font.setScale(view.s) end
 end
 
 -- Sets the line width in pixels (scaled for big screens; the drawing is
@@ -233,7 +250,8 @@ end
 local function updatePhosphor(game)
 	ensurePhosphor()
 	local dt = love.timer.getDelta()
-	local angle = (love.timer.getTime() / SWEEP_PERIOD * TAU) % TAU
+	local sw = T.sweep
+	local angle = (love.timer.getTime() / sw.period * TAU) % TAU
 	local prev = lastAngle or angle
 	lastAngle = angle
 	local swept = (angle - prev) % TAU
@@ -245,7 +263,7 @@ local function updatePhosphor(game)
 	lg.setScissor()
 
 	-- fade everything a little (in steps big enough for 8 bit canvases)
-	fadeAcc = fadeAcc + dt / DECAY
+	fadeAcc = fadeAcc + dt / sw.decay
 	if fadeAcc >= 3 / 255 then
 		lg.setBlendMode("subtract")
 		lg.setColor(fadeAcc, fadeAcc, fadeAcc, 1)
@@ -259,8 +277,8 @@ local function updatePhosphor(game)
 	-- sweep afterglow: the sector swept since the last frame
 	if swept > 0 and swept < 1 then
 		local n = math.max(1, math.ceil(swept / math.rad(1)))
-		local g = SWEEP_GLOW
-		lg.setColor(GREEN[1] * g, GREEN[2] * g, GREEN[3] * g, 1)
+		local g, c = sw.glow, T.fg
+		lg.setColor(c[1] * g, c[2] * g, c[3] * g, 1)
 		for k = 0, n - 1 do
 			local a1, a2 = prev + swept * k / n, prev + swept * (k + 1) / n
 			lg.polygon("fill", cx, cy,
@@ -271,7 +289,8 @@ local function updatePhosphor(game)
 
 	-- primary returns: painted when the sweep passes over a plane
 	lw(3)
-	lg.setColor(GREEN[1] * 0.9, GREEN[2] * 0.9, GREEN[3] * 0.9, 1)
+	local c = T.fg
+	lg.setColor(c[1] * 0.9, c[2] * 0.9, c[3] * 0.9, 1)
 	for _, p in ipairs(game.planes) do
 		if p.state ~= "dead" then
 			local x, y = planePos(game, p)
@@ -343,7 +362,7 @@ local function drawScope(game)
 	end
 
 	-- the sweep line itself (its afterglow is in the phosphor layer)
-	if lastAngle then
+	if T.sweep and lastAngle then
 		ink(0.30)
 		lg.line(cx, cy, cx + math.cos(lastAngle) * 2500, cy + math.sin(lastAngle) * 2500)
 	end
@@ -374,7 +393,7 @@ local function drawFixes(game)
 			ink(DIM)
 			dashCircle(pt.x, pt.y, pt.dis, 24)
 			local label = hundreds(pt.alt)
-			say(label, pt.x - vfont.width(label, 7) / 2, pt.y - 3, 7, DIM)
+			say(label, pt.x - font.width(label, 7) / 2, pt.y - 3, 7, DIM)
 		end
 	end
 end
@@ -454,9 +473,9 @@ local function drawTarget(game, i, p)
 	if p.tag == "dummy" then lines[#lines + 1] = "NORDO" end
 
 	local size = TEXT
-	local lh = vfont.lineHeight(size)
+	local lh = font.lineHeight(size)
 	local w = 0
-	for _, l in ipairs(lines) do w = math.max(w, vfont.width(l, size)) end
+	for _, l in ipairs(lines) do w = math.max(w, font.width(l, size)) end
 	local hgt = #lines * lh - (lh - size)
 	local bx, by = dataBlockPlace(x, y, w, hgt)
 
@@ -489,9 +508,9 @@ end
 
 -- System data area, top left.
 local function drawSystemData(game, x, y)
-	local lh = vfont.lineHeight(TEXT)
+	local lh = font.lineHeight(TEXT)
 	say(os.date("!%H%M/%S"), x, y, 9, NORMAL)
-	y = y + vfont.lineHeight(9) + 2
+	y = y + font.lineHeight(9) + 2
 	say(game.title, x, y, TEXT, NORMAL); y = y + lh
 	say("GND " .. hundreds(game.ground), x, y, TEXT, DIM); y = y + lh
 	say("SIM " .. simClock(game), x, y, TEXT, DIM); y = y + lh
@@ -509,7 +528,7 @@ end
 
 -- Aircraft list, top right: every aircraft still in the sector.
 local function drawAircraftList(game, x, y)
-	local lh = vfont.lineHeight(TEXT)
+	local lh = font.lineHeight(TEXT)
 	say("ACFT", x, y, TEXT, DIM)
 	y = y + lh
 	for i, p in ipairs(game.planes) do
@@ -540,7 +559,7 @@ local PAD_HELP = {
 -- General information area: briefing, pause and end of level.
 local function drawGeneralInfo(game, x, y, width)
 	if not game.paused then return end
-	local lh = vfont.lineHeight(TEXT)
+	local lh = font.lineHeight(TEXT)
 	local body, prompt = {}, nil
 	if game.mission == "passed" then
 		body = { "LEVEL PASSED", string.format("LDG %d LOST %d CRASH %d", game.landed, game.lost, game.dead),
@@ -563,7 +582,7 @@ local function drawGeneralInfo(game, x, y, width)
 	say("GI", x, y, TEXT, DIM)
 	y = y + lh
 	for _, para in ipairs(body) do
-		for _, l in ipairs(vfont.wrap(para:upper(), TEXT, width)) do
+		for _, l in ipairs(font.wrap(para:upper(), TEXT, width)) do
 			say(l, x, y, TEXT, NORMAL)
 			y = y + lh
 		end
@@ -590,7 +609,7 @@ end
 -- Preview area, bottom: system messages (newest last) and the readout
 -- of the selected aircraft.
 local function drawPreview(game, x, y)
-	local lh = vfont.lineHeight(TEXT)
+	local lh = font.lineHeight(TEXT)
 	for i, entry in ipairs(game.console) do
 		if i > 4 then break end
 		say(entry.text, x, y - (i - 1) * lh, TEXT, i == 1 and NORMAL or DIM)
@@ -628,11 +647,11 @@ end
 
 function radar.draw(game)
 	updateView()
-	lg.clear(0, 0, 0)
+	lg.clear(T.background)
 	lg.setLineStyle("smooth")
 	lg.setScissor()
 
-	updatePhosphor(game)
+	if T.sweep then updatePhosphor(game) end
 
 	lg.push()
 	sectorTransform()
@@ -641,10 +660,12 @@ function radar.draw(game)
 	lg.pop()
 
 	-- phosphor layer (sweep afterglow and returns)
-	lg.setBlendMode("add")
-	lg.setColor(1, 1, 1, 1)
-	lg.draw(phosphor, 0, 0)
-	lg.setBlendMode("alpha")
+	if T.sweep then
+		lg.setBlendMode("add")
+		lg.setColor(1, 1, 1, 1)
+		lg.draw(phosphor, 0, 0)
+		lg.setBlendMode("alpha")
+	end
 
 	lg.push()
 	sectorTransform()

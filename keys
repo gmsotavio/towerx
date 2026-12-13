@@ -6,6 +6,7 @@ W,A,S,D: Set new diagonal heading (NE, SE, SW, NW)
 SPACE or B - start / pause
 R - restart level or go to next level
 N or M - Turn on/off sound
+T - switch the display theme (arts, ppi, modern)
 ALT+ENTER - toggle fullscreen
 F10,F11,F12 - reset, decrease, increase game speed
 ESC,Q - quit

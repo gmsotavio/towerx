@@ -652,6 +652,9 @@ function Game:keypressed(key, _, isrepeat)
 		self.app.sound = not self.app.sound
 		love.audio.setVolume(self.app.sound and 1 or 0)
 		self:log(self.app.sound and "Sound on" or "Sound off")
+	elseif key == "t" then
+		self.app.nextTheme()
+		self:log("Display " .. radar.theme:upper())
 	elseif key == "return" and love.keyboard.isDown("lalt", "ralt") then
 		self.app.toggleFullscreen()
 	elseif key == "f10" then

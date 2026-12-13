@@ -19,11 +19,13 @@ Usage:
   love .              continue with the last level played (tutorial at first)
   love . <level>      play a level (e.g. love . tutorial)
   love . --list       list the levels in campaign order
+  love . --theme <t>  display theme: arts, ppi or modern (kept for next time)
   love . --help       show this help
 ]]
 
 local ini = require("src.ini")
 local Game = require("src.game")
+local radar = require("src.radar")
 
 local app = {
 	version = "0.2.0",
@@ -64,6 +66,23 @@ function app.recordScore(level, score)
 	app.config.scores[level] = tostring(score)
 	app.saveConfig()
 	return true
+end
+
+-- Switches the display theme and remembers it.
+function app.setTheme(name)
+	if not radar.setTheme(name) then return false end
+	app.config.config.theme = name
+	app.saveConfig()
+	return true
+end
+
+-- Switches to the next theme.
+function app.nextTheme()
+	local list = radar.themes
+	for i, t in ipairs(list) do
+		if t == radar.theme then return app.setTheme(list[i % #list + 1]) end
+	end
+	return app.setTheme(list[1])
 end
 
 function app.toggleFullscreen()
@@ -128,6 +147,7 @@ Usage:
   love .              continue with the last level played (tutorial at first)
   love . <level>      play a level (e.g. love . tutorial)
   love . --list       list the levels in campaign order
+  love . --theme <t>  display theme: ]] .. table.concat(radar.themes, ", ") .. [[ (kept for next time)
   love . --help       show this help
 
 Keys are listed in the "keys" file.]])
@@ -149,7 +169,29 @@ function love.load(args)
 	c.version = nil -- older saves stored it; the version lives in main.lua now
 	print("You're using Version ", app.version)
 
-	local arg1 = args and args[1]
+	-- options; what is left is the level name
+	local rest, theme = {}, nil
+	local i = 1
+	while args and args[i] do
+		local a = args[i]
+		if a == "--theme" or a == "-t" then
+			theme, i = args[i + 1], i + 1
+		elseif a:match("^%-%-theme=") then
+			theme = a:sub(9)
+		else
+			rest[#rest + 1] = a
+		end
+		i = i + 1
+	end
+	if theme and not radar.setTheme(theme) then
+		print("Unknown theme: " .. tostring(theme) .. " (themes: " .. table.concat(radar.themes, ", ") .. ")")
+		love.event.quit(1)
+		return
+	end
+	if not theme then radar.setTheme(c.theme or "arts") end
+	if theme then c.theme = theme end
+
+	local arg1 = rest[1]
 	if arg1 == "--list" or arg1 == "-l" then
 		printLevels()
 		love.event.quit()
