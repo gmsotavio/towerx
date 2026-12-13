@@ -533,7 +533,9 @@ local function drawGeneralInfo(game, x, y, width)
 	local body, prompt = {}, nil
 	if game.mission == "passed" then
 		body = { "LEVEL PASSED", string.format("LDG %d LOST %d CRASH %d", game.landed, game.lost, game.dead),
-			"SIM TIME " .. simClock(game), string.format("SCORE %d", math.floor(game.score)) }
+			"SIM TIME " .. simClock(game), string.format("SCORE %d", math.floor(game.score)),
+			game.newBest and (game.best and string.format("NEW BEST (WAS %d)", game.best) or "NEW BEST")
+				or string.format("BEST %d", game.best or 0) }
 		prompt = "R NEXT LEVEL  ESC QUIT"
 	elseif game.mission == "failed" then
 		body = { "LEVEL FAILED", string.format("LDG %d LOST %d CRASH %d", game.landed, game.lost, game.dead),
@@ -542,6 +544,8 @@ local function drawGeneralInfo(game, x, y, width)
 	else
 		body = { game.description }
 		for _, m in ipairs(game.messages) do body[#body + 1] = m end
+		local best = game.app.bestScore(game.level)
+		if best then body[#body + 1] = string.format("BEST SCORE %d", best) end
 		prompt = game.started and "SPACE TO RESUME" or "SPACE TO START"
 	end
 

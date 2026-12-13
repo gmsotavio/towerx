@@ -410,6 +410,9 @@ function Game:endMission(result)
 	sounds.alarm:stop()
 	if result == "passed" then
 		for _, s in ipairs({ "explosion", "lost", "land" }) do sounds[s]:stop() end
+		self.score = util.score(self.landed, self.dead + self.lost, self.stime)
+		self.best = self.app.bestScore(self.level)
+		self.newBest = self.app.recordScore(self.level, self.score)
 		self:log("Level passed")
 		self:play("passed")
 	else

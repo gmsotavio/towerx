@@ -20,6 +20,8 @@
   without radio contact gives NO REPLY
 - Short term conflict alert: planes that will come into conflict within
   10 seconds on their current headings show STCA before the alarm
+- Best score per level, kept in towerx.conf and shown in the briefing
+  and when the level is passed
 - Widescreen: the scope fills the window; 1280x720 by default and the
   window size is remembered
 

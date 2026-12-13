@@ -46,6 +46,26 @@ function app.applyWindow()
 	})
 end
 
+-- Best score of a level ([scores] in towerx.conf), or nil.
+function app.bestScore(level)
+	return tonumber(ini.get(app.config, "scores", level))
+end
+
+-- Records a score; returns true when it beats the best one.
+function app.recordScore(level, score)
+	score = math.floor(score)
+	local best = app.bestScore(level)
+	if best and score <= best then return false end
+	if not app.config.scores then
+		app.config.scores = {}
+		local order = app.config._order
+		order[#order + 1] = "scores"
+	end
+	app.config.scores[level] = tostring(score)
+	app.saveConfig()
+	return true
+end
+
 function app.toggleFullscreen()
 	local c = app.config.config
 	c.fullscreen = c.fullscreen == "1" and "0" or "1"
