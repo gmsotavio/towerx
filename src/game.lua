@@ -60,6 +60,18 @@ local STICK_ON, STICK_OFF = 0.6, 0.3            -- stick deflection thresholds
 local TRIGGER_ON, TRIGGER_OFF = 0.5, 0.2
 local PAD_DELAY, PAD_REPEAT = 0.4, 0.12         -- s: altitude buttons auto-repeat
 
+-- Gamepad rumble: { left (low frequency) motor, right (high frequency)
+-- motor, seconds } for each event.
+local RUMBLE = {
+	dead = { 1.0, 1.0, 0.45 },     -- crash or collision: a hard jolt
+	lost = { 0.25, 0.0, 0.15 },    -- a plane leaves the sector
+	landed = { 0.0, 0.35, 0.10 },  -- touchdown: a short soft tap
+	passed = { 0.2, 0.5, 0.30 },
+	failed = { 0.7, 0.2, 0.60 },
+	alarm = { 0.3, 0.3, 0.12 },    -- pulse while planes are in conflict
+}
+local ALARM_PULSE = 0.6 -- s between rumble pulses during a conflict
+
 local ALT_STEP = 100     -- feet per +/- press or wheel notch
 local STCA_TIME = 10     -- s: how far ahead conflicts are predicted
 local RADIO_MERGE = 1.5  -- s: repeated clearances for one plane share a line
@@ -170,6 +182,7 @@ function Game.new(app, level)
 	self.alpha = 1         -- interpolation between the last two ticks
 	self.padHold = nil     -- held gamepad altitude button: { dir, next repeat }
 	self.triggers = {}
+	self.pulse = 0         -- time to the next conflict rumble pulse
 
 	-- level script
 	local scriptPath = "levels/" .. get("mission", "script", "scripts/dummy") .. ".lua"
@@ -259,6 +272,7 @@ function Game:killPlane(p, counter, sound, message)
 	p.state = "dead"
 	p.fate = ({ landed = "landed", lost = "lost", dead = "crashed" })[counter]
 	self[counter] = self[counter] + 1
+	self:rumble(counter)
 	if sound then self:play(sound) end
 	if message then self:log(p.num .. " " .. message) end
 end
@@ -328,6 +342,7 @@ function Game:checkCollision()
 					p.fate, q.fate = "crashed", "crashed"
 					self.dead = self.dead + 2
 					self:play("explosion")
+					self:rumble("dead")
 					self:log(p.num .. " collided with " .. q.num)
 				end
 			else
@@ -421,6 +436,7 @@ end
 
 function Game:endMission(result)
 	self.mission = result
+	self:rumble(result)
 	self.paused = true
 	self.alarm = false
 	sounds.alarm:stop()
@@ -510,6 +526,17 @@ function Game:update(dt)
 		self:tick()
 	end
 	self.alpha = self.paused and 1 or self.acc / step
+
+	-- conflict alarm: the gamepad pulses along with it
+	if self.alarm and not self.paused then
+		self.pulse = self.pulse - dt
+		if self.pulse <= 0 then
+			self:rumble("alarm")
+			self.pulse = ALARM_PULSE
+		end
+	else
+		self.pulse = 0
+	end
 
 	local hold = self.padHold
 	if hold and love.timer.getTime() >= hold.next then
@@ -743,6 +770,15 @@ function Game:gamepadaxis(joystick, axis, value)
 			self.triggers[axis] = nil
 			if self.padHold and self.padHold.dir == dir then self.padHold = nil end
 		end
+	end
+end
+
+-- Shakes every connected gamepad that can vibrate.
+function Game:rumble(event)
+	local r = RUMBLE[event]
+	if not r or not love.joystick then return end
+	for _, j in ipairs(love.joystick.getJoysticks()) do
+		if j:isGamepad() and j:isVibrationSupported() then j:setVibration(r[1], r[2], r[3]) end
 	end
 end
 
