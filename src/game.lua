@@ -330,8 +330,10 @@ function Game:checkPoints()
 				if d <= pt.dis then
 					if pt.tag == "l" and util.altcheck(p.alt, pt.alt) and p.heading == pt.dir then
 						self:killPlane(p, "landed", "land", "reached its destination")
+						break
 					elseif pt.tag == "d" and math.floor(p.alt) <= pt.alt then
 						self:killPlane(p, "dead", "explosion", "crashed into something")
+						break
 					end
 				end
 			end
