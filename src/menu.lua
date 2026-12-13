@@ -28,7 +28,6 @@ function Menu.new(app)
 	self.lmove = 10 -- slide-out-left animation (next level)
 	self.rmove = 10 -- slide-out-right animation (previous level)
 	self.acc = 0
-	self.stall = 0
 	self.background = love.graphics.newImage("images/menubg.jpg")
 	self.top = love.graphics.newImage("images/top.png")
 	self:loadLevelInfo()
@@ -53,6 +52,10 @@ function Menu:saveLevel()
 	self.app.saveConfig()
 end
 
+function Menu:animating()
+	return self.lmove ~= 10 and self.lmove ~= 20 or self.rmove ~= 10 and self.rmove ~= 0
+end
+
 function Menu:keypressed(key)
 	if key == "escape" then
 		self:saveLevel()
@@ -60,6 +63,12 @@ function Menu:keypressed(key)
 	elseif key == "space" then
 		self:saveLevel()
 		self.app.playLevel(self.level)
+	elseif key == "right" and not self:animating() then
+		self.lmove = 9
+		self.rmove = 10
+	elseif key == "left" and not self:animating() then
+		self.rmove = 11
+		self.lmove = 10
 	end
 end
 
@@ -96,25 +105,11 @@ function Menu:stepRight()
 end
 
 function Menu:update(dt)
-	if self.stall > 0 then -- the original manager slept here
-		self.stall = self.stall - dt
-		return
-	end
 	self.acc = math.min(self.acc + dt, 0.25)
 	while self.acc >= TICK do
 		self.acc = self.acc - TICK
-		-- like the original: the arrow keys are read on every frame while
-		-- held, and each read waits 0.2s
-		if love.keyboard.isDown("right") then
-			self.lmove = 9
-			self.stall = 0.2
-		elseif love.keyboard.isDown("left") then
-			self.rmove = 11
-			self.stall = 0.2
-		end
 		self:stepLeft()
 		self:stepRight()
-		if self.stall > 0 then self.acc = 0 break end
 	end
 end
 
