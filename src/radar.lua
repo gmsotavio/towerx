@@ -398,7 +398,7 @@ local function drawTarget(game, i, p)
 	end
 
 	local conflict = p.state == "danger"
-	local a = (selected or conflict) and BRIGHT or NORMAL
+	local a = (selected or conflict or p.stca) and BRIGHT or NORMAL
 	local h = game.HEADINGS[p.heading]
 	lw(1)
 
@@ -444,7 +444,7 @@ local function drawTarget(game, i, p)
 	end
 	line2 = line2 .. " " .. spd .. " " .. heading(game, p)
 	local lines = { p.num, line2 }
-	if conflict then lines[3] = "CA" end
+	if conflict then lines[3] = "CA" elseif p.stca then lines[3] = "STCA" end
 	if p.tag == "dummy" then lines[#lines + 1] = "NORDO" end
 
 	local size = TEXT
@@ -510,8 +510,8 @@ local function drawAircraftList(game, x, y)
 		if p.state ~= "dead" then
 			local mark = (i == game.sel) and ">" or " "
 			local line = string.format("%s%-7s %s %s", mark, p.num:sub(1, 7), hundreds(p.alt), tens(p.speed))
-			if p.state == "danger" then line = line .. " CA" end
-			say(line, x, y, TEXT, (i == game.sel or p.state == "danger") and BRIGHT or NORMAL)
+			if p.state == "danger" then line = line .. " CA" elseif p.stca then line = line .. " ST" end
+			say(line, x, y, TEXT, (i == game.sel or p.state == "danger" or p.stca) and BRIGHT or NORMAL)
 			y = y + lh
 			if y > view.H - 80 then break end
 		end

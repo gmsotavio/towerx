@@ -18,6 +18,8 @@
 - Every command shows as a radio transmission in standard phraseology
   (AF1581 TURN LEFT HEADING 270, CLIMB AND MAINTAIN 1500 FT); a plane
   without radio contact gives NO REPLY
+- Short term conflict alert: planes that will come into conflict within
+  10 seconds on their current headings show STCA before the alarm
 - Widescreen: the scope fills the window; 1280x720 by default and the
   window size is remembered
 

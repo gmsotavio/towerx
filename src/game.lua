@@ -47,6 +47,7 @@ local SPEED_KEYS = {
 }
 
 local ALT_STEP = 100     -- feet per +/- press or wheel notch
+local STCA_TIME = 10     -- s: how far ahead conflicts are predicted
 local RADIO_MERGE = 1.5  -- s: repeated clearances for one plane share a line
 local SELECT_RADIUS = 60 -- how close a click must be to a plane
 local TRAIL_LENGTH = 5   -- old positions kept per plane
@@ -325,6 +326,42 @@ function Game:checkCollision()
 	end
 end
 
+-- Short term conflict alert: follows every pair of planes along their
+-- current headings for STCA_TIME seconds (altitudes moving towards their
+-- targets) and marks those that will come into conflict. Pairs already in
+-- conflict are left to the conflict alert.
+function Game:predictConflicts()
+	local planes, step = self.planes, self:tickStep()
+	local horizon, sample = STCA_TIME * self.tact, math.max(1, math.floor(self.tact / 2))
+	local function at(p, t)
+		local h = HEADINGS[p.heading] or { 0, 0 }
+		local d = math.max(-5 * t, math.min(5 * t, p.altTarget - p.alt))
+		return p.x + h[1] * step * p.speed * t, p.y + h[2] * step * p.speed * t, p.alt + d
+	end
+	local old = {}
+	for i, p in ipairs(planes) do old[i], p.stca = p.stca, nil end
+	for i, p in ipairs(planes) do
+		if p.state == "nop" then
+			for j = i + 1, #planes do
+				local q = planes[j]
+				if q.state == "nop" then
+					for t = sample, horizon, sample do
+						local px, py, pa = at(p, t)
+						local qx, qy, qa = at(q, t)
+						if util.distance(px, py, qx, qy) < self.warndis and util.altcheck(pa, qa) then
+							p.stca, q.stca = p.stca or j, q.stca or i
+							if old[i] ~= j and old[j] ~= i then
+								self:log("STCA " .. p.num .. " " .. q.num)
+							end
+							break
+						end
+					end
+				end
+			end
+		end
+	end
+end
+
 function Game:checkLost()
 	for _, p in ipairs(self.planes) do
 		if p.state ~= "dead" and (p.x < -60 or p.x > VW + 50 or p.y < -20 or p.y > VH + 20) then
@@ -429,6 +466,7 @@ function Game:tick()
 		self.stime = self.stime + 1
 		self:adjust()
 		self:checkCollision()
+		self:predictConflicts()
 		self:checkLost()
 		self:checkPoints()
 		self:checkAlarm()
