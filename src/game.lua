@@ -361,8 +361,6 @@ function Game:endMission(result)
 	self.paused = true
 	self.alarm = false
 	res.sound.alarm:stop()
-	if self.msoundp then return end
-	self.msoundp = true
 	if result == "passed" then
 		for _, s in ipairs({ "explosion", "lost", "land" }) do res.sound[s]:stop() end
 		self:log("Level passed")
@@ -451,13 +449,6 @@ function Game:tick()
 	if self.gecalced == self.calcinterval then self.gecalced = 0 end
 	self.gecalced = self.gecalced + 1
 
-	-- like the original game: after the end of a level the game is paused
-	-- again at the start of every tick
-	if self.mission ~= "" then
-		self.paused = true
-		res.sound.alarm:stop()
-	end
-
 	self:handleControls()
 	if table.remove(self.events, 1) == "motion" then
 		self:selectAt(love.mouse.getPosition())
@@ -512,6 +503,7 @@ function Game:keypressed(key)
 			self.app.playLevel(self.level)
 		end
 	elseif key == "b" then
+		if self.mission ~= "" then return end
 		self:play("start")
 		self.paused = not self.paused
 		if self.paused then
