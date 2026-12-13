@@ -23,6 +23,10 @@
 - Best score per level, kept in towerx.conf and shown in the briefing
   and when the level is passed
 - Display themes (--theme, or T while playing), kept in towerx.conf
+- "ppi" theme: round tube of the 1950s-1970s with long persistence
+  amber phosphor, raw returns from a slow sweep, plaques with callsign
+  and altitude left at each plane's last return, azimuth scale on the
+  bezel
 - Gamepad support: stick or D-pad for heading, A/B or triggers for
   altitude, Y/X for speed, shoulder buttons to select planes
 - Widescreen: the scope fills the window; 1280x720 by default and the

@@ -27,7 +27,7 @@ local SW, SH = 1000, 780      -- sector size (game coordinates)
 local lg = love.graphics
 
 -- Themes, in the order T cycles through them.
-radar.themes = { "arts" }
+radar.themes = { "arts", "ppi" }
 local T = require("src.themes.arts")
 local font = vfont
 
@@ -87,32 +87,50 @@ local function hundreds(ft)
 end
 
 -- View ---------------------------------------------------------------------
--- s: pixels per unit; W, H: window size in units; gx, gy: sector origin.
+-- Sector drawing: s pixels per unit; W, H: window size in units; gx, gy:
+-- sector origin. Text areas: ts pixels per unit; TW, TH, tgx, tgy alike.
+-- Usually s == ts; a round scope shrinks the sector to fit it in the tube,
+-- and k = ts / s keeps symbols and labels at their usual size.
 
-local view = { s = 1, W = SW, H = SH, gx = 0, gy = 0 }
+local view = { s = 1, W = SW, H = SH, gx = 0, gy = 0, ts = 1, k = 1, cur = 1, px = 1 }
+
+-- Sets the scale of the current transform: line widths are in pixels,
+-- like the beam of a vector display.
+local function setScale(scale)
+	view.cur = scale
+	vfont.stroke = 1.1 * view.px / scale
+	if font.setScale then font.setScale(scale) end
+end
 
 local function updateView()
 	local w, h = lg.getDimensions()
-	if w / h >= SW / SH then view.s = h / SH else view.s = w / SW end
+	view.ts = (w / h >= SW / SH) and h / SH or w / SW
+	view.s = view.ts
+	if T.round then
+		-- the tube's radius fits in the window; the whole sector fits in it
+		view.R = math.min(w, h) / 2 - 22 * view.ts
+		view.s = view.R / 640
+	end
+	view.k = view.ts / view.s
 	view.W, view.H = w / view.s, h / view.s
 	view.gx = (view.W - SW) / 2
 	view.gy = (view.H - SH) / 2
+	view.TW, view.TH = w / view.ts, h / view.ts
+	view.tgx, view.tgy = (view.TW - SW) / 2, (view.TH - SH) / 2
 	-- wide windows have room for the text columns beside the sector
-	view.wide = view.gx >= 70
+	view.wide = view.tgx >= 70
 	-- Lines are a pixel wide, like a vector display's beam, up to 1080p;
 	-- on bigger screens they grow in whole steps (2 px on 4K, 3 px on 5K)
 	-- so they keep their weight and stay sharp. px is in window units:
 	-- with the system's display scaling on, they already grow with it.
 	local pixels = math.min(lg.getPixelWidth() * SH / SW, lg.getPixelHeight())
 	view.px = math.max(1, math.floor(pixels / 1080 + 0.5)) / lg.getDPIScale()
-	vfont.stroke = 1.1 * view.px / view.s
-	if font.setScale then font.setScale(view.s) end
+	setScale(view.s)
 end
 
--- Sets the line width in pixels (scaled for big screens; the drawing is
--- scaled by view.s).
+-- Sets the line width in pixels (scaled for big screens).
 local function lw(px)
-	lg.setLineWidth(px * view.px / view.s)
+	lg.setLineWidth(px * view.px / view.cur)
 end
 
 -- Converts window coordinates to game coordinates.
@@ -217,11 +235,26 @@ end
 
 local phosphor, fadeAcc = nil, 0
 local lastAngle
+local painted = setmetatable({}, { __mode = "k" }) -- plane -> {x, y} of its last return
+
+-- On a float canvas the phosphor fades in proportion to its colour, so it
+-- keeps its hue; the amount comes from a shader, as vertex colours only
+-- have 8 bits. On 8 bit canvases all channels fade alike, in steps big
+-- enough not to round off.
+local float, fadeStep, fadeShader = false, 3 / 255, nil
 
 local function ensurePhosphor()
 	local w, h = lg.getDimensions()
 	if not phosphor or phosphor:getWidth() ~= w or phosphor:getHeight() ~= h then
-		phosphor = lg.newCanvas(w, h)
+		float = lg.getCanvasFormats()["rgba16f"] and true or false
+		fadeStep = float and 0.25 / 255 or 3 / 255
+		if float and not fadeShader then
+			fadeShader = lg.newShader([[
+				extern vec3 amount;
+				vec4 effect(vec4 color, Image tex, vec2 uv, vec2 sc) { return vec4(amount, 1.0); }
+			]])
+		end
+		phosphor = lg.newCanvas(w, h, { format = float and "rgba16f" or "normal" })
 		phosphor:renderTo(function() lg.clear(0, 0, 0, 0) end)
 	end
 end
@@ -245,6 +278,7 @@ end
 local function sectorTransform()
 	lg.scale(view.s)
 	lg.translate(view.gx, view.gy)
+	setScale(view.s)
 end
 
 local function updatePhosphor(game)
@@ -262,12 +296,19 @@ local function updatePhosphor(game)
 	lg.origin()
 	lg.setScissor()
 
-	-- fade everything a little (in steps big enough for 8 bit canvases)
+	-- fade everything a little
 	fadeAcc = fadeAcc + dt / sw.decay
-	if fadeAcc >= 3 / 255 then
+	if fadeAcc >= fadeStep then
 		lg.setBlendMode("subtract")
 		lg.setColor(fadeAcc, fadeAcc, fadeAcc, 1)
+		if float then
+			local c = T.fg
+			local m = fadeAcc / math.max(c[1], c[2], c[3])
+			lg.setShader(fadeShader)
+			fadeShader:send("amount", { c[1] * m, c[2] * m, c[3] * m })
+		end
 		lg.rectangle("fill", 0, 0, lg.getDimensions())
+		lg.setShader()
 		fadeAcc = 0
 	end
 
@@ -288,7 +329,8 @@ local function updatePhosphor(game)
 	end
 
 	-- primary returns: painted when the sweep passes over a plane
-	lw(3)
+	local blip = sw.blip or { width = 3, length = 4 }
+	lw(blip.width)
 	local c = T.fg
 	lg.setColor(c[1] * 0.9, c[2] * 0.9, c[3] * 0.9, 1)
 	for _, p in ipairs(game.planes) do
@@ -299,7 +341,9 @@ local function updatePhosphor(game)
 				local r = util.distance(x, y, cx, cy)
 				local nx, ny = 0, 1
 				if r > 0.01 then nx, ny = -(y - cy) / r, (x - cx) / r end
-				lg.line(x - nx * 4, y - ny * 4, x + nx * 4, y + ny * 4)
+				local l = blip.length * view.k
+				lg.line(x - nx * l, y - ny * l, x + nx * l, y + ny * l)
+				painted[p] = { x, y }
 			end
 		end
 	end
@@ -351,11 +395,12 @@ local function drawScope(game)
 	dashLine(x2, y2, x1, y2, 10, 6)
 	dashLine(x1, y2, x1, y1, 10, 6)
 
-	-- range rings and bearing ticks around the radar site
+	-- range rings and bearing ticks around the radar site (a round tube
+	-- has its azimuth scale on the bezel instead)
 	local cx, cy = radarSite(game)
 	ink(RING)
 	for r = 100, 1500, 100 do lg.circle("line", cx, cy, r, 160) end
-	for deg = 0, 350, 10 do
+	for deg = 0, T.round and -1 or 350, 10 do
 		local a = math.rad(deg - 90)
 		local r1 = deg % 30 == 0 and 288 or 294
 		lg.line(cx + math.cos(a) * r1, cy + math.sin(a) * r1, cx + math.cos(a) * 300, cy + math.sin(a) * 300)
@@ -387,13 +432,14 @@ local function drawFixes(game)
 					lg.line(mx - nx * 4, my - ny * 4, mx + nx * 4, my + ny * 4)
 				end
 			end
-			say(hundreds(pt.alt), pt.x + 7, pt.y + 5, 6, DIM)
+			local k = view.k
+			say(hundreds(pt.alt), pt.x + 7 * k, pt.y + 5 * k, 6 * k, DIM)
 		elseif pt.tag == "d" then
 			-- minimum altitude area: planes at or below it crash here
 			ink(DIM)
 			dashCircle(pt.x, pt.y, pt.dis, 24)
-			local label = hundreds(pt.alt)
-			say(label, pt.x - font.width(label, 7) / 2, pt.y - 3, 7, DIM)
+			local label, size = hundreds(pt.alt), 7 * view.k
+			say(label, pt.x - font.width(label, size) / 2, pt.y - size / 2, size, DIM)
 		end
 	end
 end
@@ -401,12 +447,13 @@ end
 -- Targets (sector coordinates) ---------------------------------------------
 
 local function dataBlockPlace(x, y, w, h)
-	local left, top = -view.gx + 6, -view.gy + 6
-	local right = view.wide and (SW + 44) or (view.W - view.gx - 6)
-	local bottom = view.H - view.gy - 50
-	local bx, by = x + 16, y - 24
-	if by < top + 70 then by = y + 12 end
-	if bx + w > right then bx = x - 16 - w end
+	local k = view.k
+	local left, top = -view.gx + 6 * k, -view.gy + 6 * k
+	local right = view.wide and (SW + 44) or (view.W - view.gx - 6 * k)
+	local bottom = view.H - view.gy - 50 * k
+	local bx, by = x + 16 * k, y - 24 * k
+	if by < top + 70 * k then by = y + 12 * k end
+	if bx + w > right then bx = x - 16 * k - w end
 	if bx < left then bx = left end
 	if by + h > bottom then by = bottom - h end
 	return bx, by
@@ -416,11 +463,14 @@ local function drawTarget(game, i, p)
 	local x, y = planePos(game, p)
 	local selected = i == game.sel
 
+	local k = view.k
 	if p.state == "dead" then
+		painted[p] = nil
 		if p.fate ~= "crashed" then return end
-		say("X", x - 2, y - 3, 6, DIM)
+		say("X", x - 2 * k, y - 3 * k, 6 * k, DIM)
 		return
 	end
+	if T.labels == "plaque" then return radar.drawPlaque(game, p, selected) end
 
 	local conflict = p.state == "danger"
 	local a = (selected or conflict or p.stca) and BRIGHT or NORMAL
@@ -449,10 +499,10 @@ local function drawTarget(game, i, p)
 	ink(a)
 	lw(1.3)
 	if p.tag == "dummy" then
-		lg.line(x - 4, y, x + 4, y)
-		lg.line(x, y - 4, x, y + 4)
+		lg.line(x - 4 * k, y, x + 4 * k, y)
+		lg.line(x, y - 4 * k, x, y + 4 * k)
 	else
-		lg.rectangle("line", x - 3, y - 3, 6, 6)
+		lg.rectangle("line", x - 3 * k, y - 3 * k, 6 * k, 6 * k)
 	end
 	lw(1)
 
@@ -472,7 +522,7 @@ local function drawTarget(game, i, p)
 	if conflict then lines[3] = "CA" elseif p.stca then lines[3] = "STCA" end
 	if p.tag == "dummy" then lines[#lines + 1] = "NORDO" end
 
-	local size = TEXT
+	local size = TEXT * k
 	local lh = font.lineHeight(size)
 	local w = 0
 	for _, l in ipairs(lines) do w = math.max(w, font.width(l, size)) end
@@ -481,13 +531,43 @@ local function drawTarget(game, i, p)
 
 	-- leader line
 	ink(a * 0.7)
-	local ax = bx > x and bx - 2 or bx + w + 2
+	local ax = bx > x and bx - 2 * k or bx + w + 2 * k
 	local ay = by + size / 2
-	lg.line(x + (ax > x and 4 or -4), y + (ay > y and 3 or -3), ax, ay)
+	lg.line(x + (ax > x and 4 or -4) * k, y + (ay > y and 3 or -3) * k, ax, ay)
 
 	if conflict and not blink(2) then return end -- conflict alert: block blinks
 	for k, l in ipairs(lines) do
 		say(l, bx, by + (k - 1) * lh, size, a)
+	end
+end
+
+-- Plaque: the marker controllers of the PPI era put on the glass next to
+-- a return and moved by hand. It stays where the return was last painted,
+-- with the callsign and the cleared altitude written on it.
+function radar.drawPlaque(game, p, selected)
+	local pos = painted[p]
+	if not pos then return end -- not seen by the radar yet
+	if p.state == "danger" and not blink(2) then return end
+	local k = view.k
+	local x, y = pos[1], pos[2]
+	local size = 6 * k
+	local lh = font.lineHeight(size)
+	local lines = { p.num, hundreds(p.altTarget) }
+	local w = 0
+	for _, l in ipairs(lines) do w = math.max(w, font.width(l, size)) end
+	local pad = 2 * k
+	local bw, bh = w + pad * 2, #lines * lh - (lh - size) + pad * 2
+	local bx, by = x + 9 * k, y + 6 * k
+	local c = T.plaque
+	lg.setColor(0, 0, 0, 0.85)
+	lg.rectangle("fill", bx, by, bw, bh)
+	lw(selected and 2 or 1)
+	ink(selected and 1 or 0.6, c)
+	lg.rectangle("line", bx, by, bw, bh)
+	lw(1)
+	lg.line(x + 2 * k, y + 2 * k, bx, by)
+	for i, l in ipairs(lines) do
+		say(l, bx + pad, by + pad + (i - 1) * lh, size, selected and 1 or 0.75, c)
 	end
 end
 
@@ -538,7 +618,7 @@ local function drawAircraftList(game, x, y)
 			if p.state == "danger" then line = line .. " CA" elseif p.stca then line = line .. " ST" end
 			say(line, x, y, TEXT, (i == game.sel or p.state == "danger" or p.stca) and BRIGHT or NORMAL)
 			y = y + lh
-			if y > view.H - 80 then break end
+			if y > view.TH - 80 then break end
 		end
 	end
 end
@@ -627,7 +707,7 @@ local function drawPreview(game, x, y)
 			line = line .. string.format("→%.1f", p.speedTarget)
 		end
 		if p.tag == "dummy" then line = line .. " NORDO" end
-		local right = view.wide and (view.gx + SW - 10) or (view.W - 12)
+		local right = (view.wide and not T.round) and (view.tgx + SW - 10) or (view.TW - 12)
 		sayRight(line, right, y, TEXT, NORMAL)
 	end
 end
@@ -635,12 +715,49 @@ end
 local function drawTextAreas(game)
 	local margin = 12
 	local y = drawSystemData(game, margin, margin)
-	drawAircraftList(game, view.W - margin - LIST_W, margin)
+	drawAircraftList(game, view.TW - margin - LIST_W, margin)
+	if T.round then
+		-- beside the tube: general information in the left column
+		local col = math.max(220, (view.TW - view.TH) / 2 - margin * 2)
+		drawGeneralInfo(game, margin, y + 14, col)
+		drawPreview(game, margin, view.TH - margin - TEXT)
+		return
+	end
 	-- general information and messages: inside the sector on wide
 	-- windows, so the boundary line does not run through them
-	local inner = view.wide and math.max(margin, view.gx + 10) or margin
-	drawGeneralInfo(game, inner, view.wide and view.gy + 50 or y + 14, 380)
-	drawPreview(game, inner, view.H - margin - TEXT)
+	local inner = view.wide and math.max(margin, view.tgx + 10) or margin
+	drawGeneralInfo(game, inner, view.wide and view.tgy + 50 or y + 14, 380)
+	drawPreview(game, inner, view.TH - margin - TEXT)
+end
+
+-- Round tube (PPI): the glass, and the azimuth scale engraved on the bezel.
+local function tubeStencil()
+	local w, h = lg.getDimensions()
+	lg.circle("fill", w / 2, h / 2, view.R, 256)
+end
+
+local function drawTube()
+	local w, h = lg.getDimensions()
+	local cx, cy, r = w / 2, h / 2, view.R
+	lg.setColor(T.screen)
+	lg.circle("fill", cx, cy, r, 256)
+	setScale(1)
+	ink(0.35)
+	lw(1.5)
+	lg.circle("line", cx, cy, r, 256)
+	local ts = view.ts
+	for deg = 0, 355, 5 do
+		local a = math.rad(deg - 90)
+		local len = (deg % 30 == 0 and 9 or deg % 10 == 0 and 6 or 3) * ts
+		lg.line(cx + math.cos(a) * r, cy + math.sin(a) * r,
+			cx + math.cos(a) * (r + len), cy + math.sin(a) * (r + len))
+		if deg % 30 == 0 then
+			local label = string.format("%02d", deg / 10)
+			local size = 7 * ts
+			local lx, ly = cx + math.cos(a) * (r + 16 * ts), cy + math.sin(a) * (r + 16 * ts)
+			say(label, lx - font.width(label, size) / 2, ly - size / 2, size, 0.45)
+		end
+	end
 end
 
 -- Entry point --------------------------------------------------------------
@@ -652,6 +769,12 @@ function radar.draw(game)
 	lg.setScissor()
 
 	if T.sweep then updatePhosphor(game) end
+
+	if T.round then
+		drawTube()
+		lg.stencil(tubeStencil, "replace", 1)
+		lg.setStencilTest("greater", 0)
+	end
 
 	lg.push()
 	sectorTransform()
@@ -671,9 +794,11 @@ function radar.draw(game)
 	sectorTransform()
 	drawTargets(game)
 	lg.pop()
+	lg.setStencilTest()
 
 	lg.push()
-	lg.scale(view.s)
+	lg.scale(view.ts)
+	setScale(view.ts)
 	drawTextAreas(game)
 	lg.pop()
 
