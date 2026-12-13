@@ -303,12 +303,8 @@ function Game:checkCollision()
 					self:log(p.num .. " collided with " .. q.num)
 				end
 			else
-				-- only plane flying: compared with the first plane (maybe itself)
-				local q = planes[1]
-				p.nearestDist = 10000
-				if not (util.distance(p.x, p.y, q.x, q.y) < self.warndis and util.altcheck(p.alt, q.alt)) then
-					p.state = "nop"
-				end
+				p.nearest = nil
+				p.state = "nop"
 			end
 
 			if p.state ~= "dead" and p.alt <= self.ground then
