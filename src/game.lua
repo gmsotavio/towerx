@@ -483,8 +483,7 @@ end
 
 function Game:handleControls()
 	local p = self:selected()
-	if not p or p.tag == "dummy" then return end
-	if self:planeCommand(p) then return end
+	if p and p.tag ~= "dummy" and self:planeCommand(p) then return end
 	self:systemKeys()
 end
 
@@ -548,10 +547,6 @@ function Game:leave()
 end
 
 function Game:keypressed(key)
-	if key ~= "r" then
-		local p = self:selected()
-		if p and p.tag == "dummy" then return end
-	end
 	if key == "escape" or key == "q" then
 		self:leave()
 	elseif key == "r" then
