@@ -434,11 +434,11 @@ function Game:handleControls()
 		if down(k[1]) then p.heading = k[2] return end
 	end
 	for _, k in ipairs(SPEED_KEYS) do
-		if down(k[1]) then p.speedTarget = k[2] return end
+		if down(k[1], "kp" .. k[1]) then p.speedTarget = k[2] return end
 	end
-	if down("+") then
+	if down("=", "+", "kp+") then
 		p.altTarget = math.floor(p.altTarget) + 50
-	elseif down("-") then
+	elseif down("-", "kp-") then
 		p.altTarget = math.floor(p.altTarget) - 50
 	end
 end
