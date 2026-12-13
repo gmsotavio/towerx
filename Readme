@@ -1,34 +1,48 @@
 TOWERX README
 =====================================================
-REQUIREMENTS 
-towerx requires the following things:
-python 3.13, pygame
-Both are installed automatically by uv (https://docs.astral.sh/uv/).
-
-INSTALLATION
-Inside the project folder run once:
-CL: uv sync
-This downloads Python 3.13 (pinned in .python-version), creates the
-virtual environment in .venv and installs pygame into it.
-Run it again after moving the folder or changing dependencies.
-
-CONFIGURATION
-Settings are saved in towerx.conf.
+REQUIREMENTS
+towerx requires LÖVE 11.x (https://love2d.org/).
 
 GET STARTED
-To run the game start towerx.py with python.
-CL: uv run python towerx.py
+Inside the project folder run:
+CL: love .
+(or ./towerx.sh)
 
 To run a single level run
-CL: uv run python main.py <level>
+CL: love . <level>
 
+CONFIGURATION
+Default settings are in towerx.conf (fullscreen, resx, resy, level).
+The game saves your settings (last selected level) to LÖVE's save
+directory, e.g. ~/.local/share/love/towerx/towerx.conf on Linux.
+Edit that copy to change resolution or fullscreen.
 
 KEYS
 are listed in the "keys" file
 
+PROJECT LAYOUT
+main.lua, conf.lua     LÖVE entry point and window configuration
+src/menu.lua           level manager
+src/game.lua           the game itself
+src/ini.lua            config file reader/writer
+src/util.lua           helpers (fonts, flight names, score)
+levels/*.cfg           level definitions
+levels/scripts/*.lua   level scripts (mission goals and special rules)
+
+WRITING LEVEL SCRIPTS
+A level script returns a table with two optional functions, both
+receiving the game object g:
+  update(g)    called every tick while the game runs
+  ispassed(g)  return "yes" (passed), "no" (failed) or nil
+Useful fields: g.planes (list of {num, x, y, heading, speed, alt,
+altTarget, state, tag}), g.landed, g.lost, g.dead, g.stime, g.width,
+g.height. Useful methods: g:addPlane{...}, g:selected(), g:keyDown(key),
+g:distance(planeA, planeB), g:log(text).
+
 LEVELS:
 Currently there are the following levels:
 	tutorial
+	tutorial2
 Malta-Stage:
 	welcometomalta
 	summerholidays
@@ -42,14 +56,11 @@ London-Stage:
 	thequeen
 Island-Stage:
 	island
-	deadengines
+	deadengine
 	volcanicash
 Montreal-Stage:
 	montreal
 
-KNOWN PROBLEMS (Help to fix them):
-* In Windows main.py only imports modules (level modules) that are in the same directory (not in the level/scripts subdirectory) -> FATAL ERROR
 ======================================================
 Licence: GPL Version 3 (gpl.txt)
 (C) 2010 Julian Wienand
-

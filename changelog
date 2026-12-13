@@ -1,3 +1,7 @@
+0.2.0
+- Ported from Python/pygame to Lua/LÖVE
+- Level scripts rewritten in Lua
+
 0.1.10
 - New simplified tutorial
 - 

@@ -2,9 +2,12 @@ UP,DOWN,LEFT,RIGHT: Set new heading
 W,A,S,D: Set new heading
 +,-: increase or decrease altitude
 1,2,3,4,5,6,7,8,9: set new speed
-B - Toggle break
+Mouse: select the nearest plane
+B - Toggle break (start/pause)
 R - restart level or go to next level
 N - Turn on/off sound
+F10,F11,F12 - reset, decrease, increase game speed
+ESC,Q - back to the level manager
 
 
 Note: Levels can have some special keys.
