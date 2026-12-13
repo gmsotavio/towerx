@@ -39,6 +39,8 @@
 - DualSense adaptive triggers: a light feel when a plane can take
   commands, L2 stiffens near the ground or an obstacle, both vibrate
   while the selected plane is in conflict
+- PlayStation controller light bar: the theme's colour, yellow on a
+  short term conflict alert, flashing red during a conflict
 - Widescreen: the scope fills the window; 1280x720 by default and the
   window size is remembered
 - 4K and bigger screens: lines and strokes grow in whole pixels with the

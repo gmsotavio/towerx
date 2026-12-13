@@ -31,6 +31,12 @@ radar.themes = { "arts", "ppi", "modern" }
 local T = require("src.themes.arts")
 local font = vfont
 
+-- The theme's main colour (the phosphor, or the tracks on a raster
+-- display).
+function radar.themeColor()
+	return T.track or T.fg
+end
+
 function radar.setTheme(name)
 	local known = false
 	for _, t in ipairs(radar.themes) do known = known or t == name end

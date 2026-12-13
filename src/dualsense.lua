@@ -1,6 +1,7 @@
 --[[
 DualSense (PlayStation 5 controller) extras that LÖVE does not expose:
-adaptive trigger effects (and, later, the light bar). They go straight to
+adaptive trigger effects and the light bar (which the PlayStation 4
+controller also has). They go straight to
 SDL, which LÖVE runs on, through LuaJIT's FFI. Everything is optional:
 without the FFI, without these SDL functions (SDL older than 2.0.16) or
 with another controller, the calls do nothing.
@@ -13,7 +14,7 @@ the Free Software Foundation, either version 3 of the License, or
 
 local ds = {}
 
-local SDL_CONTROLLER_TYPE_PS5 = 7
+local SDL_CONTROLLER_TYPE_PS4, SDL_CONTROLLER_TYPE_PS5 = 4, 7
 local EFFECT_SIZE = 47        -- size of SDL's DualSense effects report
 local RIGHT_TRIGGER, LEFT_TRIGGER = 10, 21 -- offsets of the trigger effects in it
 
@@ -56,16 +57,19 @@ function ds.setBackend(backend)
 	ffi = ffi or require("ffi")
 end
 
--- The SDL game controller behind a LÖVE joystick, if it is a DualSense.
-local function controller(joystick)
+-- The SDL game controller behind a LÖVE joystick, if it is a DualSense
+-- (or, with ps4, also a DualShock 4).
+local function controller(joystick, ps4)
 	local lib = init()
 	if not lib then return nil end
 	local _, instance = joystick:getID()
 	if not instance then return nil end
 	-- LÖVE counts instance ids from 1, SDL from 0.
 	local gc = lib.SDL_GameControllerFromInstanceID(instance - 1)
-	if gc == nil or lib.SDL_GameControllerGetType(gc) ~= SDL_CONTROLLER_TYPE_PS5 then return nil end
-	return gc
+	if gc == nil then return nil end
+	local t = lib.SDL_GameControllerGetType(gc)
+	if t == SDL_CONTROLLER_TYPE_PS5 or (ps4 and t == SDL_CONTROLLER_TYPE_PS4) then return gc end
+	return nil
 end
 
 function ds.isDualSense(joystick)
@@ -106,9 +110,25 @@ function ds.setTriggers(joystick, left, right)
 	s.triggers = key
 end
 
--- Puts a controller back the way the game found it.
+-- Sets the colour of the light bar (0..1 each). Only sends it when it
+-- changes.
+function ds.setLight(joystick, r, g, b)
+	local R, G, B = math.floor(r * 255 + 0.5), math.floor(g * 255 + 0.5), math.floor(b * 255 + 0.5)
+	local key = R .. "," .. G .. "," .. B
+	local s = sent[joystick] or {}
+	sent[joystick] = s
+	if s.light == key then return end
+	local gc = controller(joystick, true)
+	if not gc then return end
+	sdl.SDL_GameControllerSetLED(gc, R, G, B)
+	s.light = key
+end
+
+-- Puts a controller back the way the game found it: free triggers and
+-- the usual blue light.
 function ds.reset(joystick)
 	ds.setTriggers(joystick, ds.OFF, ds.OFF)
+	ds.setLight(joystick, 0, 0, 0.25)
 end
 
 return ds

@@ -82,6 +82,11 @@ local TRIGGER_FLOOR = dualsense.resistance(220)     -- L2 near the ground or an 
 local TRIGGER_CONFLICT = dualsense.vibration(20, 63, 40)
 local FLOOR_MARGIN = 300 -- ft above the ground or an obstacle where L2 stiffens
 
+-- Light bar colours
+local LIGHT_STCA = { 1.0, 0.75, 0.0 }
+local LIGHT_ALERT = { 1.0, 0.0, 0.0 }
+local LIGHT_ALERT_DIM = { 0.25, 0.0, 0.0 }
+
 local ALT_STEP = 100     -- feet per +/- press or wheel notch
 local STCA_TIME = 10     -- s: how far ahead conflicts are predicted
 local RADIO_MERGE = 1.5  -- s: repeated clearances for one plane share a line
@@ -828,9 +833,33 @@ function Game:updatePads()
 			left = (p.altTarget - self:floorUnder(p) <= FLOOR_MARGIN) and TRIGGER_FLOOR or TRIGGER_FEEL
 		end
 	end
+	local light = self:lightColor()
 	for _, j in ipairs(love.joystick.getJoysticks()) do
-		if j:isGamepad() then dualsense.setTriggers(j, left, right) end
+		if j:isGamepad() then
+			dualsense.setTriggers(j, left, right)
+			dualsense.setLight(j, light[1], light[2], light[3])
+		end
 	end
+end
+
+-- Light bar: the theme's colour, yellow on a short term conflict alert,
+-- flashing red during a conflict, steady red when the level failed,
+-- dimmed while paused.
+function Game:lightColor()
+	if self.mission == "failed" then return LIGHT_ALERT end
+	if not self.paused then
+		local stca = false
+		for _, p in ipairs(self.planes) do
+			if p.state == "danger" then
+				return math.floor(love.timer.getTime() * 4) % 2 == 0 and LIGHT_ALERT or LIGHT_ALERT_DIM
+			end
+			stca = stca or p.stca ~= nil
+		end
+		if stca then return LIGHT_STCA end
+	end
+	local c = radar.themeColor()
+	local k = self.paused and self.mission == "" and 0.2 or 0.7
+	return { c[1] * k, c[2] * k, c[3] * k }
 end
 
 -- Shakes every connected gamepad that can vibrate.
