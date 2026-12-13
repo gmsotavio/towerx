@@ -30,6 +30,7 @@ function Menu.new(app)
 	self.acc = 0
 	self.background = love.graphics.newImage("images/menubg.jpg")
 	self.top = love.graphics.newImage("images/top.png")
+	if not history[hpos] then history[hpos] = self.level end
 	self:loadLevelInfo()
 	return self
 end
