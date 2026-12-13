@@ -34,6 +34,8 @@
   altitude, Y/X for speed, shoulder buttons to select planes
 - Gamepad rumble: crashes, landings, lost planes, the end of a level and
   pulses while the conflict alarm sounds
+- Pressure sensitive triggers: a light pull steps the altitude slowly,
+  a full pull changes it fast
 - Widescreen: the scope fills the window; 1280x720 by default and the
   window size is remembered
 - 4K and bigger screens: lines and strokes grow in whole pixels with the

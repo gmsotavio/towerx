@@ -13,7 +13,8 @@ ESC,Q - quit
 
 Gamepad (Xbox, PlayStation and other controllers):
 Left stick or D-pad: set new heading (two D-pad arrows for a diagonal)
-A,B or right/left trigger: increase or decrease altitude (hold to repeat)
+A,B: increase or decrease altitude (hold to repeat)
+Right/left trigger: increase or decrease altitude, faster the harder you pull
 Y,X: increase or decrease speed
 RB,LB: select the next or previous plane
 START: start / pause

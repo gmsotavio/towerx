@@ -57,7 +57,10 @@ local DIRECTION = { -- [dx][dy] -> heading
 }
 local STICK_SECTORS = { 2, 6, 3, 7, 4, 8, 1, 5 } -- 45° sectors clockwise from east
 local STICK_ON, STICK_OFF = 0.6, 0.3            -- stick deflection thresholds
-local TRIGGER_ON, TRIGGER_OFF = 0.5, 0.2
+-- Triggers are pressure sensitive: past TRIGGER_ON the altitude steps
+-- once, then keeps stepping faster the harder the trigger is pulled.
+local TRIGGER_ON, TRIGGER_OFF = 0.15, 0.08
+local TRIGGER_SLOW, TRIGGER_FAST = 0.45, 0.06   -- s between steps, light to full pull
 local PAD_DELAY, PAD_REPEAT = 0.4, 0.12         -- s: altitude buttons auto-repeat
 
 -- Gamepad rumble: { left (low frequency) motor, right (high frequency)
@@ -181,7 +184,7 @@ function Game.new(app, level)
 	self.acc = 0
 	self.alpha = 1         -- interpolation between the last two ticks
 	self.padHold = nil     -- held gamepad altitude button: { dir, next repeat }
-	self.triggers = {}
+	self.triggers = {}     -- pulled triggers: axis -> { dir, value, next step }
 	self.pulse = 0         -- time to the next conflict rumble pulse
 
 	-- level script
@@ -538,6 +541,14 @@ function Game:update(dt)
 		self.pulse = 0
 	end
 
+	local now = love.timer.getTime()
+	for _, t in pairs(self.triggers) do
+		if now >= t.next then
+			self:changeAltitude(t.dir)
+			t.next = now + self:triggerInterval(t.value)
+		end
+	end
+
 	local hold = self.padHold
 	if hold and love.timer.getTime() >= hold.next then
 		self:changeAltitude(hold.dir)
@@ -716,6 +727,12 @@ function Game:padAltitude(dir)
 	self.padHold = { dir = dir, next = love.timer.getTime() + PAD_DELAY }
 end
 
+-- Time between altitude steps for a trigger pulled this far (0..1).
+function Game:triggerInterval(value)
+	local f = math.max(0, math.min(1, (value - TRIGGER_ON) / (1 - TRIGGER_ON)))
+	return TRIGGER_SLOW + (TRIGGER_FAST - TRIGGER_SLOW) * f
+end
+
 function Game:gamepadpressed(joystick, button)
 	if DPAD[button] then
 		local dx, dy = 0, 0
@@ -762,13 +779,14 @@ function Game:gamepadaxis(joystick, axis, value)
 			end
 		end
 	elseif axis == "triggerright" or axis == "triggerleft" then
-		local dir = axis == "triggerright" and 1 or -1
-		if value > TRIGGER_ON and not self.triggers[axis] then
-			self.triggers[axis] = true
-			self:padAltitude(dir)
-		elseif value < TRIGGER_OFF and self.triggers[axis] then
-			self.triggers[axis] = nil
-			if self.padHold and self.padHold.dir == dir then self.padHold = nil end
+		local t = self.triggers[axis]
+		if t then
+			if value < TRIGGER_OFF then self.triggers[axis] = nil else t.value = value end
+		elseif value > TRIGGER_ON then
+			local dir = axis == "triggerright" and 1 or -1
+			self:changeAltitude(dir)
+			self.triggers[axis] = { dir = dir, value = value,
+				next = love.timer.getTime() + math.max(self:triggerInterval(value), PAD_DELAY) }
 		end
 	end
 end
