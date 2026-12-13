@@ -5,7 +5,11 @@ local mask
 
 local function onTaxiway(x, y)
 	mask = mask or love.image.newImageData("levels/scripts/data/heathrow.png")
-	local r, g, b = mask:getPixel(math.floor(x), math.floor(y))
+	x, y = math.floor(x), math.floor(y)
+	if x < 0 or y < 0 or x >= mask:getWidth() or y >= mask:getHeight() then
+		return true -- off the map: the plane gets lost instead
+	end
+	local r, g, b = mask:getPixel(x, y)
 	local limit = 245 / 255
 	return r >= limit and g >= limit and b >= limit
 end
