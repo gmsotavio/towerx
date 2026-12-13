@@ -687,9 +687,11 @@ function Game:drawHud()
 	lg.draw(res.bar, 0, 0, 0, VW / bw, 50 / bh)
 
 	if self.mission == "" then
-		local versionlabel
-		if math.floor(self.speed) == math.floor(self.nspeed) then versionlabel = self.app.version end
-		util.text(versionlabel, 13, 180, 180, 180, VW - 40, VH - 21)
+		if self.speed == self.nspeed then
+			util.text(self.app.version, 13, 180, 180, 180, VW - 40, VH - 21)
+		else
+			util.text("Speed +" .. (self.speed - self.nspeed), 13, 255, 20, 20, VW - 90, VH - 21)
+		end
 	end
 	util.text(self.app.sound and "Sound: on" or "Sound: off", 14, 255, 255, 255, 10, VH - 17)
 	util.text("Score: " .. math.floor(self.score), 14, 255, 255, 255, VW / 2 - 20, VH - 17)
