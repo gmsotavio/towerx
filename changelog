@@ -13,6 +13,8 @@
 - Readout of the selected plane's heading, altitude and speed
 - Headings shown in degrees (360, 045, 090...) in the data blocks and
   the readout, like on a real scope
+- Data blocks show the assigned speed while a plane is still speeding
+  up or slowing down, like the assigned altitude
 - Widescreen: the scope fills the window; 1280x720 by default and the
   window size is remembered
 

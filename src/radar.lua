@@ -61,6 +61,11 @@ local function heading(game, p)
 	return d and string.format("%03d", d) or "HLD"
 end
 
+-- Speed in tens of knots, two digits (speed factor 1.2 = 120 kt = "12").
+local function tens(speed)
+	return string.format("%02d", math.floor(speed * 10 + 0.5))
+end
+
 local function hundreds(ft)
 	return string.format("%03d", math.floor(ft / 100 + 0.5))
 end
@@ -432,7 +437,12 @@ local function drawTarget(game, i, p)
 	if hundreds(target) ~= line2 then
 		line2 = line2 .. (target > alt and "↑" or "↓") .. hundreds(target)
 	end
-	line2 = line2 .. " " .. string.format("%02d", math.floor(p.speed * 10 + 0.5)) .. " " .. heading(game, p)
+	-- speed, with the assigned speed while it changes
+	local spd = tens(p.speed)
+	if tens(p.speedTarget) ~= spd then
+		spd = spd .. (p.speedTarget > p.speed and "↑" or "↓") .. tens(p.speedTarget)
+	end
+	line2 = line2 .. " " .. spd .. " " .. heading(game, p)
 	local lines = { p.num, line2 }
 	if conflict then lines[3] = "CA" end
 	if p.tag == "dummy" then lines[#lines + 1] = "NORDO" end
@@ -499,8 +509,7 @@ local function drawAircraftList(game, x, y)
 	for i, p in ipairs(game.planes) do
 		if p.state ~= "dead" then
 			local mark = (i == game.sel) and ">" or " "
-			local line = string.format("%s%-7s %s %02d", mark, p.num:sub(1, 7), hundreds(p.alt),
-				math.floor(p.speed * 10 + 0.5))
+			local line = string.format("%s%-7s %s %s", mark, p.num:sub(1, 7), hundreds(p.alt), tens(p.speed))
 			if p.state == "danger" then line = line .. " CA" end
 			say(line, x, y, TEXT, (i == game.sel or p.state == "danger") and BRIGHT or NORMAL)
 			y = y + lh
@@ -573,6 +582,9 @@ local function drawPreview(game, x, y)
 			line = line .. "→" .. math.floor(p.altTarget)
 		end
 		line = line .. string.format(" SPD %.1f", p.speed)
+		if tens(p.speedTarget) ~= tens(p.speed) then
+			line = line .. string.format("→%.1f", p.speedTarget)
+		end
 		if p.tag == "dummy" then line = line .. " NORDO" end
 		local right = view.wide and (view.gx + SW - 10) or (view.W - 12)
 		sayRight(line, right, y, TEXT, NORMAL)
