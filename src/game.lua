@@ -516,6 +516,7 @@ function Game:keypressed(key)
 		self.paused = not self.paused
 		if self.paused then
 			res.sound.alarm:stop()
+			self.alarm = false
 			self:log("Game paused")
 		else
 			self:log("Game continued")
