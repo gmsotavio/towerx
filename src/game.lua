@@ -91,7 +91,6 @@ function Game.new(app, level)
 	local self = setmetatable({}, Game)
 	loadResources()
 	self.app = app
-	app.sound = true -- like the original: every level started with sound on
 	self.level = level
 	self.starttime = love.timer.getTime()
 
