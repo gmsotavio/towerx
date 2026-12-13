@@ -41,6 +41,9 @@
   while the selected plane is in conflict
 - PlayStation controller light bar: the theme's colour, yellow on a
   short term conflict alert, flashing red during a conflict
+- Radio sounds: each call clicks the microphone, and the pilot answers
+  with two clicks a moment later (a plane without radio contact stays
+  silent); made in code, no new sound files
 - Widescreen: the scope fills the window; 1280x720 by default and the
   window size is remembered
 - 4K and bigger screens: lines and strokes grow in whole pixels with the

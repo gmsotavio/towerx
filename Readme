@@ -41,6 +41,7 @@ src/themes/*.lua       display themes (arts, ppi, modern)
 src/vfont.lua          stroke font for the scope
 src/rfont.lua          raster font for the modern theme
 src/dualsense.lua      PS5 controller extras (adaptive triggers, light bar) via SDL
+src/sfx.lua            sound effects made in code (radio)
 src/ini.lua            config file reader/writer
 src/util.lua           helpers (distances, flight names, score)
 levels/*.cfg           level definitions

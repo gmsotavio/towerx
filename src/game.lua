@@ -22,6 +22,7 @@ local ini = require("src.ini")
 local util = require("src.util")
 local radar = require("src.radar")
 local dualsense = require("src.dualsense")
+local sfx = require("src.sfx")
 
 local Game = {}
 Game.__index = Game
@@ -90,6 +91,7 @@ local LIGHT_ALERT_DIM = { 0.25, 0.0, 0.0 }
 local ALT_STEP = 100     -- feet per +/- press or wheel notch
 local STCA_TIME = 10     -- s: how far ahead conflicts are predicted
 local RADIO_MERGE = 1.5  -- s: repeated clearances for one plane share a line
+local READBACK_DELAY = { 0.5, 1.1 } -- s: a pilot answers this long after the last call
 local SELECT_RADIUS = 60 -- how close a click must be to a plane
 local TRAIL_LENGTH = 5   -- old positions kept per plane
 
@@ -107,6 +109,8 @@ local function loadSounds()
 		land = snd("sound/land.wav"),
 		start = snd("sound/start2.wav"),
 		alarm = snd("sound/alert.wav"),
+		transmit = sfx.transmit(),
+		readback = sfx.readback(),
 	}
 	sounds.alarm:setLooping(true)
 	return sounds
@@ -198,6 +202,7 @@ function Game.new(app, level)
 	self.padHold = nil     -- held gamepad altitude button: { dir, next repeat }
 	self.triggers = {}     -- pulled triggers: axis -> { dir, value, next step }
 	self.pulse = 0         -- time to the next conflict rumble pulse
+	self.readbacks = {}    -- planes about to read a clearance back: plane -> time
 
 	-- level script
 	local scriptPath = "levels/" .. get("mission", "script", "scripts/dummy") .. ".lua"
@@ -301,15 +306,42 @@ end
 -- A radio transmission to a plane, in standard phraseology. A new one of
 -- the same kind for the same plane soon after replaces the last line (when
 -- the altitude is stepped several times, only the final clearance shows).
+-- Each new call clicks the microphone, and the pilot answers with two
+-- clicks a moment after the last one (a plane without radio contact stays
+-- silent).
 function Game:radio(p, kind, text)
 	text = p.num .. " " .. text
+	local now = love.timer.getTime()
 	local last = self.console[1]
 	local key = p.num .. "/" .. kind
-	if last and last.kind == key and love.timer.getTime() - last.time < RADIO_MERGE then
-		last.text, last.time = text, love.timer.getTime()
+	if last and last.kind == key and now - last.time < RADIO_MERGE then
+		last.text, last.time = text, now
+	else
+		self:log(text, key)
+		self:play("transmit")
+	end
+	if kind ~= "noreply" then
+		self.readbacks[p] = now + READBACK_DELAY[1] + math.random() * (READBACK_DELAY[2] - READBACK_DELAY[1])
+	end
+end
+
+-- Plays the readbacks that are due, one pilot at a time.
+function Game:updateReadbacks()
+	local now = love.timer.getTime()
+	if self.paused then
+		self.readbacks = {}
 		return
 	end
-	self:log(text, key)
+	if sounds.readback:isPlaying() then return end
+	for p, t in pairs(self.readbacks) do
+		if now >= t then
+			self.readbacks[p] = nil
+			if p.state ~= "dead" then
+				self:play("readback")
+				return
+			end
+		end
+	end
 end
 
 function Game:play(name)
@@ -455,6 +487,7 @@ function Game:endMission(result)
 	self.paused = true
 	self.alarm = false
 	sounds.alarm:stop()
+	sounds.readback:stop()
 	if result == "passed" then
 		for _, s in ipairs({ "explosion", "lost", "land" }) do sounds[s]:stop() end
 		self.score = util.score(self.landed, self.dead + self.lost, self.stime)
@@ -562,6 +595,7 @@ function Game:update(dt)
 	end
 
 	self:updatePads()
+	self:updateReadbacks()
 
 	local hold = self.padHold
 	if hold and love.timer.getTime() >= hold.next then
