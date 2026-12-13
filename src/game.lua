@@ -155,7 +155,6 @@ function Game.new(app, level)
 	self.glow1, self.glow1up = 125, true
 	self.glow2, self.glow2up = 125, true
 	self.acc = 0
-	self.stall = 0
 	self.events = {}
 
 	-- level script
@@ -431,58 +430,21 @@ function Game:animate()
 end
 
 -- Plane commands work while the key is held, like the original game.
--- Returns true when a key was handled (the original handled one key per
--- frame).
-function Game:planeCommand(p)
+function Game:handleControls()
+	local p = self:selected()
+	if not p or p.tag == "dummy" then return end
 	local down = love.keyboard.isDown
 	for _, k in ipairs(HEADING_KEYS) do
-		if down(k[1]) then p.heading = k[2] return true end
+		if down(k[1]) then p.heading = k[2] return end
 	end
 	for _, k in ipairs(SPEED_KEYS) do
-		if down(k[1]) then p.speedTarget = k[2] return true end
+		if down(k[1]) then p.speedTarget = k[2] return end
 	end
 	if down("+") then
 		p.altTarget = math.floor(p.altTarget) + 50
-		return true
 	elseif down("-") then
 		p.altTarget = math.floor(p.altTarget) - 50
-		return true
 	end
-	return false
-end
-
--- Like the original game, these keys act on every tick while held; B and
--- N also make the game wait 0.1s each time (the original slept).
-function Game:systemKeys()
-	local down = love.keyboard.isDown
-	if down("b") then
-		self.stall = 0.1
-		self:play("start")
-		self.paused = not self.paused
-		if self.paused then
-			res.sound.alarm:stop()
-			self:log("Game paused")
-		else
-			self:log("Game continued")
-		end
-	elseif down("f10") then
-		self.speed = self.nspeed
-	elseif down("f12") then
-		self.speed = self.speed + 0.5
-	elseif down("f11") then
-		self.speed = math.max(self.speed - 0.5, self.nspeed)
-	elseif down("n") then
-		self.stall = 0.1
-		self.app.sound = not self.app.sound
-		love.audio.setVolume(self.app.sound and 1 or 0)
-		self:log(self.app.sound and "Sound on" or "Sound off")
-	end
-end
-
-function Game:handleControls()
-	local p = self:selected()
-	if p and p.tag ~= "dummy" and self:planeCommand(p) then return end
-	self:systemKeys()
 end
 
 function Game:tick()
@@ -522,16 +484,11 @@ function Game:tick()
 end
 
 function Game:update(dt)
-	if self.stall > 0 then -- the original game slept here
-		self.stall = self.stall - dt
-		return
-	end
 	local step = 1 / self.tact
 	self.acc = math.min(self.acc + dt, 0.5)
 	while self.acc >= step do
 		self.acc = self.acc - step
 		self:tick()
-		if self.stall > 0 then self.acc = 0 break end
 	end
 end
 
@@ -554,6 +511,25 @@ function Game:keypressed(key)
 		else
 			self.app.playLevel(self.level)
 		end
+	elseif key == "b" then
+		self:play("start")
+		self.paused = not self.paused
+		if self.paused then
+			res.sound.alarm:stop()
+			self:log("Game paused")
+		else
+			self:log("Game continued")
+		end
+	elseif key == "n" then
+		self.app.sound = not self.app.sound
+		love.audio.setVolume(self.app.sound and 1 or 0)
+		self:log(self.app.sound and "Sound on" or "Sound off")
+	elseif key == "f10" then
+		self.speed = self.nspeed
+	elseif key == "f12" then
+		self.speed = self.speed + 0.5
+	elseif key == "f11" then
+		self.speed = math.max(self.speed - 0.5, self.nspeed)
 	end
 end
 
