@@ -83,13 +83,19 @@ local function updateView()
 	view.gy = (view.H - SH) / 2
 	-- wide windows have room for the text columns beside the sector
 	view.wide = view.gx >= 70
-	-- strokes have a fixed width in pixels, like a vector display's beam
-	vfont.stroke = 1.1 / view.s
+	-- Lines are a pixel wide, like a vector display's beam, up to 1080p;
+	-- on bigger screens they grow in whole steps (2 px on 4K, 3 px on 5K)
+	-- so they keep their weight and stay sharp. px is in window units:
+	-- with the system's display scaling on, they already grow with it.
+	local pixels = math.min(lg.getPixelWidth() * SH / SW, lg.getPixelHeight())
+	view.px = math.max(1, math.floor(pixels / 1080 + 0.5)) / lg.getDPIScale()
+	vfont.stroke = 1.1 * view.px / view.s
 end
 
--- Sets the line width in pixels (the drawing is scaled by view.s).
+-- Sets the line width in pixels (scaled for big screens; the drawing is
+-- scaled by view.s).
 local function lw(px)
-	lg.setLineWidth(px / view.s)
+	lg.setLineWidth(px * view.px / view.s)
 end
 
 -- Converts window coordinates to game coordinates.
